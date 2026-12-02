@@ -489,7 +489,7 @@ async function routeAdmin(user){
   pendingAdmin={id:user.id,profile:a.data};
   $("adminWelcome").textContent="أهلًا "+a.data.display_name;
   if(a.data.must_change_password) show("changePasswordView");
-  else {show("adminView");const studentSearch=$("studentAdminSearch");if(studentSearch){studentSearch.focus({preventScroll:true});studentSearch.select()}await loadDashboard();const readySearch=$("studentAdminSearch");if(readySearch){readySearch.focus({preventScroll:true});readySearch.select()}}
+  else {show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");const studentSearch=$("studentAdminSearch");if(studentSearch){studentSearch.focus({preventScroll:true});studentSearch.select()}await loadDashboard();const readySearch=$("studentAdminSearch");if(readySearch){readySearch.focus({preventScroll:true});readySearch.select()}}
 }
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
@@ -512,10 +512,81 @@ $("changePasswordForm").onsubmit=async e=>{
   if(u.error){msg("changePasswordMessage","تم تغيير كلمة المرور، لكن تعذر تحديث حالة الحساب. تواصل مع المسؤول.",true);return}
   pendingAdmin.profile.must_change_password=false;
   msg("changePasswordMessage","تم تغيير كلمة المرور بنجاح.");
-  show("adminView");await loadDashboard()
+  show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");await loadDashboard()
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();pendingAdmin=null;show("homeView")};
-$("adminHomeBtn").onclick=()=>show("homeView");
+
+function setupAdminWorkspace(){
+ const root=$("adminView");
+ if(!root||root.dataset.workspaceReady==="true")return;
+ root.dataset.workspaceReady="true";
+ const top=root.querySelector(".admin-topbar"),stats=root.querySelector(".stats");
+ const sections=Array.from(root.querySelectorAll(":scope > details.admin-accordion"));
+ const results=$("challengeResultsPanel"),logout=root.querySelector(".admin-logout-footer");
+ const home=document.createElement("section");home.className="admin-workspace-page is-active";home.dataset.adminPage="home";
+ const pageHost=document.createElement("div");pageHost.className="admin-workspace-pages";
+ const nav=document.createElement("nav");nav.className="admin-workspace-nav";nav.setAttribute("aria-label","أقسام لوحة الإدارة");
+ const pageMap=[
+  {key:"students",title:"إدارة الطلاب",hint:"البحث والبيانات والنقاط",match:"إدارة الطلاب"},
+  {key:"assistants",title:"إدارة المساعدين",hint:"المساعدون ونقاطهم المستقلة",match:"إدارة المساعدين"},
+  {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز"},
+  {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز"},
+  {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز"},
+  {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي والشهري والنتائج",match:"إدارة التحديات"},
+  {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات"},
+  {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات"}
+ ];
+ const pages={home};
+ function makeButton(key,label,icon){
+  const b=document.createElement("button");b.type="button";b.className="admin-nav-link";b.dataset.goAdminPage=key;
+  b.innerHTML='<span class="admin-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';return b;
+ }
+ nav.append(makeButton("home","الرئيسية","⌂"));
+ pageMap.forEach(item=>{
+  const detail=sections.find(el=>(el.querySelector("summary")?.textContent||"").includes(item.match));
+  if(!detail)return;
+  const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage=item.key;
+  const heading=document.createElement("div");heading.className="admin-page-heading";
+  heading.innerHTML='<div><div class="eyebrow">لوحة التحكم</div><h2>'+item.title+'</h2><p>'+item.hint+'</p></div><button type="button" class="admin-page-home" data-go-admin-page="home">العودة للرئيسية ↑</button>';
+  page.append(heading,detail);pages[item.key]=page;pageHost.append(page);nav.append(makeButton(item.key,item.title,"•"));
+ });
+ const search=document.createElement("div");search.className="admin-quick-search";
+ search.innerHTML='<label for="adminQuickStudentSearch">بحث سريع عن طالب</label><div><input id="adminQuickStudentSearch" type="search" autocomplete="off" placeholder="اكتب اسم الطالب أو الكود..."><button type="button" id="adminQuickStudentSearchBtn">فتح ملف الطالب</button></div>';
+ home.append(search);
+ const welcome=document.createElement("div");welcome.className="admin-home-intro";
+ welcome.innerHTML='<div class="eyebrow">مركز صفوة الحفاظ</div><h2>لوحة التحكم الرئيسية</h2><p>كل أدوات الإدارة في مكان واحد، والتنقل بين الأقسام بضغطة واحدة.</p>';
+ home.prepend(welcome);
+ const cards=document.createElement("div");cards.className="admin-home-cards";
+ pageMap.forEach(item=>{if(!pages[item.key])return;const b=makeButton(item.key,item.title,"✦");b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon">✦</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow">←</span>';cards.append(b)});
+ home.append(cards);
+ const status=document.createElement("div");status.className="admin-home-status";
+ status.innerHTML='<article><span>حالة التحدي الأسبوعي</span><strong id="adminHomeWeeklyStatus">جاري تحميل الحالة...</strong></article><article><span>حالة التحدي الشهري</span><strong id="adminHomeMonthlyStatus">جاري تحميل الحالة...</strong></article>';
+ home.append(status);
+ if(top)root.insertBefore(nav,top.nextSibling);
+ if(stats){home.append(stats)}
+ pageHost.prepend(home);
+ if(results){const challenge=pages.challenges;if(challenge)challenge.append(results)}
+ root.insertBefore(pageHost,logout||null);
+ if(logout)root.append(logout);
+ function activate(key){
+  if(!pages[key])key="home";
+  Object.entries(pages).forEach(([name,page])=>page.classList.toggle("is-active",name===key));
+  nav.querySelectorAll("[data-go-admin-page]").forEach(b=>{const active=b.dataset.goAdminPage===key;b.classList.toggle("is-current",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  root.dataset.activeAdminPage=key;
+  if(key==="students")setTimeout(()=>{$("studentAdminSearch")?.focus({preventScroll:true})},30);
+  if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
+  if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ root.addEventListener("click",e=>{const b=e.target.closest("[data-go-admin-page]");if(b){e.preventDefault();activate(b.dataset.goAdminPage)}});
+ const quick=$("adminQuickStudentSearch"),quickBtn=$("adminQuickStudentSearchBtn");
+ const runQuick=()=>{const value=quick.value.trim();if(!value)return;activate("students");const field=$("studentAdminSearch");field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}));};
+ quickBtn.addEventListener("click",runQuick);quick.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runQuick()}});
+ const copyStatus=()=>{const w=$("weeklyStatus"),m=$("monthlyStatus");$("adminHomeWeeklyStatus").textContent=w?.textContent||"غير متاح";$("adminHomeMonthlyStatus").textContent=m?.textContent||"غير متاح"};
+ const observer=new MutationObserver(copyStatus);["weeklyStatus","monthlyStatus"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true})});copyStatus();
+ root._adminWorkspaceActivate=activate;activate("home");
+}
+\n$("adminHomeBtn").onclick=()=>{if($("adminView").dataset.workspaceReady!=="true")setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home")};
 $("studentsCountButton").onclick=()=>{const list=$("allStudentsAccordion"),button=$("studentsCountButton");list.open=!list.open;button.setAttribute("aria-expanded",String(list.open));if(list.open)list.scrollIntoView({behavior:"smooth",block:"start"});};
 $("allStudentsAccordion").addEventListener("toggle",()=> $("studentsCountButton").setAttribute("aria-expanded",String($("allStudentsAccordion").open)));
 async function loadDashboard(){
