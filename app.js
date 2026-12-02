@@ -489,7 +489,7 @@ async function routeAdmin(user){
   pendingAdmin={id:user.id,profile:a.data};
   $("adminWelcome").textContent="أهلًا "+a.data.display_name;
   if(a.data.must_change_password) show("changePasswordView");
-  else {show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");const studentSearch=$("studentAdminSearch");if(studentSearch){studentSearch.focus({preventScroll:true});studentSearch.select()}await loadDashboard();const readySearch=$("studentAdminSearch");if(readySearch){readySearch.focus({preventScroll:true});readySearch.select()}}
+  else {show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");const studentSearch=$("studentAdminSearch");await loadDashboard();const quickSearch=$("adminQuickStudentSearch");if(quickSearch){quickSearch.focus({preventScroll:true})}}
 }
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
