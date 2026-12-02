@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+<title id="title">رمز صفوة الحفاظ</title><desc id="desc">مصحف مفتوح داخل قوس إسلامي مع نور ونجمة هندسية</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dfaa"/><stop offset=".55" stop-color="#c5a46a"/><stop offset="1" stop-color="#9c762f"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#203652"/><stop offset="1" stop-color="#101d31"/></linearGradient>
+</defs>
+<path d="M24 116V65C24 36 47 14 80 8c33 6 56 28 56 57v51" fill="url(#navy)" stroke="url(#gold)" stroke-width="4" stroke-linejoin="round"/>
+<path d="M43 96V66c0-19 14-34 37-40 23 6 37 21 37 40v30" fill="none" stroke="#c5a46a" stroke-width="1.6" opacity=".8"/>
+<path d="M80 35l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z" fill="url(#gold)"/>
+<g stroke="#d9b76e" stroke-width="2" stroke-linecap="round" opacity=".9">
+ <path d="M80 70V54M68 76l-10-10M92 76l10-10M62 84l-13-3M98 84l13-3"/>
+</g>
+<path d="M30 103Q54 91 80 104Q106 91 130 103L125 116Q103 108 80 120Q57 108 35 116Z" fill="#c5a46a" stroke="#8d6828" stroke-width="1.5"/>
+<path d="M34 99Q56 88 80 101Q104 88 126 99L120 111Q101 104 80 115Q59 104 40 111Z" fill="#f4f0e7" stroke="#c5a46a" stroke-width="2"/>
+<path d="M80 101v14" stroke="#b58b3b" stroke-width="2"/>
+<path d="M39 101Q58 95 77 104L77 110Q58 102 39 108Z" fill="#fffdf5" stroke="#d2b777" stroke-width="1"/>
+<path d="M83 104Q102 95 121 101L121 108Q102 102 83 110Z" fill="#fffdf5" stroke="#d2b777" stroke-width="1"/>
+<g stroke="#c5a46a" stroke-width="1" opacity=".75">
+ <path d="M44 103l28 5M44 105l28 5M88 108l28-5M88 110l28-5"/>
+</g>
+<path d="M47 120L80 134 113 120 107 135 80 145 53 135Z" fill="url(#gold)" stroke="#8d6828" stroke-width="1.5"/>
+<path d="M25 119Q52 127 80 145Q108 127 135 119" fill="none" stroke="#c5a46a" stroke-width="3" stroke-linecap="round"/>
+</svg>
