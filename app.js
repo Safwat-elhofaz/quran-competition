@@ -587,7 +587,7 @@ function setupAdminWorkspace(){
  root._adminWorkspaceActivate=activate;activate("home");
 }
 \n$("adminHomeBtn").onclick=()=>{if($("adminView").dataset.workspaceReady!=="true")setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home")};
-$("studentsCountButton").onclick=()=>{const list=$("allStudentsAccordion"),button=$("studentsCountButton");list.open=!list.open;button.setAttribute("aria-expanded",String(list.open));if(list.open)list.scrollIntoView({behavior:"smooth",block:"start"});};
+$("studentsCountButton").onclick=()=>{const list=$("allStudentsAccordion"),button=$("studentsCountButton");$("adminView")._adminWorkspaceActivate?.("ranking");list.open=true;button.setAttribute("aria-expanded","true");};
 $("allStudentsAccordion").addEventListener("toggle",()=> $("studentsCountButton").setAttribute("aria-expanded",String($("allStudentsAccordion").open)));
 async function loadDashboard(){
   try{
@@ -1228,7 +1228,7 @@ async function showPeriodResults(type,id){
     $("challengeResultsTitle").textContent=monthly?"نتائج التحدي الشهري":"نتائج التحدي الأسبوعي";
     let lastPoints=null,lastRank=0;
     $("challengeResultsTable").innerHTML=rows.length?rows.map((x,i)=>{const points=Number(x.total_points)||0,repeated=i>0&&points===lastPoints;if(!repeated)lastRank++;lastPoints=points;return "<tr><td>"+rankLabel(lastRank,repeated)+"</td><td>"+esc(x.full_name)+"</td><td>"+points.toLocaleString("en-US")+"</td></tr>"}).join(""):'<tr><td colspan="3">لا توجد نقاط مسجلة لهذا التحدي</td></tr>';
-    $("challengeResultsPanel").classList.remove("hidden");$("challengeResultsPanel").scrollIntoView({behavior:"smooth",block:"start"})
+    $("challengeResultsPanel").classList.remove("hidden");$("adminView")._adminWorkspaceActivate?.("challenges");$("challengeResultsPanel").scrollIntoView({behavior:"smooth",block:"start"})
   }catch(e){msg("pointsMessage","تعذر عرض النتائج: "+e.message,true)}
 }
 $("weeklyStartBtn").onclick=async()=>{
