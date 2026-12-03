@@ -1186,3 +1186,110 @@ footer,footer small{color:#68717b}
 .dark .leaderboard-rank.rank-1,.dark .leaderboard-rank.rank-2,
 .dark .leaderboard-rank.rank-3{background:#c5a46a;color:#17243b}
 .dark .quran-verse-band{background:linear-gradient(120deg,#17243b,#203951)!important}
+
+
+/* ===== Site-wide navy-first brand theme (default mode) ===== */
+:root{
+ --bg:#101a2b;--surface:#17243b;--green:#315d4b;--green-deep:#f4f0e7;
+ --green-soft:#22334b;--ink:#f4f0e7;--muted:#c2c8d0;--line:rgba(197,164,106,.30);
+ --gold:#c5a46a;--gold-light:#e6d3a7;
+ --shadow:0 18px 48px rgba(0,0,0,.24);--shadow-hover:0 24px 58px rgba(0,0,0,.34);
+ color-scheme:dark;
+}
+body:not(.dark){
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(197,164,106,.10),transparent 34%),
+  radial-gradient(ellipse at 90% 18%,rgba(49,93,75,.14),transparent 30%),
+  #101a2b;color:#f4f0e7;
+}
+body:not(.dark) .topbar{background:rgba(16,26,43,.94);border-bottom-color:rgba(197,164,106,.3)}
+body:not(.dark) .brand b{color:#f4f0e7}
+body:not(.dark) .brand small,body:not(.dark) footer small{color:#c2c8d0}
+body:not(.dark) .theme{background:#17243b;color:#e6d3a7;border-color:#c5a46a}
+body:not(.dark) .hero,
+body:not(.dark) .panel,
+body:not(.dark) .content,
+body:not(.dark) .stats article,
+body:not(.dark) .admin-page-heading,
+body:not(.dark) .admin-home-intro,
+body:not(.dark) .admin-quick-search,
+body:not(.dark) .admin-accordion,
+body:not(.dark) .period-card,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .student-editor,
+body:not(.dark) .student-search-card,
+body:not(.dark) .admin-home-card,
+body:not(.dark) .admin-workspace-page .content{
+ background:linear-gradient(145deg,#1b2a42,#17243b)!important;
+ color:#f4f0e7;border-color:rgba(197,164,106,.30);
+ box-shadow:0 16px 42px rgba(0,0,0,.2);
+}
+body:not(.dark) .hero{
+ background:
+  radial-gradient(circle at 78% 30%,rgba(197,164,106,.13),transparent 30%),
+  radial-gradient(circle at 18% 90%,rgba(49,93,75,.22),transparent 34%),
+  linear-gradient(125deg,#17243b,#203951 62%,#122033)!important;
+}
+body:not(.dark) .hero h1,body:not(.dark) .hero p,
+body:not(.dark) .content h3,body:not(.dark) .panel h2,
+body:not(.dark) .admin-page-heading h2,body:not(.dark) .admin-home-intro h2,
+body:not(.dark) .admin-accordion>summary,
+body:not(.dark) .leaderboard-heading h2,
+body:not(.dark) .leaderboard-card-head h3{color:#f4f0e7}
+body:not(.dark) .hero .eyebrow,body:not(.dark) .hero-tagline,
+body:not(.dark) .motto{color:#e6d3a7}
+body:not(.dark) .stats article{border-top:3px solid #c5a46a}
+body:not(.dark) .stats strong{color:#d7b779}
+body:not(.dark) .primary,
+body:not(.dark) .admin-quick-search button{
+ background:linear-gradient(135deg,#315d4b,#234838);color:#fffdf7;
+ border:1px solid rgba(197,164,106,.6);
+}
+body:not(.dark) .secondary,
+body:not(.dark) .history-btn,
+body:not(.dark) .admin-page-home{
+ background:#22334b;color:#f4f0e7;border:1px solid rgba(197,164,106,.45);
+}
+body:not(.dark) .stack input,body:not(.dark) .stack select,
+body:not(.dark) .search-pair input,body:not(.dark) .date-range input,
+body:not(.dark) .weekly-controls select,body:not(.dark) .lookup-form input,
+body:not(.dark) .admin-quick-search input,body:not(.dark) input,
+body:not(.dark) select,body:not(.dark) textarea{
+ background:#101a2b!important;color:#f4f0e7!important;
+ border-color:rgba(197,164,106,.35)!important;
+}
+body:not(.dark) input::placeholder,body:not(.dark) textarea::placeholder{color:#aeb8c4}
+body:not(.dark) th{background:#22334b;color:#e6d3a7}
+body:not(.dark) td{color:#f4f0e7}
+body:not(.dark) tbody tr:hover{background:#22334b}
+body:not(.dark) .table-wrap{border-color:rgba(197,164,106,.3)}
+body:not(.dark) .admin-nav-link{color:#e6e8ec}
+body:not(.dark) .admin-nav-link.is-current{background:#315d4b;color:#fff}
+body:not(.dark) .admin-nav-icon,
+body:not(.dark) .admin-home-card-icon,
+body:not(.dark) .admin-home-card-arrow{background:#22334b;color:#d7b779;border-color:rgba(197,164,106,.35)}
+body:not(.dark) .admin-home-card:hover .admin-home-card-icon{background:#315d4b;color:#fff}
+body:not(.dark) .student-level-pill,
+body:not(.dark) .student-search-card{background:#22334b;color:#f4f0e7;border-color:rgba(197,164,106,.35)}
+body:not(.dark) .leaderboard-rank.rank-1,
+body:not(.dark) .leaderboard-rank.rank-2,
+body:not(.dark) .leaderboard-rank.rank-3{background:#c5a46a;color:#17243b}
+body:not(.dark) .leaderboard-top10{color:#e6d3a7;border-color:#c5a46a}
+body:not(.dark) .status-active{color:#8fc7a7}
+body:not(.dark) .identity-mark{background:linear-gradient(145deg,#17243b,#0e1a2b)!important}
+body:not(.dark) .identity-mark .identity-phrase{color:#f4f0e7!important}
+body:not(.dark) .identity-mark .identity-caption{color:#e6d3a7!important}
+body:not(.dark) .quran-verse-band{background:linear-gradient(120deg,#17243b,#203951)!important;border-color:#c5a46a!important}
+body:not(.dark) footer{border-top-color:rgba(197,164,106,.3);color:#c2c8d0}
+body:not(.dark) .admin-accordion>summary:after{background:#22334b;color:#d7b779}
+body:not(.dark) .admin-accordion[open]>summary{background:#203951}
+body:not(.dark) .modal,body:not(.dark) .modal-content,
+body:not(.dark) .dialog,body:not(.dark) .dropdown-menu{
+ background:#17243b!important;color:#f4f0e7;border-color:rgba(197,164,106,.35);
+}
+body:not(.dark) .modal h2,body:not(.dark) .modal h3,
+body:not(.dark) .dialog h2,body:not(.dark) .dialog h3{color:#f4f0e7}
+body:not(.dark) .modal label,body:not(.dark) .dialog label{color:#e6d3a7}
+@media(max-width:650px){
+ body:not(.dark) .admin-nav{background:#17243b;border-color:rgba(197,164,106,.3)}
+}
