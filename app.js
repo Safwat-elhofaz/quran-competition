@@ -537,43 +537,58 @@ function setupAdminWorkspace(){
  const pageHost=document.createElement("div");pageHost.className="admin-workspace-pages";
  const nav=document.createElement("nav");nav.className="admin-workspace-nav";nav.setAttribute("aria-label","أقسام لوحة الإدارة");
  const pageMap=[
-  {key:"students",title:"إدارة الطلاب",hint:"البحث والبيانات والنقاط",match:"إدارة الطلاب"},
-  {key:"assistants",title:"إدارة المساعدين",hint:"المساعدون ونقاطهم المستقلة",match:"إدارة المساعدين"},
-  {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز"},
-  {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز"},
-  {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز"},
-  {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات"},
-  {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات"},
-  {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات"}
+  {key:"students",title:"إدارة الطلاب",hint:"البحث والبيانات والنقاط",match:"إدارة الطلاب",icon:"users"},
+  {key:"assistants",title:"إدارة المساعدين",hint:"المساعدون ونقاطهم المستقلة",match:"إدارة المساعدين",icon:"user-round-check"},
+  {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز",icon:"medal"},
+  {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
+  {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
+  {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
+  {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات",icon:"archive"},
+  {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"}
  ];
  const pages={home};
+ const iconPaths={
+  home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  "user-round-check":'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  medal:'<circle cx="12" cy="8" r="6"/><path d="m8.2 13-1.2 9 5-3 5 3-1.2-9"/>',
+  "badge-check":'<path d="M12 3 15 5l4-.2.2 4L21 12l-1.8 3.2-.2 4-4-.2L12 21l-3-2-4 .2-.2-4L3 12l1.8-3.2.2-4 4 .2z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/>',
+  trophy:'<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
+  "calendar-days":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
+  archive:'<path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"/>',
+  "clipboard-list":'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>'
+ };
+ function iconSvg(name){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(iconPaths[name]||iconPaths.home)+'</g></svg>';
+ }
  function makeButton(key,label,icon){
   const b=document.createElement("button");b.type="button";b.className="admin-nav-link";b.dataset.goAdminPage=key;
-  b.innerHTML='<span class="admin-nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';return b;
+  b.innerHTML='<span class="admin-nav-icon" aria-hidden="true">'+iconSvg(icon)+'</span><span>'+label+'</span>';return b;
  }
- nav.append(makeButton("home","الرئيسية","⌂"));
+ nav.append(makeButton("home","الرئيسية","home"));
  pageMap.forEach(item=>{
   const detail=sections.find(el=>(el.querySelector("summary")?.textContent||"").includes(item.match));
   if(!detail)return;
   const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage=item.key;
   const heading=document.createElement("div");heading.className="admin-page-heading";
   heading.innerHTML='<div><div class="eyebrow">لوحة التحكم</div><h2>'+item.title+'</h2><p>'+item.hint+'</p></div><button type="button" class="admin-page-home" data-go-admin-page="home">العودة للرئيسية ↑</button>';
-  page.append(heading,detail);pages[item.key]=page;pageHost.append(page);nav.append(makeButton(item.key,item.title,"•"));
+  page.append(heading,detail);pages[item.key]=page;pageHost.append(page);nav.append(makeButton(item.key,item.title,item.icon));
  });
  const search=document.createElement("div");search.className="admin-quick-search";
- search.innerHTML='<label for="adminQuickStudentSearch">بحث سريع عن طالب</label><div><input id="adminQuickStudentSearch" type="search" autocomplete="off" placeholder="اكتب اسم الطالب أو الكود..."><button type="button" id="adminQuickStudentSearchBtn">فتح ملف الطالب</button></div>';
+ search.innerHTML='<label for="adminQuickStudentSearch">بحث سريع عن طالب</label><div><input id="adminQuickStudentSearch" type="search" autocomplete="off" placeholder="اكتب اسم الطالب أو الكود..."><button type="button" id="adminQuickStudentSearchBtn"><span aria-hidden="true">'+iconSvg("search")+'</span>فتح ملف الطالب</button></div>';
  home.append(search);
  const welcome=document.createElement("div");welcome.className="admin-home-intro";
  welcome.innerHTML='<div class="eyebrow">مركز صفوة الحفاظ</div><h2>لوحة التحكم الرئيسية</h2><p>كل أدوات الإدارة في مكان واحد، والتنقل بين الأقسام بضغطة واحدة.</p>';
  home.prepend(welcome);
+ if(stats)home.insertBefore(stats,search);
  const cards=document.createElement("div");cards.className="admin-home-cards";
- pageMap.forEach(item=>{if(!pages[item.key])return;const b=makeButton(item.key,item.title,"✦");b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon">✦</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow">←</span>';cards.append(b)});
+ pageMap.forEach(item=>{if(!pages[item.key])return;const b=makeButton(item.key,item.title,item.icon);b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon" aria-hidden="true">'+iconSvg(item.icon)+'</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow" aria-hidden="true">←</span>';cards.append(b)});
  home.append(cards);
  const status=document.createElement("div");status.className="admin-home-status";
  status.innerHTML='<article><span>حالة التحدي الأسبوعي</span><strong id="adminHomeWeeklyStatus">جاري تحميل الحالة...</strong></article><article><span>حالة تحدي الصفوة</span><strong id="adminHomeMonthlyStatus">جاري تحميل الحالة...</strong></article>';
  home.append(status);
  if(top)root.insertBefore(nav,top.nextSibling);
- if(stats){home.append(stats)}
  pageHost.prepend(home);
  if(results){const challenge=pages.challenges;if(challenge)challenge.append(results)}
  root.insertBefore(pageHost,logout||null);

@@ -942,3 +942,19 @@ button:disabled{opacity:.6;cursor:wait}
  .admin-home-status{grid-template-columns:1fr}
  #adminView .admin-logout-footer{padding-bottom:88px}
 }
+
+
+/* Admin dashboard polish: top statistics and consistent section iconography */
+.admin-workspace-page[data-admin-page="home"]>.stats{margin:0 0 20px}
+.admin-nav-icon{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:var(--green-soft);color:var(--green)}
+.admin-nav-icon svg{display:block;width:19px;height:19px}
+.admin-nav-link.is-current .admin-nav-icon{background:#ffffff22;color:#fff}
+.admin-home-card-icon{display:grid;place-items:center;width:46px;height:46px;margin-bottom:5px;border:1px solid var(--line);border-radius:14px;background:var(--green-soft);color:var(--green)}
+.admin-home-card-icon svg{display:block;width:25px;height:25px}
+.admin-home-card:hover .admin-home-card-icon{background:#f4ead2;border-color:#e5d4a9;color:#8a6828}
+.admin-home-card-arrow{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:var(--green-soft);font-size:17px}
+.admin-quick-search button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.admin-quick-search button svg{width:17px;height:17px;stroke:currentColor}
+.dark .admin-home-card-icon{background:#20392d;border-color:#355543;color:#d7b66b}
+.dark .admin-home-card:hover .admin-home-card-icon{background:#493d25;border-color:#8d7139;color:#f0d99d}
+.dark .admin-home-card-arrow{background:#20392d}
