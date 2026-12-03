@@ -86,9 +86,7 @@ function awardMedalMarkup(tier){
  return '<span class="award-medal '+awardTierClass(tier)+'" aria-hidden="true"><span>۞</span></span>';
 }
 function awardMonthLabel(award){
- if(!award?.month_start)return award?.competition_title||"تحدٍ سابق";
- const d=new Date(String(award.month_start).slice(0,10)+"T00:00:00");
- return "تحدي "+d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+ return award?.competition_title||"تحدي الصفوة";
 }
 function renderStudentAwardItem(award){
  const date=award.earned_at?new Date(award.earned_at).toLocaleDateString("ar-EG",{year:"numeric",month:"short",day:"numeric"}):awardMonthLabel(award);
@@ -227,19 +225,19 @@ async function loadPublicChallengeArchive(){
  try{
   const {data,error}=await db.rpc("public_challenge_archive");if(error)throw error;
   const months=new Map();
-  (data||[]).forEach(x=>{if(!months.has(x.competition_id))months.set(x.competition_id,{title:x.competition_title||"التحدي الشهري",start:x.competition_start,end:x.competition_end,weeks:[],monthly:null});const m=months.get(x.competition_id);if(x.period_type==="monthly")m.monthly=x;else m.weeks.push(x)});
+  (data||[]).forEach(x=>{if(!months.has(x.competition_id))months.set(x.competition_id,{title:x.competition_title||"تحدي الصفوة",start:x.competition_start,end:x.competition_end,weeks:[],monthly:null});const m=months.get(x.competition_id);if(x.period_type==="monthly")m.monthly=x;else m.weeks.push(x)});
   if(!months.size){host.innerHTML="<p class='muted-note'>لا توجد تحديات مؤرشفة حتى الآن.</p>";return}
   host.innerHTML=Array.from(months.values()).map(m=>{
-   const names=["الأول","الثاني","الثالث","الرابع","الخامس"];
-   const weeks=Array.from({length:5},(_,i)=>m.weeks.find(w=>Number(w.week_number)===i+1));
+   const names=["الأول","الثاني","الثالث","الرابع","الخامس","السادس"];
+   const weeks=Array.from({length:6},(_,i)=>m.weeks.find(w=>Number(w.week_number)===i+1));
    const rows=weeks.map((w,i)=>w?"<div class='public-archive-week'><div><b>الأسبوع "+names[i]+"</b><small>"+dateText(w.period_start)+" – "+dateText(w.period_end)+"</small></div><button class='history-btn public-archive-result' data-public-type='weekly' data-public-id='"+w.period_id+"'>أفضل 10</button></div>":"<div class='public-archive-week is-missing'><div><b>الأسبوع "+names[i]+"</b><small>لم يُؤرشف بعد</small></div></div>").join("");
-   const monthly=m.monthly?"<button class='history-btn public-archive-result' data-public-type='monthly' data-public-id='"+m.monthly.period_id+"'>أفضل 10 في الشهر</button>":"<p class='muted-note'>نتيجة الشهر ستظهر بعد انتهاء التحدي الشهري.</p>";
-   return "<details class='public-archive-month'><summary><span>"+esc(m.title)+"</span><small>"+dateText(m.start)+" – "+dateText(m.end)+" · "+m.weeks.length+" من 5 أسابيع مؤرشفة</small></summary><div class='public-archive-body'><div class='public-archive-weeks'>"+rows+"</div><div class='public-archive-month-result'>"+monthly+"</div><div class='public-archive-results hidden'></div></div></details>";
+   const monthly=m.monthly?"<button class='history-btn public-archive-result' data-public-type='monthly' data-public-id='"+m.monthly.period_id+"'>أفضل 10 في التحدي</button>":"<p class='muted-note'>نتائج التحدي ستظهر بعد انتهائه.</p>";
+   return "<details class='public-archive-month'><summary><span>"+esc(m.title)+"</span><small>"+dateText(m.start)+" – "+dateText(m.end)+" · "+m.weeks.length+" من 6 أسابيع مؤرشفة</small></summary><div class='public-archive-body'><div class='public-archive-weeks'>"+rows+"</div><div class='public-archive-month-result'>"+monthly+"</div><div class='public-archive-results hidden'></div></div></details>";
   }).join("");
   host.querySelectorAll(".public-archive-result").forEach(btn=>btn.onclick=async()=>{
    const box=btn.closest(".public-archive-month").querySelector(".public-archive-results");btn.disabled=true;
    try{const {data,error}=await db.rpc("public_challenge_top10",{p_period_type:btn.dataset.publicType,p_period_id:btn.dataset.publicId});if(error)throw error;
-    const rows=data||[];let previousPoints=null,currentRank=0;const resultRows=rows.map((x,i)=>{const points=Number(x.total_points)||0,repeated=i>0&&points===previousPoints;if(!repeated)currentRank++;previousPoints=points;return "<tr><td>"+rankLabel(currentRank,repeated)+"</td><td>"+esc(x.student_name)+"</td><td>"+points.toLocaleString("en-US")+"</td></tr>"}).join("");box.innerHTML="<h4>"+(btn.dataset.publicType==="monthly"?"أفضل 10 في الشهر":"أفضل 10 في الأسبوع")+"</h4>"+(rows.length?"<div class='table-wrap'><table><thead><tr><th>المركز</th><th>اسم الطالب</th><th>النقاط</th></tr></thead><tbody>"+resultRows+"</tbody></table></div>":"<p class='muted-note'>لا توجد نتائج مسجلة.</p>");box.classList.remove("hidden");
+    const rows=data||[];let previousPoints=null,currentRank=0;const resultRows=rows.map((x,i)=>{const points=Number(x.total_points)||0,repeated=i>0&&points===previousPoints;if(!repeated)currentRank++;previousPoints=points;return "<tr><td>"+rankLabel(currentRank,repeated)+"</td><td>"+esc(x.student_name)+"</td><td>"+points.toLocaleString("en-US")+"</td></tr>"}).join("");box.innerHTML="<h4>"+(btn.dataset.publicType==="monthly"?"أفضل 10 في التحدي":"أفضل 10 في الأسبوع")+"</h4>"+(rows.length?"<div class='table-wrap'><table><thead><tr><th>المركز</th><th>اسم الطالب</th><th>النقاط</th></tr></thead><tbody>"+resultRows+"</tbody></table></div>":"<p class='muted-note'>لا توجد نتائج مسجلة.</p>");box.classList.remove("hidden");
    }catch(e){box.innerHTML="<p class='muted-note'>تعذر تحميل النتائج حاليًا.</p>";box.classList.remove("hidden")}
    finally{btn.disabled=false}
   });
@@ -449,12 +447,12 @@ function renderStudentProfile(data){
    </div>
    <div class="student-stats-grid"><article><span>ترتيبك داخل مجموعتك المستهدفة</span><strong>${targetRank||"—"} <small>من ${targetSize}</small></strong></article><article><span>ترتيبك العام في المركز</span><strong>${Number(s.overall_rank)||"—"} <small>من ${Number(s.overall_size)||0}</small></strong></article><article><span>المجموعة المستهدفة</span><strong class="student-group-value">${esc(s.group_level||"—")}</strong></article></div>
    <section class="student-progress-card student-tier-card"><h3>مستوياتك وتقدمك</h3><div class="student-tier-scale">${tiersHtml}</div><div class="progress-label"><span>${next===null?"وصلت لأعلى مستوى":"المستوى التالي: "+esc(s.next_level)}</span><b>${next===null?"مكتمل":total+" / "+next+" نقطة · "+levelPercent+"%"}</b></div><div class="progress-track"><span style="width:${progress}%"></span></div><p>${next===null?"ما شاء الله! وصلت إلى أعلى مستوى في نظام النقاط.":"متبقي لك "+Math.max(0,next-total)+" نقطة للوصول للمستوى التالي."}</p><div class="student-percentage-grid"><article><strong>${targetPercent===null?"—":targetPercent+"%"}</strong><span>تحقيق المجموعة المستهدفة</span></article><article><strong>${levelPercent}%</strong><span>التقدم نحو المستوى التالي</span></article><article><strong>${percentText(averageDifference)}</strong><span>مقارنة بمتوسط مجموعتك</span></article><article><strong>${percentText(topDifference)}</strong><span>الفرق عن أول المجموعة</span></article></div></section>
-   <section class="student-progress-card"><h3>نشاطك في التحديات</h3><p class="student-chart-note">مقارنة نقاطك المسجلة في التحدي الأسبوعي والشهري النشط</p><div class="student-bars">
+   <section class="student-progress-card"><h3>نشاطك في التحديات</h3><p class="student-chart-note">مقارنة نقاطك المسجلة في التحدي الأسبوعي وتحدي الصفوة النشط</p><div class="student-bars">
     <div class="student-bar-row"><span>الأسبوعي</span><div class="student-bar-track"><i style="width:${weeklyPoints/maxChallenge*100}%"></i></div><b>${weeklyPoints}</b></div>
-    <div class="student-bar-row"><span>الشهري</span><div class="student-bar-track monthly"><i style="width:${monthlyPoints/maxChallenge*100}%"></i></div><b>${monthlyPoints}</b></div>
+    <div class="student-bar-row"><span>تحدي الصفوة</span><div class="student-bar-track monthly"><i style="width:${monthlyPoints/maxChallenge*100}%"></i></div><b>${monthlyPoints}</b></div>
    </div><div class="student-challenge-cards">
     <div><span>التحدي الأسبوعي</span><b>${weekly?esc(weekly.title||("الأسبوع "+weekly.week_number)):"لا يوجد تحدٍ نشط"}</b><small>ترتيبك: ${weekly?Number(weekly.rank)||"—":"—"} · نقاطك: ${weeklyPoints}</small>${weekly?'<small>من '+dateText(String(weekly.week_start||"").slice(0,10))+' إلى '+dateText(String(weekly.week_end||"").slice(0,10))+'</small>':""}</div>
-    <div><span>التحدي الشهري</span><b>${monthly?esc(monthly.title||"التحدي الشهري"):"لا يوجد تحدٍ نشط"}</b><small>ترتيبك: ${monthly?Number(monthly.rank)||"—":"—"} · نقاطك: ${monthlyPoints}</small>${monthly?'<small>بداية التحدي: '+dateText(String(monthly.month_start||"").slice(0,10))+'</small>':""}</div>
+    <div><span>تحدي الصفوة</span><b>${monthly?esc(monthly.title||"تحدي الصفوة"):"لا يوجد تحدٍ نشط"}</b><small>ترتيبك: ${monthly?Number(monthly.rank)||"—":"—"} · نقاطك: ${monthlyPoints}</small>${monthly?'<small>بداية التحدي: '+dateText(String(monthly.month_start||"").slice(0,10))+'</small>':""}</div>
    </div></section>
 
    <section class="student-progress-card student-performance-card"><h3>أداؤك أسبوعًا بعد أسبوع</h3><p class="student-chart-note">مقارنة نقاطك بمتوسط نقاط مجموعتك في كل أسبوع من التحدي</p>${weeklyChartHtml}</section>
@@ -544,7 +542,7 @@ function setupAdminWorkspace(){
   {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز"},
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز"},
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز"},
-  {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي والشهري والنتائج",match:"إدارة التحديات"},
+  {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات"},
   {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات"},
   {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات"}
  ];
@@ -572,7 +570,7 @@ function setupAdminWorkspace(){
  pageMap.forEach(item=>{if(!pages[item.key])return;const b=makeButton(item.key,item.title,"✦");b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon">✦</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow">←</span>';cards.append(b)});
  home.append(cards);
  const status=document.createElement("div");status.className="admin-home-status";
- status.innerHTML='<article><span>حالة التحدي الأسبوعي</span><strong id="adminHomeWeeklyStatus">جاري تحميل الحالة...</strong></article><article><span>حالة التحدي الشهري</span><strong id="adminHomeMonthlyStatus">جاري تحميل الحالة...</strong></article>';
+ status.innerHTML='<article><span>حالة التحدي الأسبوعي</span><strong id="adminHomeWeeklyStatus">جاري تحميل الحالة...</strong></article><article><span>حالة تحدي الصفوة</span><strong id="adminHomeMonthlyStatus">جاري تحميل الحالة...</strong></article>';
  home.append(status);
  if(top)root.insertBefore(nav,top.nextSibling);
  if(stats){home.append(stats)}
@@ -879,8 +877,8 @@ function renderAchievementAwardAdminStudent(student){
   const comp=items[0].competition_id||"";
   const activeCount=items.filter(a=>a.status==="active").length;
   const revokedCount=items.filter(a=>a.status==="revoked").length;
-  const monthActions=(activeCount?'<button type="button" class="danger-btn" data-award-admin-action="revoke_month" data-award-competition="'+esc(comp)+'">إلغاء أوسمة الشهر ('+activeCount+')</button>':"")+
-   (revokedCount?'<button type="button" class="history-btn" data-award-admin-action="restore_month" data-award-competition="'+esc(comp)+'">استعادة أوسمة الشهر ('+revokedCount+')</button>':"");
+  const monthActions=(activeCount?'<button type="button" class="danger-btn" data-award-admin-action="revoke_month" data-award-competition="'+esc(comp)+'">إلغاء أوسمة التحدي ('+activeCount+')</button>':"")+
+   (revokedCount?'<button type="button" class="history-btn" data-award-admin-action="restore_month" data-award-competition="'+esc(comp)+'">استعادة أوسمة التحدي ('+revokedCount+')</button>':"");
   const rows=items.map(a=>{
    const status=a.status==="active"?"ساري":"ملغي";
    const revoked=a.revoked_at?'<small>تاريخ الإلغاء: '+new Date(a.revoked_at).toLocaleString("ar-EG")+' · السبب: '+esc(a.revoke_reason||"—")+'</small>':"";
@@ -1062,7 +1060,7 @@ async function previewMonthlyAwards(competitionId=null){
    if(selected.error)throw selected.error;competition=selected.data;
   }else{
    const active=await activeMonthly();
-   if(!active)throw Error("لا يوجد تحدٍ شهري نشط لمعاينة أوسمته.");
+   if(!active)throw Error("لا يوجد تحدٍ نشط لمعاينة أوسمته.");
    const selected=await db.from("competitions").select("id,title,month_start,month_end,status,awards_finalized_at,awards_revision_pending").eq("id",active.id).maybeSingle();
    if(selected.error)throw selected.error;competition=selected.data;
   }
@@ -1128,8 +1126,7 @@ async function previewMonthlyAwards(competitionId=null){
    const student=students.get(a.student_id)||{id:a.student_id,full_name:a.student_name,student_code:a.student_code,group_level:a.target_group_at_award};
    preview.push({student,rank:a.rank_at_award,key:a.achievement_key,tier:a.medal_tier,points:a.points_at_award,target_group_at_award:a.target_group_at_award,existingStatus:a.status,notExpected:true});
   });
-  const d=new Date(competition.month_start+"T00:00:00");
-  const title="تحدي "+d.toLocaleDateString("ar-EG",{month:"long",year:"numeric"});
+  const title=competition.title||"تحدي الصفوة";
   const rowsHtml=preview.map(x=>{
    const status=x.existingStatus?(x.existingStatus==="active"?"موجود بالفعل":"موجود لكنه ملغي"):(x.notExpected?"وسام سابق يحتاج مراجعة":"استحقاق متوقع");
    return '<div class="preview-award-row"><b>'+esc(x.student.full_name)+'</b> · '+esc(x.tier)+'<br>'+esc(awardAchievementLabel(x.key))+(x.target_group_at_award?" · المجموعة المستهدفة: "+esc(x.target_group_at_award):"")+(x.rank?' · المركز '+x.rank:"")+' · '+Number(x.points||0).toLocaleString("en-US")+' نقطة<br><small>'+status+(x.notExpected?" · لا يظهر ضمن الاستحقاقات الحالية":"")+'</small></div>';
@@ -1162,11 +1159,11 @@ $("monthlyAwardsPreviewBtn").onclick=()=>{
 };
 
 let lastRenderedActiveWeekId=null;
-function weekName(n){return ["","الأول","الثاني","الثالث","الرابع","الخامس"][n]||String(n)}
+function weekName(n){return ["","الأول","الثاني","الثالث","الرابع","الخامس","السادس"][n]||String(n)}
 function renderPeriodControls(monthly,weekly){
   $("monthlyAwardsPreviewBtn").classList.toggle("hidden",!monthly);
   $("monthlyAwardsPreview").classList.add("hidden");
-  $("monthlyStatus").textContent=monthly?"نشط — من "+dateText(monthly.month_start)+" إلى "+dateText(monthly.month_end):"لا يوجد تحدٍ شهري نشط";
+  $("monthlyStatus").textContent=monthly?"نشط — من "+dateText(monthly.month_start)+" إلى "+dateText(monthly.month_end):"لا يوجد تحدٍ نشط";
   if($("monthlyStartDate")){$("monthlyStartDate").value=monthly?.month_start||"";$("monthlyStartDate").disabled=false;}
   if($("monthlyEndDate"))$("monthlyEndDate").value=monthly?.month_end||"";
   $("monthlyStartBtn").classList.toggle("hidden",!!monthly||!!selectedReopenCompetitionId);$("monthlyEndBtn").classList.toggle("hidden",!monthly);$("monthlySaveDatesBtn").classList.toggle("hidden",!monthly);$("monthlyReopenBtn").classList.toggle("hidden",!!monthly||!selectedReopenCompetitionId);
@@ -1198,27 +1195,27 @@ async function loadHistory(monthly){
   if(w.error)throw w.error;if(c.error)throw c.error;
   const activeMonthWeeks=(w.data||[]).filter(x=>x.competition_id===monthly?.id);
   const weekByNumber=new Map(activeMonthWeeks.map(x=>[x.week_number,x]));
-  $("weeklyProgress").innerHTML=Array.from({length:5},(_,i)=>{
+  $("weeklyProgress").innerHTML=Array.from({length:6},(_,i)=>{
     const n=i+1,x=weekByNumber.get(n),status=x?(x.status==="active"?"نشط الآن":"مكتمل"):"لم يبدأ";
     return "<div class='week-slot "+(x?.status==="active"?"is-active":x?"is-done":"")+"'><b>الأسبوع "+weekName(n)+"</b><span>"+status+"</span>"+(x?"<small>"+dateText(x.week_start)+" – "+(x.week_end?dateText(x.week_end):"—")+"</small><button class='history-btn' data-history-type='weekly' data-history-id='"+x.id+"'>النتائج</button>":"")+"</div>"
   }).join("");
   const usedNumbers=new Set(activeMonthWeeks.map(x=>Number(x.week_number)));
   const active=await activeWeekly();
-  $("weeklyStartBtn").classList.toggle("hidden",!!active||!monthly||usedNumbers.size>=5);
-  $("weeklyNumber").innerHTML=[1,2,3,4,5].filter(n=>!usedNumbers.has(n)).map(n=>"<option value='"+n+"'>الأسبوع "+weekName(n)+"</option>").join("");
-  $("weeklyNumber").disabled=!!active||usedNumbers.size>=5;
-  if(usedNumbers.size>=5)$("weeklyStatus").textContent="اكتملت الأسابيع الخمسة لهذا الشهر.";
+  $("weeklyStartBtn").classList.toggle("hidden",!!active||!monthly||usedNumbers.size>=6);
+  $("weeklyNumber").innerHTML=[1,2,3,4,5,6].filter(n=>!usedNumbers.has(n)).map(n=>"<option value='"+n+"'>الأسبوع "+weekName(n)+"</option>").join("");
+  $("weeklyNumber").disabled=!!active||usedNumbers.size>=6;
+  if(usedNumbers.size>=6)$("weeklyStatus").textContent="اكتملت الأسابيع الستة لهذا التحدي.";
   $("weeklyHistory").innerHTML=w.data.length?w.data.map(x=>"<tr><td>"+esc(x.title||("الأسبوع "+weekName(x.week_number)))+"</td><td>"+dateText(x.week_start)+" – "+(x.week_end?dateText(x.week_end):"—")+"</td><td>"+(x.status==="active"?"نشط":"منتهي")+"</td><td><button class='history-btn' data-history-type='weekly' data-history-id='"+x.id+"'>النتائج</button></td></tr>").join(""):'<tr><td colspan="4">لا يوجد سجل أسبوعي</td></tr>';
   $("monthlyHistory").innerHTML=c.data.length?c.data.map(month=>{
     const weeks=(w.data||[]).filter(x=>x.competition_id===month.id);
     const latestWeekNumber=Math.max(0,...weeks.map(v=>Number(v.week_number)||0));
-    const slots=Array.from({length:5},(_,i)=>{
+    const slots=Array.from({length:6},(_,i)=>{
       const n=i+1,x=weeks.find(v=>Number(v.week_number)===n);
       const reopen=x&&x.status==="archived"&&month.status==="active"&&n===latestWeekNumber?" <button class='history-btn' data-history-type='weekly_reopen' data-history-id='"+x.id+"'>إعادة فتح الأسبوع</button>":"";
       return "<div class='archive-week-row'><div><b>الأسبوع "+weekName(n)+"</b><small>"+(x?dateText(x.week_start)+" – "+dateText(x.week_end):"لم يبدأ بعد")+"</small></div><span>"+(x?(x.status==="active"?"نشط":"مكتمل"):"غير متاح")+"</span>"+(x?"<button class='history-btn' data-history-type='weekly' data-history-id='"+x.id+"'>النتائج</button>"+reopen:"")+"</div>";
     }).join("");
-    return "<tr><td>"+esc(month.title||"التحدي الشهري")+"</td><td>"+dateText(month.month_start)+" – "+dateText(month.month_end)+"</td><td>"+(month.status==="active"?"نشط":"منتهي")+"</td><td><details class='admin-month-archive'><summary>الأسابيع الخمسة</summary>"+slots+"</details>"+(month.status==="archived"?"<button class='history-btn' data-history-type='monthly' data-history-id='"+month.id+"'>نتائج الشهر</button>":"")+(month.status==="archived"&&month.awards_revision_pending?"<button class='history-btn' data-history-type='monthly_awards' data-history-id='"+month.id+"'>مراجعة أوسمة التحدي</button>":"")+(month.status==="archived"&&!month.awards_revision_pending&&month.awards_finalized_at?"<button class='history-btn' data-history-type='monthly_reopen' data-history-id='"+month.id+"' data-reopen-start='"+month.month_start+"' data-reopen-end='"+(month.month_end||"")+"'>إعادة فتح الدورة</button>":"")+"</td></tr>";
-  }).join(""):'<tr><td colspan="4">لا يوجد سجل شهري</td></tr>'
+    return "<tr><td>"+esc(month.title||"تحدي الصفوة")+"</td><td>"+dateText(month.month_start)+" – "+dateText(month.month_end)+"</td><td>"+(month.status==="active"?"نشط":"منتهي")+"</td><td><details class='admin-month-archive'><summary>الأسابيع الستة</summary>"+slots+"</details>"+(month.status==="archived"?"<button class='history-btn' data-history-type='monthly' data-history-id='"+month.id+"'>نتائج التحدي</button>":"")+(month.status==="archived"&&month.awards_revision_pending?"<button class='history-btn' data-history-type='monthly_awards' data-history-id='"+month.id+"'>مراجعة أوسمة التحدي</button>":"")+(month.status==="archived"&&!month.awards_revision_pending&&month.awards_finalized_at?"<button class='history-btn' data-history-type='monthly_reopen' data-history-id='"+month.id+"' data-reopen-start='"+month.month_start+"' data-reopen-end='"+(month.month_end||"")+"'>إعادة فتح الدورة</button>":"")+"</td></tr>";
+  }).join(""):'<tr><td colspan="4">لا يوجد سجل لنسخ التحدي</td></tr>'
 }
 $("weeklyHistory").onclick=handleHistoryClick;$("weeklyProgress").onclick=handleHistoryClick;$("monthlyHistory").onclick=handleHistoryClick;
 async function handleHistoryClick(e){const b=e.target.closest("[data-history-id]");if(!b)return;if(b.dataset.historyType==="weekly_reopen"){if(!confirm("إعادة فتح نفس الأسبوع؟ ستظل النقاط والنتائج المسجلة محفوظة، وسيُسمح باستكماله."))return;try{const {error}=await db.rpc("admin_reopen_weekly_challenge",{p_weekly_challenge_id:b.dataset.historyId});if(error)throw error;msg("pointsMessage","تمت إعادة فتح نفس الأسبوع مع الاحتفاظ بالنقاط والنتائج السابقة.");await loadDashboard()}catch(error){msg("pointsMessage","تعذر إعادة فتح الأسبوع: "+error.message,true)}return}if(b.dataset.historyType==="monthly_reopen"){selectedReopenCompetitionId=b.dataset.historyId;$("monthlyStartBtn").classList.add("hidden");$("monthlyStartDate").value=b.dataset.reopenStart||"";$("monthlyEndDate").value=b.dataset.reopenEnd||"";$("monthlyReopenBtn").classList.remove("hidden");$("monthlyReopenBtn").scrollIntoView({behavior:"smooth",block:"center"});msg("pointsMessage","تم اختيار الدورة المؤرشفة. راجع التواريخ ثم اضغط إعادة فتح الدورة.");return}if(b.dataset.historyType==="monthly_awards"){await previewMonthlyAwards(b.dataset.historyId);return}await showPeriodResults(b.dataset.historyType,b.dataset.historyId)}
@@ -1237,7 +1234,7 @@ async function showPeriodResults(type,id){
       if(live.error)throw live.error;
       rows=(live.data||[]).sort((a,b)=>b.total_points-a.total_points||a.full_name.localeCompare(b.full_name,"ar"));
     }
-    $("challengeResultsTitle").textContent=monthly?"نتائج التحدي الشهري":"نتائج التحدي الأسبوعي";
+    $("challengeResultsTitle").textContent=monthly?"نتائج تحدي الصفوة":"نتائج التحدي الأسبوعي";
     let lastPoints=null,lastRank=0;
     $("challengeResultsTable").innerHTML=rows.length?rows.map((x,i)=>{const points=Number(x.total_points)||0,repeated=i>0&&points===lastPoints;if(!repeated)lastRank++;lastPoints=points;return "<tr><td>"+rankLabel(lastRank,repeated)+"</td><td>"+esc(x.full_name)+"</td><td>"+points.toLocaleString("en-US")+"</td></tr>"}).join(""):'<tr><td colspan="3">لا توجد نقاط مسجلة لهذا التحدي</td></tr>';
     $("challengeResultsPanel").classList.remove("hidden");$("adminView")._adminWorkspaceActivate?.("challenges");$("challengeResultsPanel").scrollIntoView({behavior:"smooth",block:"start"})
@@ -1248,7 +1245,7 @@ $("weeklyStartBtn").onclick=async()=>{
     const user=await currentAdmin(),active=await activeWeekly();
     if(active){msg("pointsMessage","يوجد أسبوع نشط بالفعل.",true);return}
     const weekNumber=Number($("weeklyNumber").value),weekStart=$("weeklyStartDate").value,weekEnd=$("weeklyEndDate").value;
-    if(!Number.isInteger(weekNumber)||weekNumber<1||weekNumber>5||!weekStart||!weekEnd||weekEnd<weekStart)throw Error("اختر أسبوعًا صحيحًا وحدد تاريخ البداية والنهاية.");
+    if(!Number.isInteger(weekNumber)||weekNumber<1||weekNumber>6||!weekStart||!weekEnd||weekEnd<weekStart)throw Error("اختر أسبوعًا صحيحًا وحدد تاريخ البداية والنهاية.");
     const r=await db.rpc("admin_start_weekly_challenge",{p_week_number:weekNumber,p_week_start:weekStart,p_week_end:weekEnd});
     if(r.error)throw r.error;
     const created=Array.isArray(r.data)?r.data[0]:r.data;
@@ -1279,22 +1276,22 @@ $("weeklyEndBtn").onclick=async()=>{
 $("monthlyStartBtn").onclick=async()=>{
   try{const user=await currentAdmin(),active=await activeMonthly();if(active){msg("pointsMessage","يوجد تحدٍ شهري نشط بالفعل.",true);return}
     const start=$("monthlyStartDate").value,end=$("monthlyEndDate").value;
-    if(!start||!end||end<start)throw Error("حدد تاريخ بداية ونهاية صحيحين للتحدي الشهري.");
-    if(!confirm("مراجعة التحدي الشهري الجديد:\nالبداية: "+dateText(start)+"\nالنهاية: "+dateText(end)+"\n\nهل تؤكد إنشاء التحدي؟"))return;
+    if(!start||!end||end<start)throw Error("حدد تاريخ بداية ونهاية صحيحين للتحدي التحديي.");
+    if(!confirm("مراجعة تحدي الصفوة الجديد:\nالبداية: "+dateText(start)+"\nالنهاية: "+dateText(end)+"\n\nهل تؤكد إنشاء التحدي؟"))return;
     const r=await db.rpc("admin_start_monthly_challenge",{p_month_start:start,p_month_end:end});if(r.error)throw r.error;
     const created=Array.isArray(r.data)?r.data[0]:r.data;
-    await writeAudit(user,"start","monthly_challenge",created.id,{month_start:start,month_end:end});msg("pointsMessage","بدأ التحدي الشهري بنجاح.");await loadDashboard()
-  }catch(e){msg("pointsMessage","تعذر بدء التحدي الشهري: "+e.message,true)}
+    await writeAudit(user,"start","monthly_challenge",created.id,{month_start:start,month_end:end});msg("pointsMessage","بدأ تحدي الصفوة بنجاح.");await loadDashboard()
+  }catch(e){msg("pointsMessage","تعذر بدء تحدي الصفوة: "+e.message,true)}
 };
 $("monthlySaveDatesBtn").onclick=async()=>{
   try{
     const user=await currentAdmin(),active=await activeMonthly();
-    if(!active)throw Error("ابدأ التحدي الشهري أولًا.");
+    if(!active)throw Error("ابدأ تحدي الصفوة أولًا.");
     const start=$("monthlyStartDate").value,end=$("monthlyEndDate").value;
-    if(!start||!end||end<start)throw Error("تأكد من صحة تاريخ بداية ونهاية الشهر.");
+    if(!start||!end||end<start)throw Error("تأكد من صحة تاريخ بداية ونهاية التحدي.");
     const r=await db.rpc("admin_set_monthly_dates",{p_competition_id:active.id,p_month_start:start,p_month_end:end});if(r.error)throw r.error;
     await writeAudit(user,"update","monthly_challenge",active.id,{old_month_start:active.month_start,month_start:start,month_end:end});
-    msg("pointsMessage","تم حفظ تواريخ بداية ونهاية التحدي الشهري.");await loadDashboard();
+    msg("pointsMessage","تم حفظ تواريخ بداية ونهاية تحدي الصفوة.");await loadDashboard();
   }catch(e){msg("pointsMessage","تعذر حفظ تاريخ النهاية: "+e.message,true)}
 };
 let selectedReopenCompetitionId=null;
@@ -1316,13 +1313,13 @@ $("monthlyReopenBtn").onclick=async()=>{
  }catch(error){msg("pointsMessage","تعذر إعادة فتح الدورة: "+error.message,true)}
 };
 $("monthlyEndBtn").onclick=async()=>{
-  try{const user=await currentAdmin(),active=await activeMonthly();if(!active)throw Error("لا يوجد تحدٍ شهري نشط.");
-    if(await activeWeekly())throw Error("أنهِي الأسبوع النشط أولًا قبل إنهاء التحدي الشهري.");
-    if(!active.month_end)throw Error("حدد تاريخ نهاية التحدي الشهري واحفظه أولًا.");
-    if(!confirm("هل تريد إنهاء التحدي الشهري وحفظ نتائجه وأوسمته في الأرشيف؟"))return;
+  try{const user=await currentAdmin(),active=await activeMonthly();if(!active)throw Error("لا يوجد تحدٍ نشط.");
+    if(await activeWeekly())throw Error("أنهِي الأسبوع النشط أولًا قبل إنهاء تحدي الصفوة.");
+    if(!active.month_end)throw Error("حدد تاريخ نهاية تحدي الصفوة واحفظه أولًا.");
+    if(!confirm("هل تريد إنهاء تحدي الصفوة وحفظ نتائجه وأوسمته في الأرشيف؟"))return;
     const r=await db.from("competitions").update({status:"archived",archived_at:new Date().toISOString(),ended_by:user.id}).eq("id",active.id);if(r.error)throw r.error;
-    await writeAudit(user,"end","monthly_challenge",active.id,{month_start:active.month_start});msg("pointsMessage","انتهى التحدي الشهري وحُفظت نتائجه.");await loadDashboard()
-  }catch(e){msg("pointsMessage","تعذر إنهاء التحدي الشهري: "+e.message,true)}
+    await writeAudit(user,"end","monthly_challenge",active.id,{month_start:active.month_start});msg("pointsMessage","انتهى تحدي الصفوة وحُفظت نتائجه.");await loadDashboard()
+  }catch(e){msg("pointsMessage","تعذر إنهاء تحدي الصفوة: "+e.message,true)}
 };
 
 
@@ -1358,7 +1355,7 @@ async function loadAssistantManagement(monthly=null){
  assistantMemberships=membersResult.data||[];assistantCurrentCompetition=monthly;assistantCurrentTotals=new Map();
  (entriesResult.data||[]).forEach(x=>assistantCurrentTotals.set(x.student_id,(assistantCurrentTotals.get(x.student_id)||0)+Number(x.points_delta||0)));
  const cycle=$("assistantCycleStatus");
- if(cycle)cycle.textContent=monthly?"الدورة الحالية: "+(monthly.title||"التحدي الشهري")+" · "+dateText(monthly.month_start)+" – "+dateText(monthly.month_end):"لا توجد دورة نشطة حاليًا؛ إضافة المساعدين متاحة، لكن تسجيل النقاط متوقف.";
+ if(cycle)cycle.textContent=monthly?"الدورة الحالية: "+(monthly.title||"تحدي الصفوة")+" · "+dateText(monthly.month_start)+" – "+dateText(monthly.month_end):"لا توجد دورة نشطة حاليًا؛ إضافة المساعدين متاحة، لكن تسجيل النقاط متوقف.";
  renderAssistantList();renderAssistantAddResults();
  if(assistantSelectedStudentId)await loadAssistantProfile(assistantSelectedStudentId);else $("assistantProfile").classList.add("hidden");
 }
