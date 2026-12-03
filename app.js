@@ -41,6 +41,18 @@ let achievementAdminLoading=false;
 let achievementAdminError=null;
 let currentAchievementData=null;
 function show(id){views.forEach(v=>$(v).classList.toggle("hidden",v!==id));window.scrollTo({top:0,behavior:"smooth"});if(id==="homeView")loadPublicLeaderboards()}
+function markAdminHistoryEntry(){if(!history.state?.safwaAdminView)history.pushState({safwaAdminView:true},"",location.href)}
+function returnToPublicHome(){show("homeView");if(history.state?.safwaAdminView)history.replaceState({safwaPublicHome:true},"",location.href)}
+window.addEventListener("popstate",()=>{
+ const admin=$("adminView");
+ if(!admin||admin.classList.contains("hidden"))return;
+ if(admin.dataset.activeAdminPage&&admin.dataset.activeAdminPage!=="home"){
+  admin._adminWorkspaceActivate?.("home");
+  history.pushState({safwaAdminView:true},"",location.href);
+  return;
+ }
+ show("homeView");
+});
 function msg(id,t,bad=false){$(id).textContent=t;$(id).style.color=bad?"#f1a39a":"#b58b3b"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function level(points){let current=null;for(const item of levels){if(points>=item.points)current=item;else break}return current?.name||"بدون مستوى"}
@@ -489,7 +501,7 @@ async function routeAdmin(user){
   pendingAdmin={id:user.id,profile:a.data};
   $("adminWelcome").textContent="أهلًا "+a.data.display_name;
   if(a.data.must_change_password) show("changePasswordView");
-  else {show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");const studentSearch=$("studentAdminSearch");await loadDashboard();const quickSearch=$("adminQuickStudentSearch");if(quickSearch){quickSearch.focus({preventScroll:true})}}
+  else {markAdminHistoryEntry();show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");const studentSearch=$("studentAdminSearch");await loadDashboard();const quickSearch=$("adminQuickStudentSearch");if(quickSearch){quickSearch.focus({preventScroll:true})}}
 }
 $("loginForm").onsubmit=async e=>{
   e.preventDefault();
@@ -512,7 +524,7 @@ $("changePasswordForm").onsubmit=async e=>{
   if(u.error){msg("changePasswordMessage","تم تغيير كلمة المرور، لكن تعذر تحديث حالة الحساب. تواصل مع المسؤول.",true);return}
   pendingAdmin.profile.must_change_password=false;
   msg("changePasswordMessage","تم تغيير كلمة المرور بنجاح.");
-  show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");await loadDashboard()
+  markAdminHistoryEntry();show("adminView");setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home");await loadDashboard()
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();pendingAdmin=null;show("homeView")};
 
@@ -586,7 +598,7 @@ function setupAdminWorkspace(){
  const observer=new MutationObserver(copyStatus);["weeklyStatus","monthlyStatus"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true})});copyStatus();
  root._adminWorkspaceActivate=activate;activate("home");
 }
-$("adminHomeBtn").onclick=()=>{const admin=$("adminView");if(admin.dataset.workspaceReady!=="true")setupAdminWorkspace();if(admin.dataset.activeAdminPage==="home"){show("homeView");return}admin._adminWorkspaceActivate?.("home")};
+$("adminHomeBtn").onclick=()=>{const admin=$("adminView");if(admin.dataset.workspaceReady!=="true")setupAdminWorkspace();if(admin.dataset.activeAdminPage==="home"){returnToPublicHome();return}admin._adminWorkspaceActivate?.("home")};
 $("studentsCountButton").onclick=()=>{const list=$("allStudentsAccordion"),button=$("studentsCountButton");$("adminView")._adminWorkspaceActivate?.("ranking");list.open=true;button.setAttribute("aria-expanded","true");};
 $("allStudentsAccordion").addEventListener("toggle",()=> $("studentsCountButton").setAttribute("aria-expanded",String($("allStudentsAccordion").open)));
 async function loadDashboard(){
