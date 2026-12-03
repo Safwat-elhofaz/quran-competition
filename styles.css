@@ -1135,3 +1135,54 @@ footer,footer small{color:#68717b}
  .hero p{font-size:14px}
  .identity-marks{gap:9px}
 }
+
+
+/* Theme-toggle correction: default navy brand, alternate emerald mode */
+.identity-mark .identity-phrase{color:#f4f0e7!important;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.identity-mark .identity-caption{color:#e6d3a7!important}
+.identity-mark .identity-symbol{color:#c5a46a}
+.identity-mark{background:linear-gradient(145deg,#17243b,#0e1a2b)!important}
+.identity-divider{color:#c5a46a}
+.dark{
+ --bg:#10382e;--surface:#174536;--green:#d7b779;--green-deep:#f4f0e7;
+ --green-soft:#234f3e;--ink:#f4f0e7;--muted:#c5d1c9;--line:rgba(197,164,106,.32);
+ --gold:#d7b779;--gold-light:#c5a46a;--shadow:0 20px 58px rgba(0,0,0,.28);
+ --shadow-hover:0 24px 64px rgba(0,0,0,.38);color-scheme:dark;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(197,164,106,.12),transparent 36%),
+  radial-gradient(ellipse at 92% 28%,rgba(23,36,59,.28),transparent 30%),
+  var(--bg);color:var(--ink);
+}
+.dark .theme{background:#315d4b;color:#f4f0e7;border-color:#c5a46a}
+.dark .brand b{color:#f4f0e7}
+.dark .brand small{color:#e6d3a7}
+.dark .hero{background:
+ radial-gradient(circle at 78% 30%,rgba(197,164,106,.14),transparent 30%),
+ radial-gradient(circle at 18% 90%,rgba(23,36,59,.4),transparent 34%),
+ linear-gradient(125deg,#17243b,#203951 62%,#122033)}
+.dark .hero h1,.dark .hero p{color:#f4f0e7}
+.dark .hero .eyebrow{color:#e6d3a7;background:rgba(244,240,231,.06)}
+.dark .hero .primary{background:linear-gradient(135deg,#315d4b,#234838);color:#fffdf7}
+.dark .hero .secondary{background:rgba(244,240,231,.08);color:#f4f0e7}
+.dark .stats article,.dark .content,.dark .panel,.dark .period-card,
+.dark .leaderboard-card,.dark .student-editor{
+ background:linear-gradient(145deg,#174536,#10382e);
+ border-color:rgba(197,164,106,.32);
+}
+.dark .identity-mark{
+ background:linear-gradient(145deg,#17243b,#0e1a2b)!important;
+ border-color:rgba(197,164,106,.6)!important;
+}
+.dark .identity-mark .identity-phrase{color:#f4f0e7!important}
+.dark .identity-mark .identity-caption{color:#e6d3a7!important}
+.dark th{background:#17243b;color:#e6d3a7}
+.dark tbody tr:hover{background:#234f3e}
+.dark .secondary{background:#174536;color:#f4f0e7;border-color:#c5a46a}
+.dark .history-btn{background:#174536;color:#f4f0e7}
+.dark .stack input,.dark .stack select,.dark .search-pair input,
+.dark .date-range input,.dark .weekly-controls select,.dark .lookup-form input{
+ background:#10382e;color:#f4f0e7;border-color:rgba(197,164,106,.4)
+}
+.dark .leaderboard-rank.rank-1,.dark .leaderboard-rank.rank-2,
+.dark .leaderboard-rank.rank-3{background:#c5a46a;color:#17243b}
+.dark .quran-verse-band{background:linear-gradient(120deg,#17243b,#203951)!important}
