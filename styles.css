@@ -1186,3 +1186,10 @@ footer,footer small{color:#68717b}
 .dark .leaderboard-rank.rank-1,.dark .leaderboard-rank.rank-2,
 .dark .leaderboard-rank.rank-3{background:#c5a46a;color:#17243b}
 .dark .quran-verse-band{background:linear-gradient(120deg,#17243b,#203951)!important}
+
+
+/* Hero action order: inquiry, help center, then center mottos */
+.hero-actions-stacked{flex-direction:column;align-items:flex-start;gap:11px}
+.hero-actions-stacked .help-link{min-width:220px;min-height:48px}
+.hero .identity-marks{z-index:1;margin:24px 0 0;max-width:760px;padding:0}
+@media(max-width:650px){.hero-actions-stacked{align-items:stretch}.hero-actions-stacked .primary,.hero-actions-stacked .help-link{width:100%}.hero .identity-marks{margin-top:20px}}
