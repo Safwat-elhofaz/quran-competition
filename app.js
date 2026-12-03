@@ -1276,7 +1276,7 @@ $("weeklyEndBtn").onclick=async()=>{
 $("monthlyStartBtn").onclick=async()=>{
   try{const user=await currentAdmin(),active=await activeMonthly();if(active){msg("pointsMessage","يوجد تحدٍ شهري نشط بالفعل.",true);return}
     const start=$("monthlyStartDate").value,end=$("monthlyEndDate").value;
-    if(!start||!end||end<start)throw Error("حدد تاريخ بداية ونهاية صحيحين للتحدي الصفوة.");
+    if(!start||!end||end<start)throw Error("حدد تاريخ بداية ونهاية صحيحين لتحدي الصفوة.");
     if(!confirm("مراجعة تحدي الصفوة الجديد:\nالبداية: "+dateText(start)+"\nالنهاية: "+dateText(end)+"\n\nهل تؤكد إنشاء التحدي؟"))return;
     const r=await db.rpc("admin_start_monthly_challenge",{p_month_start:start,p_month_end:end});if(r.error)throw r.error;
     const created=Array.isArray(r.data)?r.data[0]:r.data;
