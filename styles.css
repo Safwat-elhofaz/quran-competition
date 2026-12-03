@@ -1440,3 +1440,63 @@ body.dark .student-ranking-grid h4{color:#e6d3a7!important}
 .header-help-link:hover{filter:brightness(1.12)}
 body.dark .header-help-link{background:#205642!important;color:#e6d3a7!important;border-color:rgba(215,183,121,.5)!important}
 @media(max-width:520px){.header-help-link{font-size:11px;padding:0 8px;min-height:38px}.topbar-actions{gap:5px}}
+
+
+/* Safwat visual clarity + subtle ambient motion */
+body{isolation:isolate;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;inset:-12%;pointer-events:none;z-index:-1}
+body::before{
+ background:
+  radial-gradient(ellipse at 18% 22%,rgba(197,164,106,.16),transparent 30%),
+  radial-gradient(ellipse at 78% 68%,rgba(53,103,151,.20),transparent 34%),
+  radial-gradient(ellipse at 52% 105%,rgba(197,164,106,.08),transparent 35%);
+ opacity:.82;transform:translate3d(0,0,0) scale(1.02);
+ animation:safwatAmbientNavy 32s ease-in-out infinite alternate;
+}
+body::after{
+ background-image:linear-gradient(30deg,transparent 48%,rgba(197,164,106,.10) 49%,rgba(197,164,106,.10) 50%,transparent 51%),linear-gradient(150deg,transparent 48%,rgba(197,164,106,.07) 49%,rgba(197,164,106,.07) 50%,transparent 51%);
+ background-size:84px 84px;opacity:.12;animation:safwatPatternDrift 70s linear infinite;
+}
+body.dark::before{
+ background:
+  radial-gradient(ellipse at 16% 20%,rgba(215,183,121,.13),transparent 31%),
+  radial-gradient(ellipse at 82% 70%,rgba(58,145,104,.24),transparent 35%),
+  radial-gradient(ellipse at 52% 105%,rgba(215,183,121,.07),transparent 36%);
+}
+body.dark::after{background-image:linear-gradient(30deg,transparent 48%,rgba(215,183,121,.11) 49%,rgba(215,183,121,.11) 50%,transparent 51%),linear-gradient(150deg,transparent 48%,rgba(215,183,121,.07) 49%,rgba(215,183,121,.07) 50%,transparent 51%)}
+@keyframes safwatAmbientNavy{0%{transform:translate3d(-1.5%,-1%,0) scale(1)}50%{transform:translate3d(1.2%,1.2%,0) scale(1.045)}100%{transform:translate3d(-.5%,1.8%,0) scale(1.02)}}
+@keyframes safwatPatternDrift{to{background-position:84px 84px}}
+/* Strong, consistent focus and hover feedback without moving content excessively */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--gold)!important;outline-offset:3px!important}
+:where(.admin-home-card,.admin-nav-link,.leaderboard-card,.student-award-card,.student-progress-card,.content,.stats article){transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+@media(hover:hover){
+ .admin-home-card:hover,.leaderboard-card:hover,.student-award-card:hover,.stats article:hover{transform:translateY(-3px);border-color:var(--gold)!important;box-shadow:var(--shadow-hover,0 16px 38px rgba(0,0,0,.22))}
+ .admin-nav-link:hover{border-color:var(--gold)!important}
+}
+/* Navy theme: keep panels and text distinct from the page background */
+body:not(.dark) .content,body:not(.dark) .panel,body:not(.dark) .stats article,
+body:not(.dark) .admin-home-card,body:not(.dark) .admin-quick-search,
+body:not(.dark) .admin-page-heading,body:not(.dark) .admin-accordion,
+body:not(.dark) .leaderboard-card,body:not(.dark) .student-search-card,
+body:not(.dark) .student-progress-card,body:not(.dark) .student-awards-panel,
+body:not(.dark) .student-all-awards-view,body:not(.dark) .student-editor{
+ background:linear-gradient(145deg,#203951,#17243b)!important;
+ color:#f4f0e7!important;border-color:rgba(197,164,106,.42)!important;
+}
+body:not(.dark) .content h2,body:not(.dark) .content h3,body:not(.dark) .content h4,
+body:not(.dark) .panel h2,body:not(.dark) .admin-home-card h3,
+body:not(.dark) .leaderboard-card h3{color:#f4f0e7!important}
+body:not(.dark) .content p,body:not(.dark) .panel p,body:not(.dark) .muted-note,
+body:not(.dark) .admin-home-card small,body:not(.dark) .leaderboard-card p{color:#c2cbd6}
+body:not(.dark) input,body:not(.dark) select,body:not(.dark) textarea,
+body:not(.dark) .stack input,body:not(.dark) .stack select,
+body:not(.dark) .search-pair input,body:not(.dark) .lookup-form input,
+body:not(.dark) .date-range input,body:not(.dark) .weekly-controls select{
+ background:#101b2d!important;color:#f4f0e7!important;border-color:rgba(197,164,106,.45)!important;
+}
+body:not(.dark) input::placeholder,body:not(.dark) textarea::placeholder{color:#b9c3d0!important}
+body:not(.dark) tbody tr:hover{background:#2a405d!important}
+body:not(.dark) .leaderboard-student{color:#f4f0e7!important}
+body:not(.dark) .leaderboard-points{color:#e6d3a7!important}
+/* Keep motion gentle and honor the device accessibility preference */
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none!important} :where(.admin-home-card,.admin-nav-link,.leaderboard-card,.student-award-card,.student-progress-card,.content,.stats article){transition:none!important}}
