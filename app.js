@@ -586,7 +586,7 @@ function setupAdminWorkspace(){
  const observer=new MutationObserver(copyStatus);["weeklyStatus","monthlyStatus"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true})});copyStatus();
  root._adminWorkspaceActivate=activate;activate("home");
 }
-$("adminHomeBtn").onclick=()=>{if($("adminView").dataset.workspaceReady!=="true")setupAdminWorkspace();$("adminView")._adminWorkspaceActivate?.("home")};
+$("adminHomeBtn").onclick=()=>{const admin=$("adminView");if(admin.dataset.workspaceReady!=="true")setupAdminWorkspace();if(admin.dataset.activeAdminPage==="home"){show("homeView");return}admin._adminWorkspaceActivate?.("home")};
 $("studentsCountButton").onclick=()=>{const list=$("allStudentsAccordion"),button=$("studentsCountButton");$("adminView")._adminWorkspaceActivate?.("ranking");list.open=true;button.setAttribute("aria-expanded","true");};
 $("allStudentsAccordion").addEventListener("toggle",()=> $("studentsCountButton").setAttribute("aria-expanded",String($("allStudentsAccordion").open)));
 async function loadDashboard(){
