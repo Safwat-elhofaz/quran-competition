@@ -56,6 +56,21 @@ window.addEventListener("popstate",()=>{
 function msg(id,t,bad=false){$(id).textContent=t;$(id).style.color=bad?"#f1a39a":"#b58b3b"}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function level(points){let current=null;for(const item of levels){if(points>=item.points)current=item;else break}return current?.name||"بدون مستوى"}
+function levelBadgeMarkup(name,showName=true){
+ const icons={
+ "الساعي":'<path d="M18 48h28M22 48V37h8v11M30 37V27h8v21M38 27V17h8v31"/><path d="m34 18 8-8 8 8M42 10v7"/>',
+ "البرونزي":'<path d="M32 8 49 15v14c0 12-7 20-17 27-10-7-17-15-17-27V15z"/><path d="m32 17 3.5 7 7.5 1-5.5 5.5 1.3 7.5-6.8-3.6-6.8 3.6 1.3-7.5-5.5-5.5 7.5-1z"/>',
+ "الفضي":'<path d="m32 6 7 13 15 3-10 11 2 15-14-7-14 7 2-15-10-11 15-3z"/><circle cx="32" cy="30" r="7"/>',
+ "الذهبي":'<path d="M32 8c4 10 13 14 12 25-1 10-6 17-12 21-8-4-13-11-12-21 1-7 6-12 12-25z"/><path d="M32 44c-5-7-2-12 3-18 4 7 6 12 3 18-2 3-4 4-6 0z"/>',
+ "الماسي":'<path d="M14 22 23 12h18l9 10-18 31z"/><path d="m14 22 18 31 18-31M23 12l9 41 9-41M14 22h36"/>',
+ "الملكي":'<path d="m13 20 11 10 8-17 8 17 11-10-4 28H17z"/><path d="M18 54h28M20 42h24"/><circle cx="24" cy="29" r="2"/><circle cx="32" cy="18" r="2"/><circle cx="40" cy="29" r="2"/>',
+ "السلطاني":'<circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="16"/><path d="m32 13 5 12 12 7-12 5-5 12-5-12-12-5 12-7z"/><circle cx="32" cy="32" r="4"/>'
+ };
+ const keys={"الساعي":"saai","البرونزي":"bronze","الفضي":"silver","الذهبي":"gold","الماسي":"diamond","الملكي":"royal","السلطاني":"sultani"};
+ const key=keys[name]?"level-"+keys[name]:"level-none";
+ const art=icons[name]||'<circle cx="32" cy="32" r="19"/><path d="M20 32h24"/>';
+ return '<span class="level-insignia '+key+'" role="img" aria-label="'+esc(name||"بدون مستوى")+'"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="level-insignia-frame" d="M32 3 40 8 50 8 56 18 56 28 61 36 54 45 51 55 40 57 32 62 24 57 13 55 10 45 3 36 8 28 8 18 14 8 24 8z"/><path class="level-insignia-ornament" d="M32 7 37 13 45 11 49 19 56 23 51 32 56 41 49 45 45 53 37 51 32 57 27 51 19 53 15 45 8 41 13 32 8 23 15 19 19 11 27 13z"/><g class="level-insignia-symbol">'+art+'</g></svg></span>'+(showName?'<span class="level-insignia-name">'+esc(name||"بدون مستوى")+'</span>':'');
+}
 function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function monthStart(){return localDate().slice(0,8)+"01"}
 async function currentAdmin(){const r=await db.auth.getUser();if(r.error||!r.data.user)throw Error("انتهت الجلسة، سجل الدخول مرة أخرى.");return r.data.user}
@@ -417,7 +432,7 @@ function renderStudentProfile(data){
  const weeklyPoints=Number(weekly?.total_points)||0,monthlyPoints=Number(monthly?.total_points)||0;
  const maxChallenge=Math.max(weeklyPoints,monthlyPoints,1);
  const tiers=[["الساعي",75],["البرونزي",100],["الفضي",150],["الذهبي",200],["الماسي",250],["الملكي",300],["السلطاني",400]];
- const tiersHtml=tiers.map(([name,points])=>'<div class="student-tier '+(total>=points?'is-reached':'')+'"><i></i><span>'+name+'</span><b>'+points+'</b></div>').join("");
+ const tiersHtml=tiers.map(([name,points])=>'<div class="student-tier '+(total>=points?'is-reached':'')+'">'+levelBadgeMarkup(name,false)+'<span>'+name+'</span><b>'+points+'</b></div>').join("");
  const history=Array.isArray(performance.weekly_history)?performance.weekly_history:[],neighbors=Array.isArray(performance.group_students)?performance.group_students:[];
  const orderedNeighbors=[...neighbors].sort((a,b)=>Number(b.points)-Number(a.points)||(a.name<b.name?-1:a.name>b.name?1:0));
  const myNeighborIndex=orderedNeighbors.findIndex(n=>n.is_student);
@@ -442,7 +457,7 @@ function renderStudentProfile(data){
   <div class="student-report" id="studentReport">
    <div class="student-report-cover">
     <div class="student-report-brand"><span>۞</span><div><b>صفوة الحفاظ</b><small>تقرير إنجاز الطالب</small></div></div>
-    <div class="student-profile-head"><div><span class="eyebrow">صفحة الطالب</span><h2>${esc(s.full_name)}</h2><p>كود الطالب: <b>${esc(s.student_code)}</b></p><p class="student-target-group">المجموعة المستهدفة: <b>${esc(s.group_level||"لم تُحدد بعد")}</b></p><p class="student-target-status ${s.target_group_reached?"is-reached":"is-progress"}">${esc(targetStatus)}</p></div><span class="student-level-pill">مستوى النقاط: ${esc(s.level)}</span></div>
+    <div class="student-profile-head"><div><span class="eyebrow">صفحة الطالب</span><h2>${esc(s.full_name)}</h2><p>كود الطالب: <b>${esc(s.student_code)}</b></p><p class="student-target-group">المجموعة المستهدفة: <b>${esc(s.group_level||"لم تُحدد بعد")}</b></p><p class="student-target-status ${s.target_group_reached?"is-reached":"is-progress"}">${esc(targetStatus)}</p></div><span class="student-level-pill"><small>مستوى النقاط</small>${levelBadgeMarkup(s.level)}</span></div>
     <div class="student-report-total"><span>إجمالي نقاطك</span><strong>${total.toLocaleString("en-US")}</strong><small>بالقرآن نرتقي، وبالإتقان نتميز</small></div>
    </div>
    <div class="student-stats-grid"><article><span>ترتيبك داخل مجموعتك المستهدفة</span><strong>${targetRank||"—"} <small>من ${targetSize}</small></strong></article><article><span>ترتيبك العام في المركز</span><strong>${Number(s.overall_rank)||"—"} <small>من ${Number(s.overall_size)||0}</small></strong></article><article><span>المجموعة المستهدفة</span><strong class="student-group-value">${esc(s.group_level||"—")}</strong></article></div>
@@ -732,7 +747,7 @@ function adminMonthKey(date){
 function renderAdminStudentQuickView(student){
  const total=Number(dashboardRanked.find(y=>y.student_id===student.id)?.total_points||0);
  const disabled=student.is_active?"":"disabled";
- return "<article class='admin-student-quick-view'><div class='admin-student-summary'><div class='eyebrow'>بيانات الطالب الأساسية</div><h3>"+esc(student.full_name)+"</h3><div class='admin-student-meta'><span>الكود: "+esc(student.student_code)+"</span><span>إجمالي النقاط: "+total.toLocaleString("en-US")+"</span><span>المستوى: "+esc(level(total))+"</span><span>المجموعة المستهدفة: "+esc(student.group_level||"غير محددة")+"</span></div></div>"+
+ return "<article class='admin-student-quick-view'><div class='admin-student-summary'><div class='eyebrow'>بيانات الطالب الأساسية</div><h3>"+esc(student.full_name)+"</h3><div class='admin-student-meta'><span>الكود: "+esc(student.student_code)+"</span><span>إجمالي النقاط: "+total.toLocaleString("en-US")+"</span><span class="admin-level-meta">المستوى: "+levelBadgeMarkup(level(total))+"</span><span>المجموعة المستهدفة: "+esc(student.group_level||"غير محددة")+"</span></div></div>"+
  "<section class='admin-student-tools'><h4>إدارة بيانات الطالب</h4>"+
  "<div class='admin-student-points-control'><label for='studentPoints-"+student.id+"'>عدد النقاط</label><input id='studentPoints-"+student.id+"' data-points-value type='number' min='0' step='1' placeholder='اكتب العدد' "+disabled+"><div class='student-points-actions'><button type='button' class='primary' data-set-total='"+student.id+"' "+disabled+">تعديل الإجمالي</button><button type='button' class='secondary' data-add-points='"+student.id+"' "+disabled+">إضافة نقاط</button></div></div>"+
  "<div class='student-search-card-actions admin-profile-actions'><button type='button' class='history-btn' data-edit-student='"+student.id+"'>تعديل الاسم</button><button type='button' class='history-btn' data-edit-student-group='"+student.id+"'>تعديل المجموعة</button></div>"+
@@ -786,7 +801,7 @@ function renderAdminStudentProfile(student){
  const cardsHtml=cards.length?cards.map((card,index)=>"<article class='achievement-history-item'><div class='achievement-history-main'><b>الإصدار "+(index+1)+"</b><strong dir='ltr'>"+esc(card.card_number)+"</strong><span class='achievement-history-status "+(card.status==="active"?"is-active":"is-revoked")+"'>"+(card.status==="active"?"معتمد":"ملغي الاعتماد")+"</span></div><small>تاريخ الإصدار: "+new Date(card.issued_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+"</small>"+(card.revoked_at?"<small>تاريخ الإلغاء: "+new Date(card.revoked_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})+"</small>":"")+(card.revoke_reason?"<p>سبب الإلغاء: "+esc(card.revoke_reason)+"</p>":"")+"</article>").join(""):"<p class='muted-note'>لا توجد كروت إنجاز صادرة لهذا الطالب حتى الآن.</p>";
  return "<div class='admin-student-profile-view'>"+
   "<button type='button' class='secondary admin-profile-back' data-back-admin-student>← الرجوع لنتائج البحث</button>"+
-  "<section class='admin-student-summary'><div class='eyebrow'>الملف الشخصي للطالب</div><h2>"+esc(student.full_name)+"</h2><div class='admin-student-meta'><span>الكود: "+esc(student.student_code)+"</span><span>المجموعة المستهدفة: "+esc(group)+"</span><span>الحالة: "+(student.is_active?"نشط":"موقوف")+"</span><span>مستوى النقاط: "+esc(currentLevel)+"</span></div><div class='admin-student-total'><small>إجمالي النقاط الحالي</small><strong>"+total.toLocaleString("en-US")+"</strong><span>نقطة</span></div></section>"+
+  "<section class='admin-student-summary'><div class='eyebrow'>الملف الشخصي للطالب</div><h2>"+esc(student.full_name)+"</h2><div class='admin-student-meta'><span>الكود: "+esc(student.student_code)+"</span><span>المجموعة المستهدفة: "+esc(group)+"</span><span>الحالة: "+(student.is_active?"نشط":"موقوف")+"</span><span class="admin-level-meta">مستوى النقاط: "+levelBadgeMarkup(currentLevel)+"</span></div><div class='admin-student-total'><small>إجمالي النقاط الحالي</small><strong>"+total.toLocaleString("en-US")+"</strong><span>نقطة</span></div></section>"+
   "<section class='admin-student-tools'><h3>إدارة الطالب</h3>"+
   "<div class='admin-profile-editors'>"+
   "<form id='editStudentForm' class='stack student-editor hidden'><h4>تعديل اسم الطالب</h4><input id='editStudentId' type='hidden'><label for='editStudentName'>الاسم الجديد</label><input id='editStudentName' maxlength='150' required><div class='actions'><button class='primary'>حفظ الاسم</button><button type='button' id='cancelStudentEdit' class='secondary'>إلغاء</button></div></form>"+
