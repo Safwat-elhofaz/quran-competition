@@ -1516,3 +1516,12 @@ body.welcome-active #homeView{display:none!important}
 @media(max-width:650px){.welcome-screen{padding:30px 18px}.welcome-brand{margin-bottom:36px}.welcome-brand-mark{width:42px;height:42px;font-size:25px}.welcome-brand-name{font-size:22px}.welcome-inner h1{font-size:clamp(45px,13vw,68px)}.welcome-description{font-size:13px}.welcome-actions{flex-direction:column;margin:26px 0 22px}.welcome-primary,.welcome-secondary{width:min(100%,340px)}.welcome-programs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.welcome-programs article{min-height:140px;padding:15px 9px}.welcome-info{padding-top:44px}.welcome-info-back{top:0}.welcome-info-footer{gap:20px}}
 @media(prefers-reduced-motion:reduce){.welcome-pattern,.welcome-orbit,.welcome-inner,.welcome-info{animation:none!important}.welcome-primary,.welcome-secondary{transition:none}}
 .dark.welcome-active{background:#081a2b;color:#f8f6ef}
+
+/* Welcome is a true first-screen gate; the portal is revealed only by its entry action. */
+html:has(body.welcome-active),body.welcome-active{height:100%;min-height:100%;overflow:hidden}
+body.welcome-active .welcome-screen{position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+body.welcome-active main{height:100%;min-height:0;overflow:hidden}
+body.welcome-active .topbar{display:none!important}
+.welcome-logo{display:block;width:clamp(76px,10vw,112px);height:clamp(76px,10vw,112px);object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.24));margin-inline-end:8px}
+.welcome-brand{gap:15px}
+@media(max-width:650px){.welcome-logo{width:76px;height:76px}.welcome-brand{gap:10px;margin-bottom:30px}}
