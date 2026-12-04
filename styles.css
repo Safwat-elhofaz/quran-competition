@@ -171,7 +171,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
  outline:3px solid rgba(181,139,59,.38);outline-offset:3px;
 }
 button:disabled{opacity:.6;cursor:wait}
-.dark body{background:radial-gradient(ellipse at 10% 10%,rgba(181,139,59,.07),transparent 30%),var(--bg)}
+body.dark{background:radial-gradient(ellipse at 10% 10%,rgba(181,139,59,.07),transparent 30%),var(--bg)}
 .dark .hero{
  background:radial-gradient(ellipse at 12% 18%,rgba(215,182,107,.1),transparent 36%),linear-gradient(120deg,#1d3328,#14221b);
  border-color:#d7b66b40;
@@ -1448,4 +1448,17 @@ body:not(.dark) #adminView .admin-logout-footer{
 }
 @media(prefers-reduced-motion:reduce){
  #adminView .stats article{transition:none!important}
+}
+
+
+/* Small contrast fixes found during the final CSS selector audit */
+body:not(.dark) .all-students-rank{color:#ad8742}
+body:not(.dark) .achievement-history-status.is-active{
+ color:#24466d;background:#e8edf4;border-color:rgba(36,70,109,.18)
+}
+body.dark .achievement-history-status.is-active{
+ color:#d9e8dd;background:#20392d;border-color:#355543
+}
+body:not(.dark) .student-award-message{
+ background:linear-gradient(125deg,#fff9e9,#f0f3f7);color:#26374d
 }
