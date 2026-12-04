@@ -58,18 +58,18 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function level(points){let current=null;for(const item of levels){if(points>=item.points)current=item;else break}return current?.name||"بدون مستوى"}
 function levelBadgeMarkup(name,showName=true){
  const icons={
- "الساعي":'<path d="M18 48h28M22 48V37h8v11M30 37V27h8v21M38 27V17h8v31"/><path d="m34 18 8-8 8 8M42 10v7"/>',
- "البرونزي":'<path d="M32 8 49 15v14c0 12-7 20-17 27-10-7-17-15-17-27V15z"/><path d="m32 17 3.5 7 7.5 1-5.5 5.5 1.3 7.5-6.8-3.6-6.8 3.6 1.3-7.5-5.5-5.5 7.5-1z"/>',
- "الفضي":'<path d="m32 6 7 13 15 3-10 11 2 15-14-7-14 7 2-15-10-11 15-3z"/><circle cx="32" cy="30" r="7"/>',
- "الذهبي":'<path d="M32 8c4 10 13 14 12 25-1 10-6 17-12 21-8-4-13-11-12-21 1-7 6-12 12-25z"/><path d="M32 44c-5-7-2-12 3-18 4 7 6 12 3 18-2 3-4 4-6 0z"/>',
- "الماسي":'<path d="M14 22 23 12h18l9 10-18 31z"/><path d="m14 22 18 31 18-31M23 12l9 41 9-41M14 22h36"/>',
- "الملكي":'<path d="m13 20 11 10 8-17 8 17 11-10-4 28H17z"/><path d="M18 54h28M20 42h24"/><circle cx="24" cy="29" r="2"/><circle cx="32" cy="18" r="2"/><circle cx="40" cy="29" r="2"/>',
- "السلطاني":'<circle cx="32" cy="32" r="23"/><circle cx="32" cy="32" r="16"/><path d="m32 13 5 12 12 7-12 5-5 12-5-12-12-5 12-7z"/><circle cx="32" cy="32" r="4"/>'
+ "الساعي":'<path d="M19 49V25a13 13 0 0 1 26 0v24M24 49V26a8 8 0 0 1 16 0v23"/><path d="M32 42V27m-5 5 5-5 5 5M32 13V8m-4 3 4-4 4 4"/>',
+ "البرونزي":'<path d="M32 14 45 19v11c0 9-5.5 15.5-13 20-7.5-4.5-13-11-13-20V19z"/><path d="m32 22 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ "الفضي":'<path d="m32 13 5.3 10.8L49 26l-8.5 8.3 2 11.7L32 40.5 21.5 46l2-11.7L15 26l11.7-2.2z"/><circle cx="32" cy="30" r="4.5"/><path d="M32 10v-3m0 46v-3"/>',
+ "الذهبي":'<path d="M32 12c2.5 7 9 11.5 9 20.5 0 8-4 13.5-9 17.5-6-3.5-9-9-9-16 0-5 2.5-9 6-13.5.5 5 3 7 4 8.5 2-5 1.5-10-1-17z"/><path d="M32 43c-3-4-2-7.5 1-11 3 4 4 7.5 1 11-1 1.5-1.5 1.5-2 0z"/>',
+ "الماسي":'<path d="m17 25 8-10h14l8 10-15 25z"/><path d="m17 25 15 25 15-25M25 15l7 35 7-35M17 25h30"/>',
+ "الملكي":'<path d="m17 23 9 8 6-14 6 14 9-8-3 24H20z"/><path d="M21 41h22M23 47h18"/><circle cx="26" cy="30" r="1.5"/><circle cx="32" cy="19" r="1.5"/><circle cx="38" cy="30" r="1.5"/>',
+ "السلطاني":'<circle cx="32" cy="31" r="15"/><path d="m32 16 3.8 8.2 8.2 3.8-8.2 3.8L32 40l-3.8-8.2L20 28l8.2-3.8z"/><circle cx="32" cy="28" r="3"/><path d="M32 10v-3m0 47v-3M11 31H8m48 0h-3"/>'
  };
  const keys={"الساعي":"saai","البرونزي":"bronze","الفضي":"silver","الذهبي":"gold","الماسي":"diamond","الملكي":"royal","السلطاني":"sultani"};
  const key=keys[name]?"level-"+keys[name]:"level-none";
- const art=icons[name]||'<circle cx="32" cy="32" r="19"/><path d="M20 32h24"/>';
- return '<span class="level-insignia '+key+'" role="img" aria-label="'+esc(name||"بدون مستوى")+'"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="level-insignia-frame" d="M32 3 40 8 50 8 56 18 56 28 61 36 54 45 51 55 40 57 32 62 24 57 13 55 10 45 3 36 8 28 8 18 14 8 24 8z"/><path class="level-insignia-ornament" d="M32 7 37 13 45 11 49 19 56 23 51 32 56 41 49 45 45 53 37 51 32 57 27 51 19 53 15 45 8 41 13 32 8 23 15 19 19 11 27 13z"/><g class="level-insignia-symbol">'+art+'</g></svg></span>'+(showName?'<span class="level-insignia-name">'+esc(name||"بدون مستوى")+'</span>':'');
+ const art=icons[name]||'<circle cx="32" cy="31" r="12"/>';
+ return '<span class="level-insignia '+key+'" role="img" aria-label="'+esc(name||"بدون مستوى")+'"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="level-insignia-frame" cx="32" cy="31" r="26"/><circle class="level-insignia-inner" cx="32" cy="31" r="22"/><path class="level-insignia-ornament" d="m32 2 2.2 3.2L32 8l-2.2-2.8zM32 54l2.2 3.2L32 60l-2.2-2.8zM3 31l3.2-2.2L9 31l-2.8 2.2zM55 31l3.2-2.2L61 31l-2.8 2.2z"/><g class="level-insignia-symbol">'+art+'</g></svg></span>'+(showName?'<span class="level-insignia-name">'+esc(name||"بدون مستوى")+'</span>':'');
 }
 function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function monthStart(){return localDate().slice(0,8)+"01"}
