@@ -2621,3 +2621,165 @@ body:not(.dark) #studentView .student-nearby-pair .student-leader-gap b{
 .dark #studentView .student-nearby-pair .student-leader-gap b{
  color:#ead8a6!important;
 }
+
+
+/* Restore the original light appearance: white surfaces, green identity, gold accents.
+   Dark mode is intentionally left unchanged. */
+:root{
+ --bg:#ffffff!important;--surface:#ffffff!important;
+ --green:#176344!important;--green-deep:#18392c!important;
+ --green-soft:#e8f1e9!important;--ink:#18392c!important;
+ --muted:#5e6d80!important;--line:#d7e3da!important;
+ --shadow:0 18px 50px rgba(24,57,44,.09)!important;
+ color-scheme:light!important;
+}
+body:not(.dark){
+ color:#18392c!important;
+ background:#fff!important;
+}
+body:not(.dark) .topbar{border-color:#d7e3da!important}
+body:not(.dark) .hero,
+body:not(.dark) .panel,
+body:not(.dark) .content,
+body:not(.dark) .stats article,
+body:not(.dark) .period-card,
+body:not(.dark) .lookup-result,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .admin-grid>button,
+body:not(.dark) .admin-grid>a,
+body:not(.dark) .student-progress-card,
+body:not(.dark) .student-stats-grid article,
+body:not(.dark) .welcome-screen{
+ color:#18392c!important;background:#fff!important;
+ border-color:#d7e3da!important;box-shadow:0 12px 30px rgba(24,57,44,.08)!important;
+}
+body:not(.dark) .welcome-screen{
+ background:#fff!important;color:#18392c!important;
+}
+body:not(.dark) .welcome-screen h1,
+body:not(.dark) .welcome-screen h2,
+body:not(.dark) .welcome-screen h3,
+body:not(.dark) .welcome-screen p,
+body:not(.dark) .welcome-screen small,
+body:not(.dark) .welcome-screen span{color:#18392c!important}
+body:not(.dark) h1,body:not(.dark) h2,body:not(.dark) h3,
+body:not(.dark) h4,body:not(.dark) .dashhead,
+body:not(.dark) .table-wrap,body:not(.dark) .stack label,
+body:not(.dark) .hero h1,body:not(.dark) .hero h2,
+body:not(.dark) .hero p,body:not(.dark) .hero .eyebrow{
+ color:#18392c!important;
+}
+body:not(.dark) p,body:not(.dark) .motto,
+body:not(.dark) .brand small,body:not(.dark) footer small,
+body:not(.dark) .stats span{color:#5e6d80!important}
+body:not(.dark) .primary,
+body:not(.dark) button.primary,
+body:not(.dark) .stack button.primary{
+ color:#fff!important;background:#176344!important;
+ border:1px solid #176344!important;box-shadow:0 8px 22px rgba(23,99,68,.16)!important;
+}
+body:not(.dark) .secondary,
+body:not(.dark) button.secondary,
+body:not(.dark) .history-btn,
+body:not(.dark) .theme{
+ color:#176344!important;background:#e8f1e9!important;
+ border:1px solid #c9dfd0!important;
+}
+body:not(.dark) input,body:not(.dark) select,
+body:not(.dark) textarea,body:not(.dark) .stack input,
+body:not(.dark) .stack select{
+ color:#18392c!important;background:#fff!important;border-color:#cbdcd1!important;
+}
+body:not(.dark) th{background:#e8f1e9!important;color:#18392c!important}
+body:not(.dark) td,body:not(.dark) th{border-color:#d7e3da!important}
+body:not(.dark) .leaderboard-section,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .leaderboard-card-head h3,
+body:not(.dark) .leaderboard-card-head p,
+body:not(.dark) .leaderboard-table,
+body:not(.dark) .leaderboard-table td,
+body:not(.dark) .leaderboard-table th,
+body:not(.dark) .leaderboard-student,
+body:not(.dark) .leaderboard-select-label,
+body:not(.dark) .leaderboard-message{
+ color:#18392c!important;background-color:#fff!important;
+}
+body:not(.dark) .leaderboard-points,
+body:not(.dark) .leaderboard-rank,
+body:not(.dark) .leaderboard-top10{
+ color:#176344!important;background:#e8f1e9!important;border-color:#c9dfd0!important;
+}
+body:not(.dark) .leaderboard-podium-item,
+body:not(.dark) .leaderboard-podium-item.rank-1,
+body:not(.dark) .leaderboard-podium-item.rank-2,
+body:not(.dark) .leaderboard-podium-item.rank-3{
+ background:#fff!important;color:#18392c!important;border-color:#d7e3da!important;
+}
+body:not(.dark) .leaderboard-podium-item b,
+body:not(.dark) .leaderboard-podium-item small,
+body:not(.dark) .leaderboard-podium-rank{
+ color:#176344!important;background:#e8f1e9!important;border-color:#c9dfd0!important;
+}
+body:not(.dark) #studentView .student-report,
+body:not(.dark) #studentView .student-profile,
+body:not(.dark) #studentView .student-report-cover{
+ background:#fff!important;color:#18392c!important;border-color:#d7e3da!important;
+}
+body:not(.dark) #studentView .student-report-cover h1,
+body:not(.dark) #studentView .student-report-cover h2,
+body:not(.dark) #studentView .student-report-cover p,
+body:not(.dark) #studentView .student-report-cover small,
+body:not(.dark) #studentView .student-report-cover .student-identity-meta,
+body:not(.dark) #studentView .student-report-cover .student-identity-meta b,
+body:not(.dark) #studentView .student-report-cover .student-profile-kicker,
+body:not(.dark) #studentView .student-report-cover .student-report-motto,
+body:not(.dark) #studentView .student-report-cover .student-target-group,
+body:not(.dark) #studentView .student-report-cover .student-target-group b,
+body:not(.dark) #studentView .student-report-cover .student-level-pill,
+body:not(.dark) #studentView .student-profile-identity h2,
+body:not(.dark) #studentView .student-profile-title h1{
+ color:#18392c!important;
+}
+body:not(.dark) #studentView .student-identity-meta span,
+body:not(.dark) #studentView .student-identity-meta span+span,
+body:not(.dark) #studentView .student-level-pill,
+body:not(.dark) #studentView .student-report-total,
+body:not(.dark) #studentView .student-bars,
+body:not(.dark) #studentView .student-ranking-grid>div,
+body:not(.dark) #studentView .student-challenge-cards>div,
+body:not(.dark) #studentView .student-nearby-pair article{
+ background:#fff!important;color:#18392c!important;border-color:#d7e3da!important;
+}
+body:not(.dark) #studentView .student-report-total strong,
+body:not(.dark) #studentView .student-report-total span,
+body:not(.dark) #studentView .student-report-total small,
+body:not(.dark) #studentView .student-challenge-cards span,
+body:not(.dark) #studentView .student-challenge-cards b,
+body:not(.dark) #studentView .student-challenge-cards small,
+body:not(.dark) #studentView .student-ranking-grid h4,
+body:not(.dark) #studentView .student-ranking-grid li>span,
+body:not(.dark) #studentView .student-ranking-grid li>strong,
+body:not(.dark) #studentView .student-nearby-pair article b,
+body:not(.dark) #studentView .student-nearby-pair article small,
+body:not(.dark) #studentView .student-nearby-pair article span{
+ color:#18392c!important;
+}
+body:not(.dark) .admin-nav-link,
+body:not(.dark) .admin-home-card-icon,
+body:not(.dark) .admin-home-card-arrow,
+body:not(.dark) .social-link,
+body:not(.dark) .status-active,
+body:not(.dark) .footer-help-link,
+body:not(.dark) .identity-phrase,
+body:not(.dark) .quran-verse{color:#176344!important}
+body:not(.dark) .student-bar-track i,
+body:not(.dark) .student-own-bar,
+body:not(.dark) .student-compare-track i,
+body:not(.dark) .admin-performance-bar-track i{background-color:#176344!important}
+body:not(.dark) .social-facebook{background-color:#e8f1e9!important;color:#176344!important}
+body:not(.dark) .student-report-cover,
+body:not(.dark) #studentView .student-report-cover{
+ background:#fff!important;background-image:none!important;
+ border-bottom:3px solid #b58b3b!important;
+}
+body:not(.dark) .student-target-status.is-reached{color:#176344!important;background:#e8f1e9!important}
