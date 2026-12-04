@@ -1377,3 +1377,75 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
 @media(prefers-reduced-motion:reduce){
  .leaderboard-table tbody tr{transition:none!important}
 }
+
+
+/* ===== Admin dashboard visual consistency ===== */
+body:not(.dark) #adminView .stats article{
+ background:linear-gradient(145deg,#fff,#f1f4f8);
+ border-color:rgba(173,135,66,.28);
+ box-shadow:0 10px 26px rgba(16,36,61,.055);
+}
+body:not(.dark) #adminView .stats article>span,
+body:not(.dark) #adminView .stats-students-trigger>span{color:#64748a}
+body:not(.dark) #adminView .stats strong{color:#ad8742}
+body:not(.dark) #adminView .stats-students-trigger{
+ width:100%;min-height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+ padding:0;border:0;background:transparent;color:inherit;text-align:right;font:inherit;cursor:pointer;
+}
+body:not(.dark) #adminView .admin-accordion{
+ border-color:#dfe4eb;
+ box-shadow:0 8px 24px rgba(16,36,61,.045);
+}
+body:not(.dark) #adminView .admin-accordion>summary{
+ color:#18304f;transition:background .18s ease,color .18s ease;
+}
+body:not(.dark) #adminView .admin-accordion>summary:hover{
+ background:#f0f3f7;
+}
+body:not(.dark) #adminView .admin-accordion>summary:after{
+ background:#edf1f6;color:#ad8742;
+}
+body:not(.dark) #adminView .admin-accordion[open]>summary{
+ background:linear-gradient(90deg,#edf1f6,rgba(255,255,255,0));
+}
+body:not(.dark) #adminView .period-card{
+ background:linear-gradient(150deg,#fff,#f4f6f9);
+ border-color:#e0e5ec;
+}
+body:not(.dark) #adminView .period-status,
+body:not(.dark) #adminView .assistant-cycle-status{
+ color:#344b66;
+}
+body:not(.dark) #adminView .admin-home-back{
+ color:#18304f;background:#fff;border-color:#d9dee7;
+}
+body:not(.dark) #adminView .admin-logout-footer{
+ border-top-color:#dfe4eb;
+}
+.dark #adminView .stats article{
+ background:linear-gradient(145deg,#20392d,#192a22);
+ border-color:#355543;
+}
+.dark #adminView .stats-students-trigger{color:var(--ink)}
+.dark #adminView .admin-accordion>summary:hover{background:#20392d}
+.dark #adminView .period-card{background:linear-gradient(145deg,#20392d,#192a22)}
+#adminView .admin-accordion>summary{min-height:64px}
+#adminView .admin-accordion>summary:focus-visible{
+ outline:3px solid rgba(173,135,66,.55);outline-offset:-3px;
+}
+#adminView .stats article{transition:transform .2s ease,box-shadow .2s ease}
+#adminView .stats article:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+#adminView .admin-accordion .content{min-width:0}
+#adminView .admin-accordion .table-wrap{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:650px){
+ #adminView .stats{gap:8px}
+ #adminView .stats article{padding:13px 11px;border-radius:15px}
+ #adminView .stats strong{font-size:23px}
+ #adminView .admin-accordion>summary{min-height:58px;padding:12px 13px;font-size:14px}
+ #adminView .admin-accordion>summary span{font-size:9px;line-height:1.6}
+ #adminView .admin-accordion>.content{padding:14px 12px!important}
+ #adminView .period-card{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #adminView .stats article{transition:none!important}
+}
