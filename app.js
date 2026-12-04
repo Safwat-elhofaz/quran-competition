@@ -476,7 +476,7 @@ function renderStudentProfile(data){
   </div>
   <div class="student-profile-actions"><button type="button" class="secondary" id="studentPrintBtn">🖨️ طباعة / حفظ PDF</button><button type="button" class="secondary" id="studentImageBtn">🖼️ حفظ التقرير صورة</button><button type="button" class="primary" id="studentLookupAgain">استعلام بكود آخر</button></div><p id="studentExportMessage" class="message" aria-live="polite"></p>`;
  attachStudentAwards(data);
- $("studentLookupAgain").onclick=()=>{$("studentProfile").classList.add("hidden");$("studentForm").classList.remove("hidden");$("studentCode").value="";$("studentMessage").textContent="";$("studentCode").focus()};
+ $("studentLookupAgain").onclick=()=>{$("studentProfile").classList.add("hidden");$("studentLookupIntro").classList.remove("hidden");$("studentForm").classList.remove("hidden");$("studentView").classList.remove("student-profile-active");$("studentCode").value="";$("studentMessage").textContent="";$("studentCode").focus()};
  $("studentPrintBtn").onclick=printStudentAchievementCard;
  $("studentImageBtn").onclick=saveStudentReportImage;
  currentAchievementData=data;
