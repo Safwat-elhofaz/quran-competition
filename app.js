@@ -1422,6 +1422,26 @@ $("assistantProfile").onclick=async e=>{
  const set=e.target.closest("[data-assistant-set]");if(set)await adjustAssistantPoints(set.dataset.assistantSet,"set_total");
 };
 
+// Welcome landing page: navigation only; existing portal logic remains unchanged.
+const welcomeView=$("welcomeView"),welcomeLanding=$("welcomeLanding"),welcomeInfo=$("welcomeInfo");
+function enterPortal(){
+ if(!welcomeView)return;
+ document.body.classList.remove("welcome-active");
+ welcomeView.classList.add("hidden");
+ welcomeLanding?.classList.remove("hidden");
+ welcomeInfo?.classList.add("hidden");
+ show("homeView");
+}
+$("welcomeEnter")?.addEventListener("click",enterPortal);
+$("welcomeInfoEnter")?.addEventListener("click",enterPortal);
+$("welcomeInfoOpen")?.addEventListener("click",()=>{
+ welcomeLanding?.classList.add("hidden");
+ welcomeInfo?.classList.remove("hidden");
+});
+$("welcomeInfoBack")?.addEventListener("click",()=>{
+ welcomeInfo?.classList.add("hidden");
+ welcomeLanding?.classList.remove("hidden");
+});
 loadPublicLeaderboards();
 (async()=>{const r=await db.auth.getSession();if(r.data.session){try{await routeAdmin(r.data.session.user)}catch(e){await db.auth.signOut()}}})();
 
