@@ -2134,3 +2134,143 @@ body.dark .student-report .student-stats-grid article{
  background:#192a22;
  border-color:#365246;
 }
+
+
+/* ===== ROYAL THEME: navy + gold in light mode, forest + gold in dark mode ===== */
+:root{
+ --bg:#101f38 !important;
+ --surface:#1b2f4c !important;
+ --green:#24466d !important;
+ --green-deep:#f6f3eb !important;
+ --green-soft:#243b59 !important;
+ --gold:#d7b66b !important;
+ --gold-light:#ead8a6 !important;
+ --ink:#f6f3eb !important;
+ --muted:#b9c5d5 !important;
+ --line:rgba(215,182,107,.28) !important;
+ --shadow:0 18px 50px rgba(0,0,0,.24) !important;
+ color-scheme:dark;
+}
+body:not(.dark){
+ color:#f6f3eb !important;
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(215,182,107,.12),transparent 28%),
+  radial-gradient(ellipse at 90% 40%,rgba(58,91,132,.22),transparent 34%),
+  #101f38 !important;
+}
+body:not(.dark) .topbar{border-color:rgba(215,182,107,.28)}
+body:not(.dark) .hero{
+ color:#f6f3eb !important;
+ background:linear-gradient(135deg,#1b3150,#142640 62%,#203b5b) !important;
+ border-color:rgba(215,182,107,.38) !important;
+}
+body:not(.dark) .hero h1,
+body:not(.dark) .hero h2,
+body:not(.dark) .hero p,
+body:not(.dark) .hero .eyebrow{color:#f6f3eb !important}
+body:not(.dark) .hero .eyebrow{background:rgba(215,182,107,.13)!important;border-color:rgba(215,182,107,.35)!important}
+body:not(.dark) .panel,
+body:not(.dark) .content,
+body:not(.dark) .stats article,
+body:not(.dark) .period-card,
+body:not(.dark) .lookup-result,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .admin-grid>button,
+body:not(.dark) .admin-grid>a{
+ color:#f6f3eb !important;
+ background:linear-gradient(145deg,#1b3150,#172b46) !important;
+ border-color:rgba(215,182,107,.23) !important;
+ box-shadow:0 12px 30px rgba(0,0,0,.15) !important;
+}
+body:not(.dark) h1,body:not(.dark) h2,body:not(.dark) h3,
+body:not(.dark) h4,body:not(.dark) .content h3,
+body:not(.dark) .stack label,
+body:not(.dark) .dashhead,
+body:not(.dark) .table-wrap{color:#f6f3eb !important}
+body:not(.dark) p,
+body:not(.dark) .motto,
+body:not(.dark) .brand small,
+body:not(.dark) footer small,
+body:not(.dark) .stats span,
+body:not(.dark) .student-report .student-stats-grid article>span{
+ color:#b9c5d5 !important;
+}
+body:not(.dark) .primary,
+body:not(.dark) .stack button.primary,
+body:not(.dark) button.primary{
+ color:#17243a !important;
+ background:linear-gradient(135deg,#ead8a6,#c9a653) !important;
+ border:1px solid #f0dfb0 !important;
+ box-shadow:0 8px 22px rgba(215,182,107,.18) !important;
+}
+body:not(.dark) .primary:hover,
+body:not(.dark) button.primary:hover{filter:brightness(1.05);box-shadow:0 12px 26px rgba(215,182,107,.24)!important}
+body:not(.dark) .secondary,
+body:not(.dark) button.secondary,
+body:not(.dark) .history-btn{
+ color:#ead8a6 !important;
+ background:#1b3150 !important;
+ border:1px solid rgba(215,182,107,.62) !important;
+}
+body:not(.dark) .theme{
+ color:#ead8a6 !important;background:#1b3150 !important;border-color:rgba(215,182,107,.5)!important;
+}
+body:not(.dark) input,
+body:not(.dark) select,
+body:not(.dark) textarea,
+body:not(.dark) .stack input,
+body:not(.dark) .stack select{
+ color:#17243a !important;background:#f7f5ef !important;
+ border-color:#c9a653 !important;
+}
+body:not(.dark) input::placeholder,
+body:not(.dark) textarea::placeholder{color:#68778a!important}
+body:not(.dark) table{color:#f6f3eb}
+body:not(.dark) th{background:#243b59!important;color:#ead8a6!important}
+body:not(.dark) td,body:not(.dark) th{border-color:rgba(215,182,107,.22)!important}
+body:not(.dark) tbody tr:hover{background:rgba(215,182,107,.08)!important}
+body:not(.dark) .student-report .student-progress-card,
+body:not(.dark) .student-report .student-stats-grid article{
+ background:#1b2f4c!important;border-color:rgba(215,182,107,.25)!important;color:#f6f3eb!important;
+}
+body:not(.dark) .student-report .student-progress-card>h3,
+body:not(.dark) .student-report .student-stats-grid article>strong,
+body:not(.dark) .student-report .student-report-footer{color:#f6f3eb!important}
+body:not(.dark) .student-report .student-challenge-cards>div,
+body:not(.dark) .student-report .student-ranking-grid>div,
+body:not(.dark) .student-report .student-nearby-pair article{background:#243b59!important;color:#f6f3eb!important}
+body:not(.dark) .student-report .student-report-footer{border-color:rgba(215,182,107,.28)!important}
+
+/* Dark theme: deep green surfaces and the same gold action color */
+.dark{
+ --bg:#0e1b16 !important;
+ --surface:#192a22 !important;
+ --green:#6eaa8c !important;
+ --green-deep:#edf5ef !important;
+ --green-soft:#20392d !important;
+ --gold:#d7b66b !important;
+ --gold-light:#ead8a6 !important;
+ --ink:#f7f8f4 !important;
+ --muted:#b3c0b7 !important;
+ --line:rgba(215,182,107,.26) !important;
+ --shadow:0 20px 60px rgba(0,0,0,.26) !important;
+ color-scheme:dark;
+}
+body.dark{background:radial-gradient(ellipse at 10% 10%,rgba(215,182,107,.07),transparent 30%),#0e1b16!important;color:#f7f8f4!important}
+.dark .primary,.dark button.primary{
+ color:#17251d!important;background:linear-gradient(135deg,#ead8a6,#c9a653)!important;border:1px solid #f0dfb0!important;
+ box-shadow:0 8px 22px rgba(215,182,107,.15)!important;
+}
+.dark .secondary,.dark button.secondary,.dark .history-btn{
+ color:#ead8a6!important;background:#20392d!important;border:1px solid rgba(215,182,107,.58)!important;
+}
+.dark .theme{color:#ead8a6!important;background:#192a22!important;border-color:rgba(215,182,107,.45)!important}
+.dark input,.dark select,.dark textarea,.dark .stack input,.dark .stack select{
+ color:#f7f8f4!important;background:#192a22!important;border-color:rgba(215,182,107,.35)!important;
+}
+.dark input::placeholder,.dark textarea::placeholder{color:#b3c0b7!important}
+.dark .student-report .student-progress-card,
+.dark .student-report .student-stats-grid article{background:#192a22!important;border-color:rgba(215,182,107,.26)!important}
+.dark .student-report .student-challenge-cards>div,
+.dark .student-report .student-ranking-grid>div,
+.dark .student-report .student-nearby-pair article{background:#20392d!important;border-color:#365246!important}
