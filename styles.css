@@ -1559,3 +1559,128 @@ body.welcome-active main>.topbar{display:none!important}
 .admin-level-meta .level-insignia{width:26px;height:26px}
 .admin-level-meta .level-insignia-name{font-size:11px}
 @media(max-width:560px){.student-level-pill{gap:5px;padding:7px 9px}.student-level-pill .level-insignia{width:34px;height:34px}}
+
+
+/* Student lookup report: elegant open editorial layout (preserve content and order) */
+#studentView .student-report{
+  overflow:visible;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+#studentView .student-report-cover{
+  padding:22px 4px 20px;
+  background:radial-gradient(circle at 92% 8%,rgba(181,139,59,.12),transparent 30%);
+  border-bottom:1px solid var(--gold-light);
+}
+#studentView .student-report-brand>span{
+  width:38px;height:38px;border:0;border-radius:0;
+  border-bottom:2px solid var(--gold-light);
+}
+#studentView .student-report .student-profile-head{padding:16px 0 20px}
+#studentView .student-report-total{
+  display:flex;align-items:baseline;gap:14px;
+  padding:12px 0 4px;border:0;border-top:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-report-total strong{font-size:clamp(34px,6vw,46px)}
+#studentView .student-stats-grid{
+  gap:0;margin:0 0 8px;padding:15px 0;
+  border-bottom:1px solid var(--line);
+}
+#studentView .student-stats-grid article{
+  min-width:0;padding:8px 14px;border:0;border-radius:0;
+  background:transparent;text-align:center;
+}
+#studentView .student-stats-grid article+article{border-right:1px solid var(--line)}
+#studentView .student-stats-grid article strong{font-size:clamp(23px,4vw,30px)}
+#studentView .student-progress-card{
+  margin:0;padding:22px 4px;border:0;border-bottom:1px solid var(--line);
+  border-radius:0;background:transparent;box-shadow:none;
+}
+#studentView .student-progress-card h3{
+  display:flex;align-items:center;gap:10px;margin:0 0 14px;
+  font-size:17px;
+}
+#studentView .student-progress-card h3:before{
+  content:"";width:3px;height:19px;border-radius:3px;background:var(--gold);
+}
+#studentView .student-tier-scale{
+  gap:0;margin:14px 0 20px;
+}
+#studentView .student-tier{
+  padding:8px 2px;border:0;border-left:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-tier:last-child{border-left:0}
+#studentView .student-tier.is-reached{background:linear-gradient(180deg,rgba(181,139,59,.11),transparent)}
+#studentView .student-bars{
+  padding:12px 0;border-radius:0;background:transparent;
+}
+#studentView .student-challenge-cards{gap:0;margin-top:15px}
+#studentView .student-challenge-cards>div{
+  padding:12px 14px;border:0;border-radius:0;background:transparent;
+}
+#studentView .student-challenge-cards>div+div{border-right:1px solid var(--line)}
+#studentView .student-percentage-grid{gap:0;margin-top:16px}
+#studentView .student-percentage-grid article{
+  padding:12px 7px;border:0;border-left:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-percentage-grid article:last-child{border-left:0}
+#studentView .student-group-kpis{gap:0}
+#studentView .student-group-kpis>div{
+  padding:12px 5px;border:0;border-left:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-group-kpis>div:last-child{border-left:0}
+#studentView .student-nearby-pair{gap:0}
+#studentView .student-nearby-pair article{
+  padding:12px;border:0;border-left:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-nearby-pair article:last-child{border-left:0}
+#studentView .student-report-footer{
+  margin-top:8px;padding:22px 8px;border-top:1px solid var(--line);
+}
+#studentView .student-award-message,
+#studentView .student-award-notification,
+#studentView .student-awards-panel,
+#studentView .student-all-awards-view{
+  padding:16px 4px;border:0;border-top:1px solid var(--gold-light);
+  border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;
+  background:transparent;
+}
+#studentView .student-award-item{
+  padding:12px 4px;border:0;border-bottom:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-award-month{
+  padding:12px 4px;border:0;border-bottom:1px solid var(--line);
+  border-radius:0;background:transparent;
+}
+#studentView .student-award-month .student-award-list{gap:0}
+#studentView .student-profile-actions{margin-top:18px}
+@media(max-width:650px){
+  #studentView .student-report-cover{padding:16px 2px}
+  #studentView .student-stats-grid article{padding:8px 5px}
+  #studentView .student-stats-grid article strong{font-size:22px}
+  #studentView .student-progress-card{padding:19px 2px}
+  #studentView .student-tier{font-size:9px}
+  #studentView .student-challenge-cards{grid-template-columns:1fr 1fr}
+  #studentView .student-challenge-cards>div{padding:10px 7px}
+  #studentView .student-percentage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #studentView .student-percentage-grid article:nth-child(2){border-left:0}
+  #studentView .student-percentage-grid article:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  #studentView .student-group-kpis>div{padding:10px 3px}
+  #studentView .student-nearby-pair{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #studentView .student-nearby-pair article{padding:9px 5px}
+}
+@media(max-width:380px){
+  #studentView .student-tier-scale{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:8px}
+  #studentView .student-tier:nth-child(4){border-left:0}
+}
+.dark #studentView .student-report-total{background:transparent}
+.dark #studentView .student-tier{background:transparent}
+.dark #studentView .student-bars{background:transparent}
