@@ -1760,3 +1760,55 @@ body.welcome-active main>.topbar{display:none!important}
 
 #studentView .student-profile-identity .student-target-status.is-reached{background:rgba(94,190,158,.18);color:#b9f0dc;border:1px solid rgba(130,218,186,.35)}
 #studentView .student-profile-identity .student-target-status.is-progress{background:rgba(220,184,112,.16);color:#f3d69b;border:1px solid rgba(220,184,112,.32)}
+
+
+/* High-contrast student identity details on the navy profile cover */
+#studentView .student-profile-identity h2{
+ color:#fff!important;text-shadow:0 2px 12px rgba(0,0,0,.24)!important;
+}
+#studentView .student-profile-identity .student-identity-meta{
+ display:flex!important;align-items:stretch!important;flex-wrap:wrap!important;gap:10px 12px!important;margin:0 0 13px!important;
+}
+#studentView .student-profile-identity .student-identity-meta span,
+#studentView .student-profile-identity .student-identity-meta span+span{
+ display:inline-flex!important;align-items:center!important;gap:9px!important;
+ padding:9px 13px!important;border:1px solid rgba(224,190,124,.48)!important;
+ border-radius:12px!important;background:rgba(255,255,255,.105)!important;
+ color:#f7f0e2!important;font-size:12px!important;font-weight:600!important;
+ white-space:normal!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+}
+#studentView .student-profile-identity .student-identity-meta b{
+ color:#ffdfa0!important;font-size:16px!important;font-weight:900!important;
+ letter-spacing:.02em!important;font-variant-numeric:tabular-nums!important;
+}
+#studentView .student-profile-identity .student-report-motto{
+ color:#e7c98e!important;font-size:11px!important;font-weight:600!important;
+ margin:2px 0 14px!important;
+}
+#studentView .student-profile-identity .student-target-group{
+ display:inline-flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;
+ margin:0 0 9px!important;padding:8px 12px!important;border-radius:10px!important;
+ border:1px solid rgba(171,203,190,.38)!important;background:rgba(111,160,139,.17)!important;
+ color:#eaf5ef!important;font-size:12px!important;font-weight:600!important;
+}
+#studentView .student-profile-identity .student-target-group b{
+ color:#fff!important;font-size:13px!important;font-weight:800!important;
+}
+#studentView .student-profile-identity .student-target-status{
+ display:inline-flex!important;align-items:center!important;margin:0!important;
+ padding:7px 12px!important;border-radius:999px!important;font-size:12px!important;font-weight:800!important;
+}
+#studentView .student-profile-identity .student-target-status.is-reached{
+ color:#c9f6e3!important;background:rgba(43,151,111,.24)!important;border:1px solid rgba(137,224,188,.52)!important;
+}
+#studentView .student-profile-identity .student-target-status.is-progress{
+ color:#ffe5ad!important;background:rgba(174,129,48,.22)!important;border:1px solid rgba(229,190,111,.5)!important;
+}
+#studentView .student-level-pill{color:#ffdfa0!important;background:rgba(255,255,255,.105)!important;}
+#studentView .student-level-pill small{color:#f2e7d2!important;}
+@media(max-width:650px){
+ #studentView .student-profile-identity .student-identity-meta{gap:8px!important;}
+ #studentView .student-profile-identity .student-identity-meta span,
+ #studentView .student-profile-identity .student-identity-meta span+span{padding:8px 10px!important;font-size:11px!important;}
+ #studentView .student-profile-identity .student-identity-meta b{font-size:14px!important;}
+}
