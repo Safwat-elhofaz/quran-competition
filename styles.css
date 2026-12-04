@@ -2621,3 +2621,367 @@ body:not(.dark) #studentView .student-nearby-pair .student-leader-gap b{
 .dark #studentView .student-nearby-pair .student-leader-gap b{
  color:#ead8a6!important;
 }
+
+/* Light mode mirrors the dark-mode component color distribution, translated from green to navy. */
+body:not(.dark) .hero h1,body:not(.dark) .content h3,body:not(.dark) .stack label
+{color:var(--green-deep)}
+body:not(.dark) .stack input,body:not(.dark) .stack select
+{background:#f5f7fa;color:var(--ink);border-color:var(--line)}
+body:not(.dark) .secondary
+{background:transparent;color:var(--ink);border-color:var(--line)}
+body:not(.dark) .primary
+{color:#172219;background:linear-gradient(135deg,#b58b3b,#bd9850)}
+body:not(.dark) .hero,body:not(.dark) .panel,body:not(.dark) .content,body:not(.dark) .stats article
+{background:linear-gradient(140deg,#e3eaf2,#f5f7fa)}
+body:not(.dark) .period-card
+{background:#e9eef4}
+body:not(.dark) .history-btn
+{background:#ffffff;color:var(--ink)}
+body:not(.dark) .lookup-result
+{background:#e9eef4}
+body:not(.dark) .lookup-result strong
+{color:var(--green-deep)}
+body:not(.dark) .week-slot
+{background:#ffffff}
+body:not(.dark) .week-slot.is-active
+{background:#f5e9c8}
+body:not(.dark) .student-found-note
+{background:#e9eef4}
+body:not(.dark) .danger-btn
+{background:#3b2020;color:#ffbcbc;border-color:#8c4545}
+body:not(.dark) .student-stats-grid article,body:not(.dark) .student-progress-card
+{background:#ffffff}
+body:not(.dark) .student-level-pill
+{background:#e9eef4}
+body:not(.dark) .leaderboard-card
+{background:#e9eef4}
+body:not(.dark) .leaderboard-select
+{background:#f5f7fa;color:var(--ink);border-color:var(--line)}
+body:not(.dark) .leaderboard-rank.rank-1,body:not(.dark) .leaderboard-rank.rank-2,body:not(.dark) .leaderboard-rank.rank-3
+{background:#f5e9c8;color:#172b43}
+body:not(.dark) .student-editor
+{background:#e9eef4}
+body:not(.dark) .hero
+{
+ background:radial-gradient(ellipse at 12% 18%,rgba(215,182,107,.1),transparent 36%),linear-gradient(120deg,#e3eaf2,#f5f7fa);
+ border-color:#d7b66b40;
+}
+body:not(.dark) .hero .eyebrow
+{background:#e9eef4}
+body:not(.dark) .stats article
+{background:linear-gradient(145deg,#e3eaf2,#f5f7fa)}
+body:not(.dark) th
+{background:rgba(233,238,244,.9)}
+body:not(.dark) tbody tr:hover
+{background:#e9eef4}
+body:not(.dark) .leaderboard-card
+{background:linear-gradient(145deg,#e9eef4,#ffffff)}
+body:not(.dark) .student-profile-head
+{background:linear-gradient(120deg,#e9eef4,#ffffff)}
+body:not(.dark) footer
+{background:rgba(233,238,244,.6)}
+body:not(.dark) .quran-verse-band
+{
+ background:radial-gradient(ellipse at 50% 0%,rgba(215,182,107,.1),transparent 65%),linear-gradient(130deg,#e9eef4,#ffffff);
+ border-color:#d7b66b55;
+}
+body:not(.dark) .quran-verse
+{color:#172b43;text-shadow:none}
+body:not(.dark) .quran-verse-band:before,body:not(.dark) .quran-verse-band:after
+{border-color:#d7b66b28}
+body:not(.dark) .identity-mark
+{background:linear-gradient(145deg,#e9eef4,#ffffff);border-color:#d7b66b55}
+body:not(.dark) .identity-mark:before,body:not(.dark) .identity-mark:after
+{border-color:#d7b66b30}
+body:not(.dark) .identity-phrase
+{color:#172b43}
+body:not(.dark) .student-report-cover
+{background:radial-gradient(circle at 90% 10%,rgba(215,182,107,.13),transparent 30%),linear-gradient(135deg,#e9eef4,#ffffff)}
+body:not(.dark) .student-report-total
+{background:rgba(245,247,250,.85)}
+body:not(.dark) .student-tier
+{background:#e9eef4}
+body:not(.dark) .student-bars,body:not(.dark) .student-ranking-grid>div
+{background:#e9eef4}
+body:not(.dark) .admin-accordion
+{background:var(--surface);border-color:#d7b66b38}
+body:not(.dark) .admin-accordion>summary
+{color:#172b43}
+body:not(.dark) .student-search-card
+{background:#e9eef4;border-color:#d7b66b38}
+body:not(.dark) .student-search-card-info strong
+{color:#172b43}
+body:not(.dark) #studentAdminSearch,body:not(.dark) .student-points-controls input
+{background:#e9eef4;color:#172b43;border-color:#d7b66b38}
+body:not(.dark) .student-current-total,body:not(.dark) .add-student-area h4
+{color:#172b43}
+body:not(.dark) .student-nearby-list li.is-me
+{background:#e9eef4;color:#24466d}
+body:not(.dark) .admin-student-summary
+{background:linear-gradient(125deg,#e9eef4,#ffffff)}
+body:not(.dark) .admin-student-summary h2,body:not(.dark) .admin-student-total
+{color:#172b43}
+body:not(.dark) .admin-performance-kpis article,body:not(.dark) .admin-performance-ranks article
+{background:#e9eef4}
+body:not(.dark) .admin-student-points-control input
+{background:#e9eef4;color:#172b43}
+body:not(.dark) .student-target-status.is-progress
+{color:#b58b3b}
+body:not(.dark) .student-target-status.is-reached
+{color:#24466d}
+body:not(.dark) .student-percentage-grid article,body:not(.dark) .student-nearby-pair article
+{background:rgba(233,238,244,.8);border-color:rgba(181,139,59,.18)}
+body:not(.dark) .student-percentage-grid strong,body:not(.dark) .student-nearby-pair article b
+{color:#d8c17c}
+body:not(.dark) .achievement-preview-heading
+{color:#b58b3b}
+body:not(.dark) .public-archive-month,body:not(.dark) .public-archive-week
+{background:#ffffff;border-color:#d7dee8}
+body:not(.dark) .public-archive-month>summary,body:not(.dark) .public-archive-week b,body:not(.dark) .archive-week-row b,body:not(.dark) .public-archive-results h4
+{color:#b58b3b}
+body:not(.dark) .public-archive-week,body:not(.dark) .public-archive-results
+{background:#e9eef4}
+body:not(.dark) .achievement-admin-card
+{background:#e9eef4}
+body:not(.dark) .social-link
+{background:#e9eef4;border-color:#d7dee8}
+body:not(.dark) .social-facebook
+{color:#8db9ff}
+body:not(.dark) .social-whatsapp
+{color:#24466d}
+body:not(.dark) .admin-student-quick-view
+{background:#e9eef4;border-color:#d7b66b38}
+body:not(.dark) .admin-student-quick-view .admin-student-summary h3,body:not(.dark) .add-student-area h4
+{color:#172b43}
+body:not(.dark) .stats-students-trigger span
+{color:var(--muted)}
+body:not(.dark) .student-journey-event>div,body:not(.dark) .achievement-history-item
+{background:#ffffff}
+body:not(.dark) .student-journey-event.is-milestone>div
+{background:#f5e9c8}
+body:not(.dark) .leaderboard-podium-item
+{background:linear-gradient(145deg,#e9eef4,#ffffff)}
+body:not(.dark) .leaderboard-podium-item.rank-1
+{background:linear-gradient(145deg,#f5e9c8,#f5e9c8);border-color:#b58b3b}
+body:not(.dark) .student-award-message,body:not(.dark) .student-award-notification
+{background:linear-gradient(135deg,#f5e9c8,#e9eef4);color:#172b43}
+body:not(.dark) .student-awards-panel,body:not(.dark) .student-all-awards-view,body:not(.dark) .achievement-award-month-admin
+{background:#ffffff}
+body:not(.dark) .student-award-item,body:not(.dark) .achievement-award-search-result
+{background:#e9eef4}
+body:not(.dark) .achievement-award-admin-head,body:not(.dark) .achievement-award-audit
+{background:#e9eef4}
+body:not(.dark) .monthly-awards-reapproval
+{background:linear-gradient(135deg,#f5e9c8,#e9eef4);border-color:#9c7a39}
+body:not(.dark) .monthly-awards-reapproval p
+{color:#172b43}
+body:not(.dark) .assistant-list-panel,body:not(.dark) .assistant-add-panel,body:not(.dark) .assistant-profile
+{background:#ffffff}
+body:not(.dark) .assistant-list-item,body:not(.dark) .assistant-add-result
+{background:#e9eef4}
+body:not(.dark) .assistant-cycle-status,body:not(.dark) .assistant-current-total
+{background:#e9eef4;color:#172b43}
+body:not(.dark) .admin-home-card-icon
+{background:#e9eef4;border-color:#d7dee8;color:#d7b66b}
+body:not(.dark) .admin-home-card:hover .admin-home-card-icon
+{background:#f5e9c8;border-color:#8d7139;color:#b58b3b}
+body:not(.dark) .admin-home-card-arrow
+{background:#e9eef4}
+body:not(.dark) .leaderboard-section,body:not(.dark) .public-archive-section
+{
+ border-color:rgba(181,139,59,.22);
+}
+body:not(.dark) .leaderboard-card
+{
+ border-color:#d7dee8;
+ box-shadow:0 9px 24px rgba(0,0,0,.12);
+}
+body:not(.dark) .leaderboard-card-head
+{border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:10px}
+body:not(.dark) .leaderboard-table thead th
+{background:#e9eef4;color:#5e6d80}
+body:not(.dark) .leaderboard-table tbody tr
+{border-bottom:1px solid rgba(255,255,255,.07)}
+body:not(.dark) .leaderboard-table tbody td
+{color:#5e6d80}
+body:not(.dark) .leaderboard-table tbody tr:hover
+{background:#e9eef4}
+body:not(.dark) .leaderboard-select
+{min-height:44px}
+body:not(.dark) .identity-mark
+{background:linear-gradient(145deg,#e9eef4,#ffffff);border-color:rgba(181,139,59,.35)}
+body:not(.dark) .identity-phrase
+{color:#172b43}
+body:not(.dark) .quran-verse-band
+{background:linear-gradient(125deg,#e9eef4,#ffffff)}
+body:not(.dark) .quran-verse
+{color:#172b43}
+body:not(.dark) #adminView .stats article
+{
+ background:linear-gradient(145deg,#e9eef4,#ffffff);
+ border-color:#d7dee8;
+}
+body:not(.dark) #adminView .stats-students-trigger
+{color:var(--ink)}
+body:not(.dark) #adminView .admin-accordion>summary:hover
+{background:#e9eef4}
+body:not(.dark) #adminView .period-card
+{background:linear-gradient(145deg,#e9eef4,#ffffff)}
+body:not(.dark) .achievement-history-status.is-active
+{
+ color:#172b43;background:#e9eef4;border-color:#d7dee8
+}
+body:not(.dark) #studentView .student-report-total
+{background:transparent}
+body:not(.dark) #studentView .student-tier
+{background:transparent}
+body:not(.dark) #studentView .student-bars
+{background:transparent}
+body:not(.dark) #studentView .student-tier.is-reached
+{
+  background:linear-gradient(180deg,rgba(205,169,100,.16),rgba(205,169,100,.045));
+  border-color:rgba(205,169,100,.72);
+}
+body:not(.dark) #studentView .student-report
+{background:#17283b;}
+body:not(.dark) .student-report-total span,body:not(.dark) .student-report-total small
+{color:#5e6d80}
+body:not(.dark) .student-report-total strong
+{color:#b58b3b}
+body:not(.dark) .student-report-brand,body:not(.dark) .student-report-brand b,body:not(.dark) .student-profile-head h2,body:not(.dark) .student-progress-card h3,body:not(.dark) .student-challenge-cards b,body:not(.dark) .student-ranking-grid h4
+{color:#24466d}
+body:not(.dark) .student-report-cover small,body:not(.dark) .student-report-cover p
+{color:#5e6d80}
+body:not(.dark) .student-report
+{
+ border-color:rgba(215,182,107,.34);
+ box-shadow:0 22px 58px rgba(0,0,0,.22);
+}
+body:not(.dark) .student-report-cover
+{
+ position:relative;overflow:hidden;padding:25px;
+ color:#172b43;
+ background:
+  radial-gradient(circle at 88% 12%,rgba(215,182,107,.16),transparent 27%),
+  linear-gradient(128deg,#dce5ef 0%,#e9eef4 58%,#e9eef4 100%);
+ border-bottom:3px solid #d7b66b;
+}
+body:not(.dark) .student-profile-title h1,body:not(.dark) .student-profile-title p,body:not(.dark) .student-profile-kicker,body:not(.dark) .student-report .student-profile-head h2,body:not(.dark) .student-report .student-identity-meta,body:not(.dark) .student-report .student-identity-meta b,body:not(.dark) .student-report .student-report-motto,body:not(.dark) .student-report .student-target-group,body:not(.dark) .student-report .student-target-group b
+{color:#172b43}
+body:not(.dark) .student-report .student-level-pill
+{background:rgba(255,255,255,.07);color:#172b43}
+body:not(.dark) .student-report .student-level-pill small
+{color:#b58b3b}
+body:not(.dark) .student-report .student-stats-grid article,body:not(.dark) .student-report .student-progress-card
+{background:#ffffff;border-color:#d7dee8}
+body:not(.dark) .student-report .student-stats-grid article>strong
+{color:#24466d}
+body:not(.dark) .student-report .student-progress-card>h3
+{color:#24466d}
+body:not(.dark) .student-report .student-challenge-cards>div,body:not(.dark) .student-report .student-ranking-grid>div,body:not(.dark) .student-report .student-nearby-pair article
+{background:#e9eef4;border-color:#d7dee8}
+body:not(.dark) .student-report .student-report-footer
+{border-color:#d7dee8}
+body:not(.dark) .student-report-cover
+{padding:17px}
+body:not(.dark) .student-report .student-progress-card,body:not(.dark) .student-report .student-stats-grid article
+{
+ background:#ffffff;
+ border-color:#d7dee8;
+}
+body:not(.dark) .primary,body:not(.dark) button.primary
+{
+ color:#f5f7fa!important;background:linear-gradient(135deg,#172b43,#c9a653)!important;border:1px solid #172b43!important;
+ box-shadow:0 8px 22px rgba(215,182,107,.15)!important;
+}
+body:not(.dark) .secondary,body:not(.dark) button.secondary,body:not(.dark) .history-btn
+{
+ color:#172b43!important;background:#e9eef4!important;border:1px solid rgba(215,182,107,.58)!important;
+}
+body:not(.dark) .theme
+{color:#172b43!important;background:#ffffff!important;border-color:rgba(215,182,107,.45)!important}
+body:not(.dark) input,body:not(.dark) select,body:not(.dark) textarea,body:not(.dark) .stack input,body:not(.dark) .stack select
+{
+ color:#172b43!important;background:#ffffff!important;border-color:rgba(215,182,107,.35)!important;
+}
+body:not(.dark) input::placeholder,body:not(.dark) textarea::placeholder
+{color:#5e6d80!important}
+body:not(.dark) .student-report .student-progress-card,body:not(.dark) .student-report .student-stats-grid article
+{background:#ffffff!important;border-color:rgba(215,182,107,.26)!important}
+body:not(.dark) .student-report .student-challenge-cards>div,body:not(.dark) .student-report .student-ranking-grid>div,body:not(.dark) .student-report .student-nearby-pair article
+{background:#e9eef4!important;border-color:#d7dee8!important}
+body:not(.dark) .leaderboard-podium-item,body:not(.dark) .leaderboard-podium-item.rank-1,body:not(.dark) .leaderboard-podium-item.rank-2,body:not(.dark) .leaderboard-podium-item.rank-3
+{
+ background:linear-gradient(145deg,#e9eef4 0%,#e9eef4 100%)!important;
+ color:#172b43!important;border-color:rgba(215,182,107,.58)!important;
+}
+body:not(.dark) .leaderboard-podium-item b
+{color:#172b43!important}
+body:not(.dark) .leaderboard-podium-item small
+{color:#5e6d80!important}
+body:not(.dark) .leaderboard-progress-status
+{
+ display:inline-block!important;margin-inline-start:6px!important;padding:3px 7px!important;
+ border-radius:999px!important;background:#172b43!important;color:#142b4a!important;
+ border:1px solid #c9a653!important;font-weight:800!important;white-space:nowrap!important;
+}
+body:not(.dark) .leaderboard-progress-status.is-reached
+{
+ background:#e9eef4!important;color:#172b43!important;border-color:#24466d!important;
+}
+body:not(.dark) #studentView .student-report-cover
+{
+ color:#172b43!important;
+ background:radial-gradient(circle at 88% 12%,rgba(215,182,107,.17),transparent 27%),linear-gradient(128deg,#dce5ef 0%,#e9eef4 58%,#e9eef4 100%)!important;
+ border-bottom:3px solid #d7b66b!important;
+}
+body:not(.dark) #studentView .student-report-cover h1,body:not(.dark) #studentView .student-report-cover h2,body:not(.dark) #studentView .student-report-cover p,body:not(.dark) #studentView .student-report-cover small,body:not(.dark) #studentView .student-report-cover .student-identity-meta,body:not(.dark) #studentView .student-report-cover .student-identity-meta b,body:not(.dark) #studentView .student-report-cover .student-profile-kicker,body:not(.dark) #studentView .student-report-cover .student-report-motto,body:not(.dark) #studentView .student-report-cover .student-target-group,body:not(.dark) #studentView .student-report-cover .student-target-group b,body:not(.dark) #studentView .student-report-cover .student-level-pill
+{
+ color:#172b43!important;
+}
+body:not(.dark) #studentView .student-report-cover .student-profile-kicker,body:not(.dark) #studentView .student-report-cover .student-report-motto,body:not(.dark) #studentView .student-report-cover .student-identity-meta b,body:not(.dark) #studentView .student-report-cover .student-level-pill small
+{color:#172b43!important}
+body:not(.dark) #studentView .student-level-pill,body:not(.dark) #studentView .student-report-total
+{background:#e9eef4!important;border-color:rgba(215,182,107,.55)!important}
+body:not(.dark) #studentView .student-report-total span,body:not(.dark) #studentView .student-report-total small
+{color:#5e6d80!important}
+body:not(.dark) #studentView .student-report-total strong
+{color:#172b43!important}
+body:not(.dark) #studentView .student-award-message,body:not(.dark) #studentView .student-award-notification,body:not(.dark) #studentView .student-awards-panel,body:not(.dark) #studentView .student-all-awards-view,body:not(.dark) #studentView .student-award-month
+{
+ background:#e9eef4!important;border-color:rgba(215,182,107,.38)!important;color:#172b43!important;
+}
+body:not(.dark) #studentView .student-awards-heading h3,body:not(.dark) #studentView .student-award-month summary,body:not(.dark) #studentView .student-award-item b
+{color:#172b43!important}
+body:not(.dark) #studentView .student-award-item p,body:not(.dark) #studentView .student-award-month summary small
+{color:#5e6d80!important}
+body:not(.dark) #studentView .student-award-item
+{border-color:#d7dee8!important;background:transparent!important}
+body:not(.dark) #studentView .student-profile-identity .student-target-group
+{
+ display:inline-flex!important;align-items:center;gap:7px;flex-wrap:wrap;
+ margin:12px 0 0!important;padding:8px 13px!important;
+ border:1px solid rgba(215,182,107,.58)!important;border-radius:12px!important;
+ background:rgba(215,182,107,.10)!important;color:#5e6d80!important;
+ font-size:13px!important;font-weight:700!important;line-height:1.7!important;
+}
+body:not(.dark) #studentView .student-profile-identity .student-target-group b
+{
+ color:#172b43!important;font-weight:900!important;
+}
+body:not(.dark) #studentView .student-nearby-pair article
+{
+ background:#e9eef4!important;border-color:rgba(215,182,107,.42)!important;
+}
+body:not(.dark) #studentView .student-nearby-pair article small,body:not(.dark) #studentView .student-nearby-pair article span
+{
+ color:#5e6d80!important;
+}
+body:not(.dark) #studentView .student-nearby-pair article b
+{
+ color:#172b43!important;text-shadow:none!important;font-weight:900!important;
+}
+body:not(.dark) #studentView .student-nearby-pair .student-leader-gap b
+{
+ color:#172b43!important;
+}
