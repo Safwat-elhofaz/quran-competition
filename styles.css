@@ -1757,3 +1757,6 @@ body.welcome-active main>.topbar{display:none!important}
  #studentView .student-identity-meta span+span{padding-right:0;border-right:0;}
 }
 .dark #studentView .student-report{background:#17283b;}
+
+#studentView .student-profile-identity .student-target-status.is-reached{background:rgba(94,190,158,.18);color:#b9f0dc;border:1px solid rgba(130,218,186,.35)}
+#studentView .student-profile-identity .student-target-status.is-progress{background:rgba(220,184,112,.16);color:#f3d69b;border:1px solid rgba(220,184,112,.32)}
