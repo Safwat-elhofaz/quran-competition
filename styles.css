@@ -2436,3 +2436,91 @@ body:not(.dark) .leaderboard-progress-status.is-reached{
 .dark .leaderboard-progress-status.is-reached{
  background:#244c37!important;color:#e1f1e5!important;border-color:#75a98a!important;
 }
+
+
+/* ===== Student lookup palette alignment: navy in light, green in dark ===== */
+/* Light mode: the identity/achievement cover is a navy surface, not white;
+   keep the data values high-contrast and use gold only for emphasis. */
+body:not(.dark) #studentView .student-report-cover{
+ color:#f7f5ef!important;
+ background:radial-gradient(circle at 88% 12%,rgba(215,182,107,.20),transparent 27%),linear-gradient(128deg,#142b4a 0%,#203f63 58%,#142b4a 100%)!important;
+ border-bottom:3px solid #b58b3b!important;
+}
+body:not(.dark) #studentView .student-profile-title h1,
+body:not(.dark) #studentView .student-profile-identity h2,
+body:not(.dark) #studentView .student-profile-title p,
+body:not(.dark) #studentView .student-identity-meta span,
+body:not(.dark) #studentView .student-identity-meta b,
+body:not(.dark) #studentView .student-profile-identity .student-target-group,
+body:not(.dark) #studentView .student-profile-identity .student-target-group b,
+body:not(.dark) #studentView .student-level-pill,
+body:not(.dark) #studentView .student-profile-identity .student-target-status{
+ color:#f7f5ef!important;text-shadow:none!important;
+}
+body:not(.dark) #studentView .student-profile-kicker,
+body:not(.dark) #studentView .student-report-motto,
+body:not(.dark) #studentView .student-identity-meta b,
+body:not(.dark) #studentView .student-level-pill small{
+ color:#ead8a6!important;
+}
+body:not(.dark) #studentView .student-level-pill{
+ background:#243b59!important;border-color:#b99a56!important;
+}
+body:not(.dark) #studentView .student-report-total{
+ background:#243b59!important;border-color:#b99a56!important;
+}
+body:not(.dark) #studentView .student-report-total span,
+body:not(.dark) #studentView .student-report-total small{color:#d4deea!important}
+body:not(.dark) #studentView .student-report-total strong{color:#ead8a6!important}
+body:not(.dark) #studentView .student-profile-identity .student-target-status.is-reached{
+ background:#244c37!important;color:#e1f1e5!important;border-color:#75a98a!important;
+}
+body:not(.dark) #studentView .student-profile-identity .student-target-status.is-progress{
+ background:#ead8a6!important;color:#172b45!important;border-color:#c9a653!important;
+}
+
+/* Dark mode: the whole report and the dynamic award area use green surfaces,
+   avoiding the unintended navy block from the cover through the awards. */
+.dark #studentView .student-report{
+ background:#172a21!important;border-color:rgba(215,182,107,.38)!important;
+}
+.dark #studentView .student-report-cover{
+ color:#f7f8f4!important;
+ background:radial-gradient(circle at 88% 12%,rgba(215,182,107,.17),transparent 27%),linear-gradient(128deg,#183e32 0%,#214b3b 58%,#142c24 100%)!important;
+ border-bottom:3px solid #d7b66b!important;
+}
+.dark #studentView .student-report-cover h1,
+.dark #studentView .student-report-cover h2,
+.dark #studentView .student-report-cover p,
+.dark #studentView .student-report-cover small,
+.dark #studentView .student-report-cover .student-identity-meta,
+.dark #studentView .student-report-cover .student-identity-meta b,
+.dark #studentView .student-report-cover .student-profile-kicker,
+.dark #studentView .student-report-cover .student-report-motto,
+.dark #studentView .student-report-cover .student-target-group,
+.dark #studentView .student-report-cover .student-target-group b,
+.dark #studentView .student-report-cover .student-level-pill{
+ color:#f7f8f4!important;
+}
+.dark #studentView .student-report-cover .student-profile-kicker,
+.dark #studentView .student-report-cover .student-report-motto,
+.dark #studentView .student-report-cover .student-identity-meta b,
+.dark #studentView .student-report-cover .student-level-pill small{color:#ead8a6!important}
+.dark #studentView .student-level-pill,
+.dark #studentView .student-report-total{background:#20392d!important;border-color:rgba(215,182,107,.55)!important}
+.dark #studentView .student-report-total span,
+.dark #studentView .student-report-total small{color:#c8d4ca!important}
+.dark #studentView .student-report-total strong{color:#ead8a6!important}
+.dark #studentView .student-award-message,
+.dark #studentView .student-award-notification,
+.dark #studentView .student-awards-panel,
+.dark #studentView .student-all-awards-view,
+.dark #studentView .student-award-month{
+ background:#20392d!important;border-color:rgba(215,182,107,.38)!important;color:#f7f8f4!important;
+}
+.dark #studentView .student-awards-heading h3,
+.dark #studentView .student-award-month summary,
+.dark #studentView .student-award-item b{color:#ead8a6!important}
+.dark #studentView .student-award-item p,
+.dark #studentView .student-award-month summary small{color:#c8d4ca!important}
+.dark #studentView .student-award-item{border-color:#365246!important;background:transparent!important}
