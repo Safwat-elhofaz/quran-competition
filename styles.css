@@ -1525,3 +1525,6 @@ body.welcome-active .topbar{display:none!important}
 .welcome-logo{display:block;width:clamp(76px,10vw,112px);height:clamp(76px,10vw,112px);object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.24));margin-inline-end:8px}
 .welcome-brand{gap:15px}
 @media(max-width:650px){.welcome-logo{width:76px;height:76px}.welcome-brand{gap:10px;margin-bottom:30px}}
+
+.portal-brand-logo{width:42px;height:42px;object-fit:contain;flex:0 0 auto}
+@media(max-width:480px){.portal-brand-logo{width:36px;height:36px}}
