@@ -3571,3 +3571,26 @@ body.welcome-active .welcome-info-footer{
   body.welcome-active .welcome-pattern,
   body.welcome-active .welcome-orbit{animation:none!important}
 }
+
+
+/* Hard-set the welcome gate surface: never inherit the portal's light theme. */
+html body.welcome-active #welcomeView.welcome-screen{
+  display:grid!important;
+  min-height:100svh!important;
+  background-color:#081a2b!important;
+  background-image:radial-gradient(ellipse at 50% 24%,#274662 0%,#112b43 48%,#081a2b 100%)!important;
+  color:#f7f3e9!important;
+}
+html body.welcome-active #welcomeView.welcome-screen *,
+html body.welcome-active #welcomeView.welcome-screen h1,
+html body.welcome-active #welcomeView.welcome-screen h2{
+  color:inherit;
+}
+html body.welcome-active #welcomeView.welcome-screen h1 em,
+html body.welcome-active #welcomeView.welcome-screen h2 em{
+  color:#e0c17d!important;
+}
+html body.welcome-active{
+  background-color:#081a2b!important;
+  color:#f7f3e9!important;
+}
