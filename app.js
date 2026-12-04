@@ -432,8 +432,7 @@ function renderStudentProfile(data){
  const weeklyPoints=Number(weekly?.total_points)||0,monthlyPoints=Number(monthly?.total_points)||0;
  const maxChallenge=Math.max(weeklyPoints,monthlyPoints,1);
  const tiers=[["الساعي",75],["البرونزي",100],["الفضي",150],["الذهبي",200],["الماسي",250],["الملكي",300],["السلطاني",400]];
- const currentTierIndex=tiers.reduce((last,entry,index)=>total>=entry[1]?index:last,-1);
- const tiersHtml=tiers.map(([name,points],index)=>'<div class="student-tier '+(total>=points?'is-reached ':'')+(index===currentTierIndex?'is-current':'')+'">'+levelBadgeMarkup(name,false)+'<span>'+name+'</span><b>'+points+'</b></div>').join("");
+ const tiersHtml=tiers.map(([name,points])=>'<div class="student-tier '+(total>=points?'is-reached':'')+'">'+levelBadgeMarkup(name,false)+'<span>'+name+'</span><b>'+points+'</b></div>').join("");
  const history=Array.isArray(performance.weekly_history)?performance.weekly_history:[],neighbors=Array.isArray(performance.group_students)?performance.group_students:[];
  const orderedNeighbors=[...neighbors].sort((a,b)=>Number(b.points)-Number(a.points)||(a.name<b.name?-1:a.name>b.name?1:0));
  const myNeighborIndex=orderedNeighbors.findIndex(n=>n.is_student);
