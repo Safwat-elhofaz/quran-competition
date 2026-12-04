@@ -2390,3 +2390,49 @@ body:not(.dark) #studentView .student-tier.is-reached{
 }
 body:not(.dark) #studentView .student-target-status.is-progress{color:#f5dfac!important}
 body:not(.dark) #studentView .student-target-status.is-reached{color:#d9f2e3!important}
+
+
+/* ===== Follow-up contrast fix: podium cards + group achievement status ===== */
+/* Light theme: make all three podium cards navy, never white-on-white text */
+body:not(.dark) .leaderboard-podium-item,
+body:not(.dark) .leaderboard-podium-item.rank-1,
+body:not(.dark) .leaderboard-podium-item.rank-2,
+body:not(.dark) .leaderboard-podium-item.rank-3{
+ background:linear-gradient(145deg,#183454 0%,#10243d 100%)!important;
+ color:#f7f5ef!important;
+ border-color:rgba(215,182,107,.72)!important;
+}
+body:not(.dark) .leaderboard-podium-item b{color:#fffaf0!important}
+body:not(.dark) .leaderboard-podium-item small{color:#e1e7ef!important}
+body:not(.dark) .leaderboard-podium-rank,
+body:not(.dark) .leaderboard-podium-item.rank-1 .leaderboard-podium-rank{
+ color:#142640!important;background:#ead8a6!important;border:1px solid #d7b66b!important;
+}
+body:not(.dark) .leaderboard-podium-item:before{color:rgba(215,182,107,.12)!important}
+
+/* “حقق المجموعة” / “لسه في الطريق”: pill has its own contrasting surface */
+body:not(.dark) .leaderboard-progress-status{
+ display:inline-block!important;margin-inline-start:6px!important;padding:3px 7px!important;
+ border-radius:999px!important;background:#ead8a6!important;color:#172b45!important;
+ border:1px solid #c9a653!important;font-weight:800!important;white-space:nowrap!important;
+}
+body:not(.dark) .leaderboard-progress-status.is-reached{
+ background:#d9eadf!important;color:#17452f!important;border-color:#8db69c!important;
+}
+.dark .leaderboard-podium-item,
+.dark .leaderboard-podium-item.rank-1,
+.dark .leaderboard-podium-item.rank-2,
+.dark .leaderboard-podium-item.rank-3{
+ background:linear-gradient(145deg,#20392d 0%,#172820 100%)!important;
+ color:#f7f5ef!important;border-color:rgba(215,182,107,.58)!important;
+}
+.dark .leaderboard-podium-item b{color:#fffaf0!important}
+.dark .leaderboard-podium-item small{color:#c8d4ca!important}
+.dark .leaderboard-progress-status{
+ display:inline-block!important;margin-inline-start:6px!important;padding:3px 7px!important;
+ border-radius:999px!important;background:#ead8a6!important;color:#172b45!important;
+ border:1px solid #c9a653!important;font-weight:800!important;white-space:nowrap!important;
+}
+.dark .leaderboard-progress-status.is-reached{
+ background:#244c37!important;color:#e1f1e5!important;border-color:#75a98a!important;
+}
