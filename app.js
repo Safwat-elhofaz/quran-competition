@@ -260,7 +260,7 @@ async function loadPublicChallengeArchive(){
 }
 
 
-$("studentOpen").onclick=()=>show("studentView");
+$("studentOpen").onclick=()=>{show("studentView");$("studentLookupIntro").classList.remove("hidden");$("studentForm").classList.remove("hidden");$("studentProfile").classList.add("hidden");$("studentProfile").innerHTML="";$("studentView").classList.remove("student-profile-active");$("studentCode").value="";$("studentMessage").textContent="";};
 $("adminOpen").onclick=()=>show("adminLoginView");
 document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("homeView"));
 $("themeToggle").onclick=()=>document.body.classList.toggle("dark");
@@ -273,7 +273,7 @@ $("studentForm").onsubmit=async e=>{
   const {data,error}=await publicGateway("lookup",{p_student_code:code});if(error)throw error;
   const result=Array.isArray(data)?data[0]:data;
   if(!result||!result.student){msg("studentMessage","الكود غير صحيح أو غير مسجل.",true);return}
-  renderStudentProfile(result);$("studentForm").classList.add("hidden");$("studentProfile").classList.remove("hidden");$("studentMessage").textContent="";
+  renderStudentProfile(result);$("studentLookupIntro").classList.add("hidden");$("studentProfile").classList.remove("hidden");$("studentView").classList.add("student-profile-active");$("studentMessage").textContent="";
  }catch(err){msg("studentMessage",err.message||"تعذر تنفيذ الاستعلام حاليًا.",true)}
  finally{button.disabled=false;button.textContent="عرض صفحتي ←"}
 };
@@ -456,8 +456,8 @@ function renderStudentProfile(data){
  $("studentProfile").innerHTML=`
   <div class="student-report" id="studentReport">
    <div class="student-report-cover">
-    <div class="student-report-brand"><span>۞</span><div><b>صفوة الحفاظ</b><small>تقرير إنجاز الطالب</small></div></div>
-    <div class="student-profile-head"><div><span class="eyebrow">صفحة الطالب</span><h2>${esc(s.full_name)}</h2><div class="student-identity-meta"><span>كود الطالب: <b>${esc(s.student_code)}</b></span><span>إجمالي النقاط: <b>${total.toLocaleString("en-US")}</b></span></div><small class="student-report-motto">بالقرآن نرتقي، وبالإتقان نتميز</small><p class="student-target-group">المجموعة المستهدفة: <b>${esc(s.group_level||"لم تُحدد بعد")}</b></p><p class="student-target-status ${s.target_group_reached?"is-reached":"is-progress"}">${esc(targetStatus)}</p></div><span class="student-level-pill"><small>مستوى النقاط</small>${levelBadgeMarkup(s.level)}</span></div>
+    <div class="student-profile-title"><span class="student-profile-kicker">۞ &nbsp; ملف الإنجاز الشخصي</span><h1>صفحة الطالب</h1><p>رحلتك وإنجازاتك في صفوة الحفاظ</p></div>
+    <div class="student-profile-head"><div class="student-profile-identity"><h2>${esc(s.full_name)}</h2><div class="student-identity-meta"><span>كود الطالب <b>${esc(s.student_code)}</b></span><span>إجمالي النقاط <b>${total.toLocaleString("en-US")}</b></span></div><small class="student-report-motto">بالقرآن نرتقي، وبالإتقان نتميز</small><p class="student-target-group">المجموعة المستهدفة: <b>${esc(s.group_level||"لم تُحدد بعد")}</b></p><p class="student-target-status ${s.target_group_reached?"is-reached":"is-progress"}">${esc(targetStatus)}</p></div><span class="student-level-pill"><small>مستوى النقاط</small>${levelBadgeMarkup(s.level)}</span></div>
    </div>
    <div class="student-stats-grid"><article><span>ترتيبك داخل مجموعتك المستهدفة</span><strong>${targetRank||"—"} <small>من ${targetSize}</small></strong></article><article><span>ترتيبك العام في المركز</span><strong>${Number(s.overall_rank)||"—"} <small>من ${Number(s.overall_size)||0}</small></strong></article><article><span>المجموعة المستهدفة</span><strong class="student-group-value">${esc(s.group_level||"—")}</strong></article></div>
    <section class="student-progress-card student-tier-card"><h3>مستوياتك وتقدمك</h3><div class="student-tier-scale">${tiersHtml}</div><div class="progress-label"><span>${next===null?"وصلت لأعلى مستوى":"المستوى التالي: "+esc(s.next_level)}</span><b>${next===null?"مكتمل":total+" / "+next+" نقطة · "+levelPercent+"%"}</b></div><div class="progress-track"><span style="width:${progress}%"></span></div><p>${next===null?"ما شاء الله! وصلت إلى أعلى مستوى في نظام النقاط.":"متبقي لك "+Math.max(0,next-total)+" نقطة للوصول للمستوى التالي."}</p><div class="student-percentage-grid"><article><strong>${targetPercent===null?"—":targetPercent+"%"}</strong><span>تحقيق المجموعة المستهدفة</span></article><article><strong>${levelPercent}%</strong><span>التقدم نحو المستوى التالي</span></article><article><strong>${percentText(averageDifference)}</strong><span>مقارنة بمتوسط مجموعتك</span></article><article><strong>${percentText(topDifference)}</strong><span>الفرق عن أول المجموعة</span></article></div></section>
