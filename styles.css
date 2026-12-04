@@ -1684,3 +1684,21 @@ body.welcome-active main>.topbar{display:none!important}
 .dark #studentView .student-report-total{background:transparent}
 .dark #studentView .student-tier{background:transparent}
 .dark #studentView .student-bars{background:transparent}
+
+
+/* Student report: frame every level already achieved, not only the highest one. */
+#studentView .student-tier.is-reached{
+  border:1px solid rgba(181,139,59,.72);
+  border-radius:11px;
+  background:linear-gradient(180deg,rgba(181,139,59,.13),rgba(181,139,59,.035));
+  box-shadow:inset 0 0 0 1px rgba(181,139,59,.10);
+}
+#studentView .student-tier:not(.is-reached){
+  border:1px solid transparent;
+  border-radius:11px;
+  background:transparent;
+}
+.dark #studentView .student-tier.is-reached{
+  background:linear-gradient(180deg,rgba(205,169,100,.16),rgba(205,169,100,.045));
+  border-color:rgba(205,169,100,.72);
+}
