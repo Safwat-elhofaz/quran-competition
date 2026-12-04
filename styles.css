@@ -3072,3 +3072,301 @@ body:not(.dark) #studentView .student-report .student-progress-card .progress-la
 body:not(.dark) #studentView .student-report .student-report-footer span{
  color:#176344!important;
 }
+
+/* Student profile layout polish: light theme only */
+@media (min-width: 760px){
+ body:not(.dark) #studentView:not(.hidden).student-profile-active{
+  max-width:980px!important;margin:28px auto!important;padding:0!important;
+ }
+ body:not(.dark) #studentView #studentReport{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:18px!important;padding:0 0 8px!important;
+ }
+ body:not(.dark) #studentView #studentReport>.student-report-cover,
+ body:not(.dark) #studentView #studentReport>.student-stats-grid,
+ body:not(.dark) #studentView #studentReport>.student-award-message,
+ body:not(.dark) #studentView #studentReport>.student-award-notification,
+ body:not(.dark) #studentView #studentReport>.student-awards-panel,
+ body:not(.dark) #studentView #studentReport>.student-all-awards-view,
+ body:not(.dark) #studentView #studentReport>.student-report-footer{
+  grid-column:1/-1!important;
+ }
+ body:not(.dark) #studentView #studentReport>.student-progress-card{
+  margin:0!important;min-width:0!important;
+ }
+ body:not(.dark) #studentView #studentReport>.student-progress-card.student-tier-card,
+ body:not(.dark) #studentView #studentReport>.student-progress-card:not(.student-group-performance):not(.student-nearby-card){
+  grid-column:1/-1!important;
+ }
+ body:not(.dark) #studentView #studentReport>.student-progress-card.student-group-performance,
+ body:not(.dark) #studentView #studentReport>.student-progress-card.student-nearby-card{
+  grid-column:span 1!important;
+ }
+}
+body:not(.dark) #studentView:not(.student-profile-active){
+ max-width:760px!important;margin:34px auto!important;padding:clamp(22px,4vw,42px)!important;
+ background:linear-gradient(145deg,#fff 0%,#fbfdfb 72%,#f8f5ec 100%)!important;
+ border:1px solid #dbe7df!important;border-radius:26px!important;
+ box-shadow:0 18px 50px rgba(24,57,44,.08)!important;
+}
+body:not(.dark) #studentView #studentLookupIntro{
+ max-width:560px!important;margin:0 auto!important;text-align:center!important;
+}
+body:not(.dark) #studentView #studentLookupIntro h2{
+ margin:0 0 10px!important;font-size:clamp(25px,4vw,34px)!important;
+ letter-spacing:0!important;
+}
+body:not(.dark) #studentView #studentLookupIntro>p{
+ max-width:450px!important;margin:0 auto 22px!important;line-height:1.9!important;
+}
+body:not(.dark) #studentView #studentForm{
+ display:grid!important;gap:10px!important;text-align:right!important;
+ padding:22px!important;background:#fff!important;border:1px solid #e0e9e2!important;
+ border-radius:20px!important;box-shadow:0 8px 26px rgba(24,57,44,.055)!important;
+}
+body:not(.dark) #studentView #studentForm label{
+ color:#365b46!important;font-size:13px!important;font-weight:800!important;
+}
+body:not(.dark) #studentView #studentForm input{
+ width:100%!important;min-height:56px!important;text-align:center!important;
+ font-size:24px!important;letter-spacing:5px!important;font-weight:800!important;
+ border:1px solid #cdded2!important;border-radius:14px!important;
+ background:#fbfdfb!important;box-shadow:inset 0 1px 2px rgba(24,57,44,.025)!important;
+}
+body:not(.dark) #studentView #studentForm input:focus{
+ outline:3px solid rgba(23,99,68,.13)!important;border-color:#176344!important;
+}
+body:not(.dark) #studentView #studentForm button{
+ min-height:52px!important;border-radius:14px!important;
+ font-size:15px!important;box-shadow:0 7px 16px rgba(23,99,68,.16)!important;
+}
+body:not(.dark) #studentView.student-profile-active{
+ max-width:980px!important;margin:28px auto!important;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body:not(.dark) #studentView.student-profile-active>.back{
+ margin:0 0 16px 4px!important;padding:10px 16px!important;
+ border-radius:12px!important;font-weight:800!important;
+}
+body:not(.dark) #studentView #studentProfile{
+ min-width:0!important;
+}
+body:not(.dark) #studentView #studentReport{
+ gap:0!important;background:#fff!important;border:1px solid #dbe7df!important;
+ border-radius:26px!important;overflow:hidden!important;
+ box-shadow:0 18px 48px rgba(24,57,44,.08)!important;
+}
+body:not(.dark) #studentView #studentReport>.student-report-cover{
+ padding:clamp(24px,4vw,44px)!important;
+ background:linear-gradient(135deg,#f3f8f4 0%,#fff 57%,#fbf7eb 100%)!important;
+ border-bottom:1px solid #e6d5ad!important;
+}
+body:not(.dark) #studentView #studentReport .student-profile-title{
+ margin-bottom:20px!important;
+}
+body:not(.dark) #studentView #studentReport .student-profile-title h1{
+ margin:10px 0 5px!important;line-height:1.35!important;
+}
+body:not(.dark) #studentView #studentReport .student-profile-title p{
+ margin:0!important;font-size:14px!important;
+}
+body:not(.dark) #studentView #studentReport .student-profile-head{
+ display:flex!important;justify-content:space-between!important;align-items:center!important;
+ padding:20px 0 0!important;border-top:1px solid #e2eae3!important;
+}
+body:not(.dark) #studentView #studentReport .student-profile-identity{
+ flex:1!important;min-width:0!important;
+}
+body:not(.dark) #studentView #studentReport .student-level-pill{
+ min-width:130px!important;text-align:center!important;
+}
+body:not(.dark) #studentView #studentReport>.student-stats-grid{
+ margin:0!important;padding:20px clamp(18px,3vw,32px)!important;
+ background:#fbfdfb!important;border-bottom:1px solid #e7eee8!important;
+ gap:12px!important;
+}
+body:not(.dark) #studentView #studentReport .student-stats-grid article{
+ padding:17px 13px!important;text-align:center!important;
+ background:#fff!important;border:1px solid #dce8df!important;
+ border-radius:16px!important;box-shadow:0 4px 15px rgba(24,57,44,.035)!important;
+}
+body:not(.dark) #studentView #studentReport .student-stats-grid article>span{
+ line-height:1.7!important;font-size:12px!important;
+}
+body:not(.dark) #studentView #studentReport .student-stats-grid article>strong{
+ font-size:clamp(22px,3vw,30px)!important;line-height:1.4!important;
+}
+body:not(.dark) #studentView #studentReport>.student-progress-card,
+body:not(.dark) #studentView #studentReport>.student-award-message,
+body:not(.dark) #studentView #studentReport>.student-award-notification,
+body:not(.dark) #studentView #studentReport>.student-awards-panel,
+body:not(.dark) #studentView #studentReport>.student-all-awards-view{
+ margin:0!important;padding:clamp(18px,3vw,28px)!important;
+ border:0!important;border-bottom:1px solid #e7eee8!important;
+ border-radius:0!important;box-shadow:none!important;background:#fff!important;
+}
+body:not(.dark) #studentView #studentReport>.student-progress-card h3,
+body:not(.dark) #studentView #studentReport>.student-awards-panel h3,
+body:not(.dark) #studentView #studentReport>.student-all-awards-view h3{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ margin:0 0 16px!important;font-size:18px!important;line-height:1.6!important;
+}
+body:not(.dark) #studentView #studentReport>.student-progress-card h3:before{
+ content:""!important;display:block!important;width:4px!important;height:22px!important;
+ flex:0 0 4px!important;border-radius:5px!important;
+ background:linear-gradient(#b58b3b,#d9c28b)!important;
+}
+body:not(.dark) #studentView #studentReport .student-tier-scale{
+ gap:9px!important;margin:18px 0!important;
+}
+body:not(.dark) #studentView #studentReport .student-tier{
+ min-height:82px!important;padding:12px 8px!important;border-radius:13px!important;
+ border:1px solid #dce8df!important;background:#f8fbf8!important;
+}
+body:not(.dark) #studentView #studentReport .progress-label{
+ display:flex!important;justify-content:space-between!important;gap:12px!important;
+ flex-wrap:wrap!important;margin:15px 0 9px!important;
+}
+body:not(.dark) #studentView #studentReport .progress-track{
+ height:12px!important;background:#e8f1e9!important;
+}
+body:not(.dark) #studentView #studentReport .student-percentage-grid{
+ gap:10px!important;margin-top:18px!important;
+}
+body:not(.dark) #studentView #studentReport .student-percentage-grid article{
+ padding:14px 10px!important;background:#fbfdfb!important;
+ border:1px solid #e0e9e2!important;border-radius:13px!important;text-align:center!important;
+}
+body:not(.dark) #studentView #studentReport .student-percentage-grid article strong{
+ display:block!important;font-size:24px!important;margin-bottom:5px!important;
+}
+body:not(.dark) #studentView #studentReport .student-bars{
+ gap:16px!important;padding:18px!important;background:#f7faf7!important;
+ border:1px solid #e0e9e2!important;border-radius:16px!important;
+}
+body:not(.dark) #studentView #studentReport .student-bar-row{
+ grid-template-columns:88px minmax(0,1fr) 42px!important;gap:12px!important;
+}
+body:not(.dark) #studentView #studentReport .student-bar-track{
+ height:11px!important;background:#e3eee6!important;
+}
+body:not(.dark) #studentView #studentReport .student-challenge-cards{
+ gap:12px!important;margin-top:14px!important;
+}
+body:not(.dark) #studentView #studentReport .student-challenge-cards>div{
+ min-width:0!important;padding:16px!important;background:#fbfdfb!important;
+ border:1px solid #dce8df!important;border-radius:15px!important;
+}
+body:not(.dark) #studentView #studentReport .student-challenge-cards b{
+ font-size:14px!important;line-height:1.8!important;
+}
+body:not(.dark) #studentView #studentReport .student-challenge-cards small{
+ font-size:11px!important;line-height:1.8!important;
+}
+body:not(.dark) #studentView #studentReport .student-group-kpis{
+ gap:10px!important;
+}
+body:not(.dark) #studentView #studentReport .student-group-kpis>div{
+ padding:15px 9px!important;background:#f8fbf8!important;
+ border:1px solid #dce8df!important;border-radius:13px!important;
+}
+body:not(.dark) #studentView #studentReport .student-nearby-pair{
+ gap:10px!important;
+}
+body:not(.dark) #studentView #studentReport .student-nearby-pair article{
+ padding:14px!important;background:#f8fbf8!important;
+ border:1px solid #dce8df!important;border-radius:14px!important;
+}
+body:not(.dark) #studentView #studentReport .student-awards-heading{
+ margin-bottom:16px!important;
+}
+body:not(.dark) #studentView #studentReport .student-award-item,
+body:not(.dark) #studentView #studentReport .student-award-card{
+ padding:15px!important;border:1px solid #dce8df!important;
+ border-radius:14px!important;background:#fbfdfb!important;
+}
+body:not(.dark) #studentView #studentReport>.student-report-footer{
+ margin:0!important;padding:24px!important;background:#f8fbf8!important;
+}
+body:not(.dark) #studentView .student-profile-actions{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:12px!important;margin:18px 0!important;
+}
+body:not(.dark) #studentView .student-profile-actions button{
+ min-height:50px!important;padding:12px 14px!important;border-radius:14px!important;
+}
+@media(max-width:759px){
+ body:not(.dark) #studentView:not(.student-profile-active){
+  margin:18px 12px!important;padding:22px 16px!important;border-radius:20px!important;
+ }
+ body:not(.dark) #studentView #studentForm{padding:17px!important}
+ body:not(.dark) #studentView.student-profile-active{
+  margin:16px 10px!important;
+ }
+ body:not(.dark) #studentView #studentReport{
+  display:block!important;
+ }
+ body:not(.dark) #studentView #studentReport>.student-progress-card,
+ body:not(.dark) #studentView #studentReport>.student-award-message,
+ body:not(.dark) #studentView #studentReport>.student-award-notification,
+ body:not(.dark) #studentView #studentReport>.student-awards-panel,
+ body:not(.dark) #studentView #studentReport>.student-all-awards-view{
+  padding:18px 16px!important;
+ }
+ body:not(.dark) #studentView #studentReport>.student-stats-grid{
+  padding:16px!important;gap:8px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-stats-grid article{
+  padding:12px 7px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-stats-grid article>span{
+  font-size:10px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-stats-grid article>strong{
+  font-size:21px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-profile-head{
+  align-items:flex-start!important;gap:12px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-level-pill{
+  min-width:100px!important;padding:10px 8px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-identity-meta{
+  gap:8px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-identity-meta span{
+  padding:8px 10px!important;font-size:11px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-tier-scale{
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-tier{
+  min-height:70px!important;padding:9px 5px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-challenge-cards{
+  grid-template-columns:1fr!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-nearby-pair{
+  grid-template-columns:1fr!important;
+ }
+ body:not(.dark) #studentView .student-profile-actions{
+  grid-template-columns:1fr!important;gap:9px!important;
+ }
+}
+@media(max-width:420px){
+ body:not(.dark) #studentView #studentReport>.student-report-cover{
+  padding:22px 17px!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-profile-head{
+  flex-direction:column!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-level-pill{
+  align-self:flex-start!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-stats-grid{
+  grid-template-columns:1fr!important;
+ }
+ body:not(.dark) #studentView #studentReport .student-bar-row{
+  grid-template-columns:72px minmax(0,1fr) 35px!important;gap:8px!important;
+ }
+}
