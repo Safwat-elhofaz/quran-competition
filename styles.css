@@ -2546,3 +2546,29 @@ body:not(.dark) #studentView .student-profile-identity .student-level-pill{
  border-color:rgba(215,182,107,.62)!important;
  color:#ead8a6!important;
 }
+
+
+/* Correct the parent surface: name, student code and total points share one navy cover */
+body:not(.dark) #studentView .student-report-cover .student-profile-head,
+body:not(.dark) #studentView .student-report-cover .student-profile-identity,
+body:not(.dark) #studentView .student-report-cover .student-identity-meta{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+body:not(.dark) #studentView .student-report-cover .student-identity-meta span,
+body:not(.dark) #studentView .student-report-cover .student-identity-meta span+span{
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ padding:0!important;
+ box-shadow:none!important;
+}
+body:not(.dark) #studentView .student-report-cover .student-identity-meta span+span{
+ border-right:1px solid rgba(222,194,143,.35)!important;
+ padding-right:24px!important;
+}
+body:not(.dark) #studentView .student-report-cover .student-level-pill{
+ background:transparent!important;
+ box-shadow:none!important;
+}
