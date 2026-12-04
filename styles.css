@@ -171,7 +171,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
  outline:3px solid rgba(181,139,59,.38);outline-offset:3px;
 }
 button:disabled{opacity:.6;cursor:wait}
-.dark body{background:radial-gradient(ellipse at 10% 10%,rgba(181,139,59,.07),transparent 30%),var(--bg)}
+body.dark{background:radial-gradient(ellipse at 10% 10%,rgba(181,139,59,.07),transparent 30%),var(--bg)}
 .dark .hero{
  background:radial-gradient(ellipse at 12% 18%,rgba(215,182,107,.1),transparent 36%),linear-gradient(120deg,#1d3328,#14221b);
  border-color:#d7b66b40;
@@ -958,3 +958,508 @@ button:disabled{opacity:.6;cursor:wait}
 .dark .admin-home-card-icon{background:#20392d;border-color:#355543;color:#d7b66b}
 .dark .admin-home-card:hover .admin-home-card-icon{background:#493d25;border-color:#8d7139;color:#f0d99d}
 .dark .admin-home-card-arrow{background:#20392d}
+
+
+/* ===== 2026 visual refresh: navy / gold light theme ===== */
+/* This block changes presentation only. Existing HTML IDs and JavaScript hooks stay untouched. */
+:root{
+ --bg:#f5f6f8;
+ --surface:#ffffff;
+ --green:#18304f;
+ --green-deep:#10243d;
+ --green-soft:#edf1f6;
+ --gold:#ad8742;
+ --gold-light:#e8d9b8;
+ --ink:#17263a;
+ --muted:#687588;
+ --line:#d9dee7;
+ --shadow:0 16px 42px rgba(16,36,61,.08);
+ --shadow-hover:0 22px 48px rgba(16,36,61,.13);
+}
+body:not(.dark){
+ background:
+  radial-gradient(ellipse at 8% 10%,rgba(173,135,66,.09),transparent 29%),
+  radial-gradient(ellipse at 92% 35%,rgba(24,48,79,.055),transparent 32%),
+  var(--bg);
+}
+body:not(.dark) .hero{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(173,135,66,.12),transparent 35%),
+  linear-gradient(115deg,rgba(237,241,246,.9),transparent 58%),
+  var(--surface);
+ border-color:rgba(173,135,66,.32);
+ box-shadow:0 24px 65px rgba(16,36,61,.09);
+}
+body:not(.dark) .hero h1,
+body:not(.dark) .content h3,
+body:not(.dark) .panel h2,
+body:not(.dark) .stack label,
+body:not(.dark) .period-card h4,
+body:not(.dark) .lookup-result strong,
+body:not(.dark) .student-profile-head h2,
+body:not(.dark) .student-progress-card h3,
+body:not(.dark) .student-editor h4,
+body:not(.dark) .student-target-group,
+body:not(.dark) .leaderboard-heading h2,
+body:not(.dark) .leaderboard-card-head h3,
+body:not(.dark) .leaderboard-select-label{
+ color:var(--green-deep);
+}
+body:not(.dark) .primary{
+ color:#fff;
+ background:linear-gradient(135deg,#24466d,#10243d);
+ border:1px solid rgba(173,135,66,.7);
+ box-shadow:0 8px 20px rgba(16,36,61,.16);
+}
+body:not(.dark) .primary:hover{
+ background:linear-gradient(135deg,#2d527c,#142d4b);
+ box-shadow:0 12px 26px rgba(16,36,61,.2);
+}
+body:not(.dark) .secondary{
+ color:var(--green-deep);
+ background:linear-gradient(145deg,#fff,#f5f2ea);
+ border:1px solid rgba(173,135,66,.48);
+}
+body:not(.dark) .stack input,
+body:not(.dark) .stack select,
+body:not(.dark) .search-pair input,
+body:not(.dark) .date-range input,
+body:not(.dark) .weekly-controls select,
+body:not(.dark) .lookup-form input,
+body:not(.dark) .leaderboard-select{
+ color:var(--ink);
+ background:#fff;
+ border-color:var(--line);
+}
+body:not(.dark) .stack input:focus,
+body:not(.dark) .stack select:focus,
+body:not(.dark) .search-pair input:focus,
+body:not(.dark) .lookup-form input:focus{
+ border-color:var(--gold);
+ box-shadow:0 0 0 4px rgba(173,135,66,.13);
+}
+body:not(.dark) .stats article,
+body:not(.dark) .period-card,
+body:not(.dark) .lookup-result,
+body:not(.dark) .week-slot.is-done,
+body:not(.dark) .student-found-note,
+body:not(.dark) .student-level-pill,
+body:not(.dark) .student-editor,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .student-profile-head{
+ background:linear-gradient(145deg,#f1f3f7,#fff);
+ border-color:rgba(173,135,66,.25);
+}
+body:not(.dark) .week-slot.is-active{
+ background:#f7f0e2;
+ border-color:var(--gold);
+}
+body:not(.dark) .student-match:hover,
+body:not(.dark) tbody tr:hover{
+ background:#f0f3f7;
+}
+body:not(.dark) .leaderboard-points,
+body:not(.dark) .student-stats-grid article strong,
+body:not(.dark) .stats strong{
+ color:var(--gold);
+}
+body:not(.dark) .leaderboard-rank.rank-1,
+body:not(.dark) .leaderboard-rank.rank-2,
+body:not(.dark) .leaderboard-rank.rank-3{
+ background:#efe3c8;
+ color:#60491f;
+}
+body:not(.dark) .progress-track span{
+ background:linear-gradient(90deg,#24466d,var(--gold));
+}
+body:not(.dark) .topbar{
+ border-bottom-color:rgba(173,135,66,.25);
+}
+body:not(.dark) .brand .mark{
+ background:linear-gradient(145deg,#fff,#f1eee6);
+ border-color:var(--gold-light);
+}
+body:not(.dark) .theme{
+ color:var(--gold);
+ background:#fff;
+ border-color:var(--line);
+}
+body:not(.dark) footer{
+ background:rgba(237,241,246,.55);
+ border-color:rgba(173,135,66,.2);
+}
+/* The student lookup is the first focused visual test surface. */
+body:not(.dark) #studentView{
+ border-color:rgba(173,135,66,.3);
+ background:linear-gradient(150deg,#fff,#f6f7f9);
+ box-shadow:0 22px 58px rgba(16,36,61,.1);
+}
+body:not(.dark) #studentView .back{
+ color:#52647b;
+}
+body:not(.dark) #studentView .message{
+ color:#8a682d;
+}
+body:not(.dark) #studentView .student-stats-grid article,
+body:not(.dark) #studentView .student-progress-card{
+ background:#fff;
+ border-color:rgba(173,135,66,.22);
+}
+body:not(.dark) #studentView .student-profile-head{
+ background:linear-gradient(120deg,#edf1f6,#fff);
+}
+@media(max-width:650px){
+ body:not(.dark) #studentView{padding:22px 18px}
+}
+
+
+/* ===== Light-mode cleanup: remove legacy green literals from interface surfaces ===== */
+body:not(.dark) .student-own-bar,
+body:not(.dark) .student-own-key,
+body:not(.dark) .student-compare-track i{background:#24466d}
+body:not(.dark) .student-average-bar,
+body:not(.dark) .student-average-key{background:#c5a45d}
+body:not(.dark) .student-nearby-list li.is-me{
+ background:#edf1f6;color:#10243d;border:1px solid rgba(173,135,66,.25);
+}
+body:not(.dark) .admin-performance-kpis article,
+body:not(.dark) .admin-performance-ranks article{background:#f0f3f7}
+body:not(.dark) .admin-performance-kpis strong,
+body:not(.dark) .admin-student-tools h3,
+body:not(.dark) .admin-performance-section h3{color:#10243d}
+body:not(.dark) .admin-performance-bar-track i{
+ background:linear-gradient(180deg,#c5a45d,#24466d);
+}
+body:not(.dark) .positive-points,
+body:not(.dark) .leaderboard-progress-status.is-reached,
+body:not(.dark) .student-target-status.is-reached{
+ color:#24466d;
+}
+body:not(.dark) .student-target-status.is-reached{
+ background:rgba(36,70,109,.1);
+ border:1px solid rgba(36,70,109,.18);
+}
+body:not(.dark) .student-percentage-grid article,
+body:not(.dark) .student-nearby-pair article{
+ border-color:rgba(36,70,109,.14);
+ background:#f0f3f7;
+}
+body:not(.dark) .student-percentage-grid strong,
+body:not(.dark) .student-nearby-pair article b{color:#18304f}
+body:not(.dark) .student-award-message{
+ background:linear-gradient(125deg,#fff9e9,#f0f3f7);
+ color:#26374d;
+}
+body:not(.dark) .student-awards-panel,
+body:not(.dark) .student-award-month{background:linear-gradient(145deg,#fff,#f0f3f7)}
+body:not(.dark) .student-award-item b,
+body:not(.dark) .student-awards-heading h3,
+body:not(.dark) .student-award-month summary,
+body:not(.dark) .monthly-awards-preview h4,
+body:not(.dark) .monthly-awards-preview .preview-award-row b,
+body:not(.dark) .monthly-awards-reapproval p{color:#10243d}
+body:not(.dark) .monthly-awards-reapproval{
+ background:linear-gradient(135deg,#fff8e6,#f0f3f7);
+}
+body:not(.dark) .achievement-history-status.is-active{
+ color:#24466d;background:#e8edf4;
+}
+body:not(.dark) .admin-nav-link:hover,
+body:not(.dark) .admin-nav-link.is-current,
+body:not(.dark) .admin-quick-search button{
+ background:#18304f;border-color:#18304f;color:#fff;
+}
+body:not(.dark) .admin-home-card-icon,
+body:not(.dark) .admin-home-card-arrow{
+ background:#edf1f6;color:#18304f;
+}
+body:not(.dark) .admin-home-card:hover .admin-home-card-icon{
+ background:#f4ead2;border-color:#e5d4a9;color:#8a6828;
+}
+body:not(.dark) .admin-home-back{
+ background:#fff;color:#10243d;border-color:#d9dee7;
+}
+body:not(.dark) .social-link{color:#18304f}
+body:not(.dark) .social-link:hover{background:#18304f;color:#fff}
+body:not(.dark) .student-award-notification{
+ background:linear-gradient(135deg,#fff8e4,#f3eee2);
+ color:#5f4a22;
+}
+/* Preserve semantic error/deduction colors and the dedicated green achievement-card artwork. */
+
+
+/* ===== Final light palette pass: report, charts, status and achievement details ===== */
+body:not(.dark) .status-active,
+body:not(.dark) .student-report-total small,
+body:not(.dark) .footer-help-link{color:#24466d}
+body:not(.dark) .student-report-cover{
+ background:radial-gradient(circle at 90% 10%,rgba(173,135,66,.14),transparent 28%),linear-gradient(135deg,#edf1f6,#fff);
+}
+body:not(.dark) .student-report-brand,
+body:not(.dark) .student-report-brand b,
+body:not(.dark) .student-challenge-cards b,
+body:not(.dark) .student-ranking-grid h4,
+body:not(.dark) .student-ranking-grid li>strong{color:#18304f}
+body:not(.dark) .student-tier{background:#edf1f6}
+body:not(.dark) .student-tier.is-reached{background:rgba(173,135,66,.13);color:#18304f}
+body:not(.dark) .student-bars,
+body:not(.dark) .student-ranking-grid>div{background:#f0f3f7}
+body:not(.dark) .student-bar-track.monthly i{background:linear-gradient(90deg,#24466d,#6f8eae)}
+body:not(.dark) .student-compare-track i{background:linear-gradient(90deg,#24466d,#6f8eae)}
+body:not(.dark) .student-own-bar,
+body:not(.dark) .student-own-key{background:#24466d}
+body:not(.dark) .student-average-bar,
+body:not(.dark) .student-average-key{background:#c5a45d}
+body:not(.dark) .leaderboard-points{color:#18304f}
+body:not(.dark) .leaderboard-podium-item{
+ background:linear-gradient(145deg,#fff,#f0f3f7);
+}
+body:not(.dark) .leaderboard-podium-rank{background:#18304f}
+body:not(.dark) .student-journey-event.is-milestone>i{
+ border-color:#ad8742;background:#f4ead2;
+}
+body:not(.dark) .student-journey-event.is-milestone>div{
+ border-color:#ddc98d;background:#fcf8ec;
+}
+body:not(.dark) .award-medal.medal-excellence{
+ --medal-a:#d8c18b;--medal-b:#92733b;
+}
+body:not(.dark) .award-medal.medal-appreciation{
+ --medal-a:#d7dce5;--medal-b:#78869a;
+}
+body:not(.dark) .student-award-message{
+ background:linear-gradient(125deg,#fff9e9,#f0f3f7);color:#26374d;
+}
+body:not(.dark) .student-award-message h3{color:#8b672b}
+body:not(.dark) .social-whatsapp{color:#18304f}
+body:not(.dark) .social-facebook{color:#315d91}
+body:not(.dark) .admin-accordion>summary:after{background:#edf1f6;color:#ad8742}
+body:not(.dark) .admin-accordion[open]>summary{
+ background:linear-gradient(90deg,rgba(237,241,246,.8),transparent);
+}
+
+
+/* ===== Responsive finishing: touch targets, safe-area spacing and narrow screens ===== */
+@media(max-width:760px){
+ .admin-workspace-nav{
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;
+ }
+ .admin-workspace-nav .admin-nav-link{
+  min-height:44px;
+ }
+ .admin-workspace-page{
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+ }
+ #adminView .admin-logout-footer{
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+ }
+}
+@media(max-width:420px){
+ .topbar{gap:8px;min-height:72px;height:auto;padding-top:9px;padding-bottom:9px}
+ .topbar-actions{flex:0 0 auto}
+ .theme{width:40px;height:40px}
+ .header-admin-link{padding:8px 9px;font-size:11px}
+ .brand{gap:8px}
+ .brand-logo{width:42px;height:42px;flex-basis:42px}
+ .brand-copy b{font-size:14px}
+ .brand-copy small{font-size:8px}
+ .leaderboard-podium{gap:6px}
+ .leaderboard-podium-item{padding:10px 6px}
+ .leaderboard-podium-item b{font-size:11px}
+ .student-profile-actions{gap:7px}
+}
+@media(max-width:360px){
+ main{padding-left:10px;padding-right:10px}
+ .content{padding:15px}
+ .panel{padding:20px}
+ .student-stats-grid article{padding:12px}
+ .admin-home-card{min-height:104px;padding:11px}
+ .admin-home-card strong{font-size:13px}
+}
+
+
+/* ===== Homepage and leaderboard finishing pass ===== */
+body:not(.dark) .leaderboard-section,
+body:not(.dark) .public-archive-section{
+ background:rgba(255,255,255,.82);
+ border-color:rgba(173,135,66,.25);
+ box-shadow:0 18px 44px rgba(16,36,61,.065);
+}
+body:not(.dark) .leaderboard-card{
+ background:linear-gradient(155deg,#fff 0%,#f5f7fa 100%);
+ border-color:#e0e5ed;
+ box-shadow:0 8px 22px rgba(16,36,61,.045);
+}
+body:not(.dark) .leaderboard-card-head{
+ padding-bottom:10px;
+ border-bottom:1px solid #e7eaf0;
+}
+body:not(.dark) .leaderboard-table thead th{
+ color:#52647b;
+ background:#edf1f6;
+}
+body:not(.dark) .leaderboard-table tbody tr{
+ border-bottom:1px solid #e8ebf0;
+}
+body:not(.dark) .leaderboard-table tbody tr:last-child{border-bottom:0}
+body:not(.dark) .leaderboard-table tbody td{color:#24364c}
+body:not(.dark) .leaderboard-table tbody tr:hover{background:#eef2f7}
+body:not(.dark) .leaderboard-podium-item{
+ border-color:#e0e5ed;
+ box-shadow:0 7px 18px rgba(16,36,61,.045);
+}
+body:not(.dark) .leaderboard-podium-item.rank-1{
+ border-color:#c8a75f;
+ box-shadow:0 10px 24px rgba(173,135,66,.14);
+}
+body:not(.dark) .leaderboard-select{
+ min-height:44px;
+ border-color:#d5dce6;
+}
+body:not(.dark) .hero .hero-tagline{
+ color:#8b6b35;
+ font-weight:800;
+}
+body:not(.dark) .hero-actions-stacked .primary{
+ min-height:50px;
+}
+body:not(.dark) .identity-mark{
+ background:linear-gradient(145deg,#fff,#f2f4f7);
+ border-color:rgba(173,135,66,.3);
+ box-shadow:0 10px 26px rgba(16,36,61,.045);
+}
+body:not(.dark) .identity-phrase{color:#18304f}
+body:not(.dark) .identity-divider{color:#ad8742}
+body:not(.dark) .quran-verse-band{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(173,135,66,.13),transparent 60%),
+  linear-gradient(125deg,#f0f3f7,#fff);
+ box-shadow:0 14px 38px rgba(16,36,61,.05);
+}
+body:not(.dark) .quran-verse{color:#18304f}
+.dark .leaderboard-section,
+.dark .public-archive-section{
+ border-color:rgba(181,139,59,.22);
+}
+.dark .leaderboard-card{
+ border-color:#355543;
+ box-shadow:0 9px 24px rgba(0,0,0,.12);
+}
+.dark .leaderboard-card-head{border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:10px}
+.dark .leaderboard-table thead th{background:#17291f;color:#d9e5db}
+.dark .leaderboard-table tbody tr{border-bottom:1px solid rgba(255,255,255,.07)}
+.dark .leaderboard-table tbody td{color:#e4ebe5}
+.dark .leaderboard-table tbody tr:hover{background:#294333}
+.dark .leaderboard-select{min-height:44px}
+.dark .identity-mark{background:linear-gradient(145deg,#20392d,#192a22);border-color:rgba(181,139,59,.35)}
+.dark .identity-phrase{color:#f0e5c8}
+.dark .quran-verse-band{background:linear-gradient(125deg,#20392d,#192a22)}
+.dark .quran-verse{color:#f0e5c8}
+.leaderboard-table th,.leaderboard-table td{vertical-align:middle}
+.leaderboard-table tbody tr{transition:background .18s ease}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{
+ outline:3px solid rgba(173,135,66,.55);
+ outline-offset:3px;
+}
+@media(max-width:700px){
+ .leaderboard-section,.public-archive-section{padding:16px}
+ .leaderboard-heading{align-items:flex-start}
+ .leaderboard-tribute{font-size:12px;line-height:1.8}
+ .leaderboard-podium-item{min-height:105px;display:flex;flex-direction:column;justify-content:center}
+ .leaderboard-table th,.leaderboard-table td{padding:9px 6px;font-size:11px}
+ .quran-verse-band{padding:28px 40px;min-height:170px}
+ .identity-marks{gap:10px;padding:6px 0}
+ .identity-mark{padding:13px 9px;min-height:104px}
+ .identity-caption{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .leaderboard-table tbody tr{transition:none!important}
+}
+
+
+/* ===== Admin dashboard visual consistency ===== */
+body:not(.dark) #adminView .stats article{
+ background:linear-gradient(145deg,#fff,#f1f4f8);
+ border-color:rgba(173,135,66,.28);
+ box-shadow:0 10px 26px rgba(16,36,61,.055);
+}
+body:not(.dark) #adminView .stats article>span,
+body:not(.dark) #adminView .stats-students-trigger>span{color:#64748a}
+body:not(.dark) #adminView .stats strong{color:#ad8742}
+body:not(.dark) #adminView .stats-students-trigger{
+ width:100%;min-height:100%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+ padding:0;border:0;background:transparent;color:inherit;text-align:right;font:inherit;cursor:pointer;
+}
+body:not(.dark) #adminView .admin-accordion{
+ border-color:#dfe4eb;
+ box-shadow:0 8px 24px rgba(16,36,61,.045);
+}
+body:not(.dark) #adminView .admin-accordion>summary{
+ color:#18304f;transition:background .18s ease,color .18s ease;
+}
+body:not(.dark) #adminView .admin-accordion>summary:hover{
+ background:#f0f3f7;
+}
+body:not(.dark) #adminView .admin-accordion>summary:after{
+ background:#edf1f6;color:#ad8742;
+}
+body:not(.dark) #adminView .admin-accordion[open]>summary{
+ background:linear-gradient(90deg,#edf1f6,rgba(255,255,255,0));
+}
+body:not(.dark) #adminView .period-card{
+ background:linear-gradient(150deg,#fff,#f4f6f9);
+ border-color:#e0e5ec;
+}
+body:not(.dark) #adminView .period-status,
+body:not(.dark) #adminView .assistant-cycle-status{
+ color:#344b66;
+}
+body:not(.dark) #adminView .admin-home-back{
+ color:#18304f;background:#fff;border-color:#d9dee7;
+}
+body:not(.dark) #adminView .admin-logout-footer{
+ border-top-color:#dfe4eb;
+}
+.dark #adminView .stats article{
+ background:linear-gradient(145deg,#20392d,#192a22);
+ border-color:#355543;
+}
+.dark #adminView .stats-students-trigger{color:var(--ink)}
+.dark #adminView .admin-accordion>summary:hover{background:#20392d}
+.dark #adminView .period-card{background:linear-gradient(145deg,#20392d,#192a22)}
+#adminView .admin-accordion>summary{min-height:64px}
+#adminView .admin-accordion>summary:focus-visible{
+ outline:3px solid rgba(173,135,66,.55);outline-offset:-3px;
+}
+#adminView .stats article{transition:transform .2s ease,box-shadow .2s ease}
+#adminView .stats article:hover{transform:translateY(-2px);box-shadow:var(--shadow-hover)}
+#adminView .admin-accordion .content{min-width:0}
+#adminView .admin-accordion .table-wrap{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:650px){
+ #adminView .stats{gap:8px}
+ #adminView .stats article{padding:13px 11px;border-radius:15px}
+ #adminView .stats strong{font-size:23px}
+ #adminView .admin-accordion>summary{min-height:58px;padding:12px 13px;font-size:14px}
+ #adminView .admin-accordion>summary span{font-size:9px;line-height:1.6}
+ #adminView .admin-accordion>.content{padding:14px 12px!important}
+ #adminView .period-card{padding:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #adminView .stats article,
+ #adminView .stats article:hover{transition:none!important;transform:none!important}
+}
+
+
+/* Small contrast fixes found during the final CSS selector audit */
+body:not(.dark) .all-students-rank{color:#ad8742}
+body:not(.dark) .achievement-history-status.is-active{
+ color:#24466d;background:#e8edf4;border-color:rgba(36,70,109,.18)
+}
+body.dark .achievement-history-status.is-active{
+ color:#d9e8dd;background:#20392d;border-color:#355543
+}
+body:not(.dark) .student-award-message{
+ background:linear-gradient(125deg,#fff9e9,#f0f3f7);color:#26374d
+}
