@@ -2648,20 +2648,10 @@ body:not(.dark) .leaderboard-card,
 body:not(.dark) .admin-grid>button,
 body:not(.dark) .admin-grid>a,
 body:not(.dark) .student-progress-card,
-body:not(.dark) .student-stats-grid article,
-body:not(.dark) .welcome-screen{
+body:not(.dark) .student-stats-grid article{
  color:#18392c!important;background:#fff!important;
  border-color:#d7e3da!important;box-shadow:0 12px 30px rgba(24,57,44,.08)!important;
 }
-body:not(.dark) .welcome-screen{
- background:#fff!important;color:#18392c!important;
-}
-body:not(.dark) .welcome-screen h1,
-body:not(.dark) .welcome-screen h2,
-body:not(.dark) .welcome-screen h3,
-body:not(.dark) .welcome-screen p,
-body:not(.dark) .welcome-screen small,
-body:not(.dark) .welcome-screen span{color:#18392c!important}
 body:not(.dark) h1,body:not(.dark) h2,body:not(.dark) h3,
 body:not(.dark) h4,body:not(.dark) .dashhead,
 body:not(.dark) .table-wrap,body:not(.dark) .stack label,
@@ -3593,4 +3583,117 @@ html body.welcome-active #welcomeView.welcome-screen h2 em{
 html body.welcome-active{
   background-color:#081a2b!important;
   color:#f7f3e9!important;
+}
+
+
+/* Welcome page: one deliberate navy / warm ivory / restrained gold palette.
+   Explicitly isolate it from both portal themes and old light-theme card rules. */
+html body.welcome-active #welcomeView.welcome-screen{
+  background-color:#071827!important;
+  background-image:
+    radial-gradient(ellipse at 50% 14%,rgba(55,88,116,.58) 0%,rgba(21,48,72,.48) 34%,transparent 67%),
+    radial-gradient(ellipse at 50% 100%,rgba(157,119,55,.10) 0%,transparent 46%),
+    linear-gradient(145deg,#102c43 0%,#0a2033 48%,#061522 100%)!important;
+  color:#f5f0e5!important;
+}
+html body.welcome-active #welcomeView .welcome-brand-name{
+  color:#fffaf0!important;
+  text-shadow:0 2px 18px rgba(0,0,0,.18);
+}
+html body.welcome-active #welcomeView .welcome-brand-sub{
+  color:#c8c2b5!important;
+}
+html body.welcome-active #welcomeView .welcome-brand-line{
+  background:linear-gradient(180deg,transparent,rgba(211,181,119,.72),transparent)!important;
+}
+html body.welcome-active #welcomeView .welcome-logo{
+  filter:drop-shadow(0 7px 16px rgba(0,0,0,.28))!important;
+}
+html body.welcome-active #welcomeView .welcome-kicker{
+  color:#d9bd82!important;
+}
+html body.welcome-active #welcomeView .welcome-kicker span{
+  background:linear-gradient(90deg,transparent,#b9975b)!important;
+}
+html body.welcome-active #welcomeView .welcome-inner h1,
+html body.welcome-active #welcomeView .welcome-info h2{
+  color:#fffaf0!important;
+  text-shadow:0 5px 28px rgba(0,0,0,.20)!important;
+}
+html body.welcome-active #welcomeView .welcome-inner h1 em,
+html body.welcome-active #welcomeView .welcome-info h2 em{
+  color:#e2c17d!important;
+  text-shadow:0 0 26px rgba(226,193,125,.12)!important;
+}
+html body.welcome-active #welcomeView .welcome-lead{
+  color:#e9ddc6!important;
+}
+html body.welcome-active #welcomeView .welcome-description,
+html body.welcome-active #welcomeView .welcome-info-lead{
+  color:#bdcbd4!important;
+}
+html body.welcome-active #welcomeView .welcome-primary{
+  color:#10283b!important;
+  background:linear-gradient(135deg,#f0dba9 0%,#dfc17f 52%,#c49b54 100%)!important;
+  border:1px solid rgba(255,235,190,.82)!important;
+  box-shadow:0 9px 25px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.45)!important;
+}
+html body.welcome-active #welcomeView .welcome-primary:hover{
+  background:linear-gradient(135deg,#f6e5bd 0%,#e6ca8e 55%,#d0aa68 100%)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 22px rgba(222,190,125,.12)!important;
+}
+html body.welcome-active #welcomeView .welcome-secondary,
+html body.welcome-active #welcomeView .welcome-info-back{
+  color:#f0e6d2!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.065),rgba(255,255,255,.018))!important;
+  border:1px solid rgba(211,185,132,.36)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+html body.welcome-active #welcomeView .welcome-secondary:hover,
+html body.welcome-active #welcomeView .welcome-info-back:hover{
+  color:#fff8e9!important;
+  background:rgba(215,187,133,.10)!important;
+  border-color:rgba(226,197,140,.68)!important;
+}
+html body.welcome-active #welcomeView .welcome-values{
+  color:#c6cbd0!important;
+}
+html body.welcome-active #welcomeView .welcome-values i{
+  color:#d2b477!important;
+}
+html body.welcome-active #welcomeView .welcome-bottom-mark{
+  color:rgba(218,190,132,.30)!important;
+}
+html body.welcome-active #welcomeView .welcome-info h2{
+  color:#fffaf0!important;
+}
+html body.welcome-active #welcomeView .welcome-programs article{
+  background:linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.022))!important;
+  border:1px solid rgba(215,190,143,.20)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.045)!important;
+}
+html body.welcome-active #welcomeView .welcome-programs article>span{
+  color:#e4c985!important;
+  background:rgba(213,181,119,.075)!important;
+  border-color:rgba(221,194,139,.52)!important;
+}
+html body.welcome-active #welcomeView .welcome-programs b{
+  color:#f6eddb!important;
+}
+html body.welcome-active #welcomeView .welcome-programs small{
+  color:#bdcbd4!important;
+}
+html body.welcome-active #welcomeView .welcome-info-footer{
+  color:#ddc187!important;
+}
+html body.welcome-active #welcomeView .welcome-pattern{
+  opacity:.035!important;
+}
+html body.welcome-active #welcomeView .welcome-orbit{
+  border-color:rgba(219,190,132,.075)!important;
+}
+html body.welcome-active,
+html body.welcome-active.dark{
+  background:#071827!important;
+  color:#f5f0e5!important;
 }
