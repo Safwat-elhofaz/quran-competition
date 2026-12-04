@@ -2071,3 +2071,66 @@ body:not(.dark) .student-report .student-target-status.is-reached{background:rgb
  .student-identity-meta{gap:5px}
  .student-identity-meta>span{font-size:10px}
 }
+
+
+/* ===== FINAL OVERRIDE: official palette wins over legacy theme declarations ===== */
+:root{
+ --bg:#f5f7fa !important;
+ --surface:#ffffff !important;
+ --green:#24466d !important;
+ --green-deep:#142b4a !important;
+ --green-soft:#e9eef4 !important;
+ --gold:#b58b3b !important;
+ --gold-light:#e5d4a9 !important;
+ --ink:#172b43 !important;
+ --muted:#5e6d80 !important;
+ --line:#d7dee8 !important;
+ --shadow:0 18px 50px rgba(20,43,74,.09) !important;
+}
+body:not(.dark){
+ color:#172b43;
+ background:
+  radial-gradient(ellipse at 8% 10%,rgba(181,139,59,.075),transparent 29%),
+  radial-gradient(ellipse at 92% 35%,rgba(36,70,109,.055),transparent 32%),
+  var(--bg) !important;
+}
+.dark{
+ --bg:#101b17 !important;
+ --surface:#192a22 !important;
+ --green:#6eaa8c !important;
+ --green-deep:#edf5ef !important;
+ --green-soft:#20392d !important;
+ --gold:#d7b66b !important;
+ --gold-light:#a88b4d !important;
+ --ink:#f7f8f4 !important;
+ --muted:#b3c0b7 !important;
+ --line:rgba(215,182,107,.26) !important;
+ --shadow:0 20px 60px rgba(0,0,0,.22) !important;
+}
+body.dark{
+ color:#f7f8f4;
+ background:
+  radial-gradient(ellipse at 10% 10%,rgba(215,182,107,.055),transparent 30%),
+  var(--bg) !important;
+}
+body:not(.dark) .hero,
+body:not(.dark) .panel,
+body:not(.dark) .content,
+body:not(.dark) .stats article,
+body:not(.dark) .period-card,
+body:not(.dark) .lookup-result,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .student-progress-card,
+body:not(.dark) .student-stats-grid article{
+ color:#172b43;
+}
+body:not(.dark) .student-report .student-progress-card,
+body:not(.dark) .student-report .student-stats-grid article{
+ background:#fff;
+ border-color:#d7dee8;
+}
+body.dark .student-report .student-progress-card,
+body.dark .student-report .student-stats-grid article{
+ background:#192a22;
+ border-color:#365246;
+}
