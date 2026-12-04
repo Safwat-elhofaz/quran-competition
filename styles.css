@@ -1186,3 +1186,54 @@ body:not(.dark) .student-award-notification{
  color:#5f4a22;
 }
 /* Preserve semantic error/deduction colors and the dedicated green achievement-card artwork. */
+
+
+/* ===== Final light palette pass: report, charts, status and achievement details ===== */
+body:not(.dark) .status-active,
+body:not(.dark) .student-report-total small,
+body:not(.dark) .footer-help-link{color:#24466d}
+body:not(.dark) .student-report-cover{
+ background:radial-gradient(circle at 90% 10%,rgba(173,135,66,.14),transparent 28%),linear-gradient(135deg,#edf1f6,#fff);
+}
+body:not(.dark) .student-report-brand,
+body:not(.dark) .student-report-brand b,
+body:not(.dark) .student-challenge-cards b,
+body:not(.dark) .student-ranking-grid h4,
+body:not(.dark) .student-ranking-grid li>strong{color:#18304f}
+body:not(.dark) .student-tier{background:#edf1f6}
+body:not(.dark) .student-tier.is-reached{background:rgba(173,135,66,.13);color:#18304f}
+body:not(.dark) .student-bars,
+body:not(.dark) .student-ranking-grid>div{background:#f0f3f7}
+body:not(.dark) .student-bar-track.monthly i{background:linear-gradient(90deg,#24466d,#6f8eae)}
+body:not(.dark) .student-compare-track i{background:linear-gradient(90deg,#24466d,#6f8eae)}
+body:not(.dark) .student-own-bar,
+body:not(.dark) .student-own-key{background:#24466d}
+body:not(.dark) .student-average-bar,
+body:not(.dark) .student-average-key{background:#c5a45d}
+body:not(.dark) .leaderboard-points{color:#18304f}
+body:not(.dark) .leaderboard-podium-item{
+ background:linear-gradient(145deg,#fff,#f0f3f7);
+}
+body:not(.dark) .leaderboard-podium-rank{background:#18304f}
+body:not(.dark) .student-journey-event.is-milestone>i{
+ border-color:#ad8742;background:#f4ead2;
+}
+body:not(.dark) .student-journey-event.is-milestone>div{
+ border-color:#ddc98d;background:#fcf8ec;
+}
+body:not(.dark) .award-medal.medal-excellence{
+ --medal-a:#d8c18b;--medal-b:#92733b;
+}
+body:not(.dark) .award-medal.medal-appreciation{
+ --medal-a:#d7dce5;--medal-b:#78869a;
+}
+body:not(.dark) .student-award-message{
+ background:linear-gradient(125deg,#fff9e9,#f0f3f7);color:#26374d;
+}
+body:not(.dark) .student-award-message h3{color:#8b672b}
+body:not(.dark) .social-whatsapp{color:#18304f}
+body:not(.dark) .social-facebook{color:#315d91}
+body:not(.dark) .admin-accordion>summary:after{background:#edf1f6;color:#ad8742}
+body:not(.dark) .admin-accordion[open]>summary{
+ background:linear-gradient(90deg,rgba(237,241,246,.8),transparent);
+}
