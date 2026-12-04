@@ -1533,6 +1533,6 @@ body.welcome-active .topbar{display:none!important}
 
 
 /* The original portal header is shared by every internal screen. */
-body:not(.welcome-active)>.topbar{display:flex}
-body:has(#adminView:not(.hidden))>.topbar #adminOpen{display:none!important}
-body.welcome-active>.topbar{display:none!important}
+body:not(.welcome-active) main>.topbar{display:flex}
+body:has(#adminView:not(.hidden)) main>.topbar #adminOpen{display:none!important}
+body.welcome-active main>.topbar{display:none!important}
