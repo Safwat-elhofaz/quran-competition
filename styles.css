@@ -2274,3 +2274,119 @@ body.dark{background:radial-gradient(ellipse at 10% 10%,rgba(215,182,107,.07),tr
 .dark .student-report .student-challenge-cards>div,
 .dark .student-report .student-ranking-grid>div,
 .dark .student-report .student-nearby-pair article{background:#20392d!important;border-color:#365246!important}
+
+
+/* ===== Contrast repair: public honor boards + student lookup/profile ===== */
+/* Public honor boards: avoid navy-on-navy and gold-on-gold text */
+body:not(.dark) .leaderboard-section,
+body:not(.dark) .leaderboard-card{
+ color:#f6f3eb!important;
+}
+body:not(.dark) .leaderboard-heading h2,
+body:not(.dark) .leaderboard-card-head h3,
+body:not(.dark) .leaderboard-card-head p,
+body:not(.dark) .leaderboard-table,
+body:not(.dark) .leaderboard-table td,
+body:not(.dark) .leaderboard-table th,
+body:not(.dark) .leaderboard-student,
+body:not(.dark) .leaderboard-select-label,
+body:not(.dark) .leaderboard-message{
+ color:#f6f3eb!important;
+}
+body:not(.dark) .leaderboard-card-head p,
+body:not(.dark) .leaderboard-heading .muted-note,
+body:not(.dark) .leaderboard-message{
+ color:#c1ccda!important;
+}
+body:not(.dark) .leaderboard-points,
+body:not(.dark) .leaderboard-card .leaderboard-points{
+ color:#ead8a6!important;
+}
+body:not(.dark) .leaderboard-top10{
+ color:#ead8a6!important;background:#1b3150!important;border-color:#b99a56!important;
+}
+body:not(.dark) .leaderboard-rank{
+ color:#ead8a6!important;background:#2a405d!important;border:1px solid rgba(215,182,107,.28)!important;
+}
+body:not(.dark) .leaderboard-rank.rank-1,
+body:not(.dark) .leaderboard-rank.rank-2,
+body:not(.dark) .leaderboard-rank.rank-3{
+ color:#17243a!important;background:#ead8a6!important;border-color:#ead8a6!important;
+}
+body:not(.dark) .leaderboard-select{
+ color:#f6f3eb!important;background:#142640!important;border-color:#b99a56!important;
+}
+body:not(.dark) .leaderboard-select option{color:#17243a!important;background:#f7f5ef!important}
+body:not(.dark) .leaderboard-table td,
+body:not(.dark) .leaderboard-table th{border-color:rgba(215,182,107,.24)!important}
+body:not(.dark) .leaderboard-table tbody tr:hover{background:rgba(215,182,107,.09)!important}
+
+/* Student lookup/profile: force readable identity, totals, stats and progress labels */
+body:not(.dark) #studentView .student-report,
+body:not(.dark) #studentView .student-profile,
+body:not(.dark) #studentView .student-stats-grid article,
+body:not(.dark) #studentView .student-progress-card{
+ color:#f6f3eb!important;
+}
+body:not(.dark) #studentView .student-report-cover{
+ color:#f6f3eb!important;
+ background:radial-gradient(circle at 88% 12%,rgba(215,182,107,.2),transparent 27%),linear-gradient(128deg,#142b4a 0%,#203f63 58%,#142b4a 100%)!important;
+}
+body:not(.dark) #studentView .student-report-cover h1,
+body:not(.dark) #studentView .student-report-cover h2,
+body:not(.dark) #studentView .student-report-cover p,
+body:not(.dark) #studentView .student-report-cover small,
+body:not(.dark) #studentView .student-report-cover .student-identity-meta,
+body:not(.dark) #studentView .student-report-cover .student-identity-meta b,
+body:not(.dark) #studentView .student-report-cover .student-profile-kicker,
+body:not(.dark) #studentView .student-report-cover .student-report-motto,
+body:not(.dark) #studentView .student-report-cover .student-target-group,
+body:not(.dark) #studentView .student-report-cover .student-target-group b,
+body:not(.dark) #studentView .student-report-cover .student-level-pill{
+ color:#f6f3eb!important;
+}
+body:not(.dark) #studentView .student-report-cover .student-profile-kicker,
+body:not(.dark) #studentView .student-report-cover .student-level-pill small{
+ color:#ead8a6!important;
+}
+body:not(.dark) #studentView .student-stats-grid article>span,
+body:not(.dark) #studentView .student-chart-note,
+body:not(.dark) #studentView .student-percentage-grid article>span,
+body:not(.dark) #studentView .student-tier,
+body:not(.dark) #studentView .student-bars .student-bar-row>span,
+body:not(.dark) #studentView .student-report-footer small{
+ color:#c1ccda!important;
+}
+body:not(.dark) #studentView .student-stats-grid article>strong,
+body:not(.dark) #studentView .student-percentage-grid article>strong,
+body:not(.dark) #studentView .student-ranking-grid li>b,
+body:not(.dark) #studentView .student-ranking-grid li>strong,
+body:not(.dark) #studentView .student-progress-card h3,
+body:not(.dark) #studentView .student-progress-card .progress-label,
+body:not(.dark) #studentView .student-progress-card>p{
+ color:#f6f3eb!important;
+}
+body:not(.dark) #studentView .student-report-total{
+ background:#243b59!important;border-color:#b99a56!important;
+}
+body:not(.dark) #studentView .student-report-total span,
+body:not(.dark) #studentView .student-report-total small{color:#c1ccda!important}
+body:not(.dark) #studentView .student-report-total strong{color:#ead8a6!important}
+body:not(.dark) #studentView .student-bars,
+body:not(.dark) #studentView .student-ranking-grid>div,
+body:not(.dark) #studentView .student-challenge-cards>div{
+ background:#243b59!important;border-color:rgba(215,182,107,.25)!important;
+}
+body:not(.dark) #studentView .student-challenge-cards span,
+body:not(.dark) #studentView .student-challenge-cards b,
+body:not(.dark) #studentView .student-challenge-cards small,
+body:not(.dark) #studentView .student-ranking-grid h4,
+body:not(.dark) #studentView .student-ranking-grid li>span,
+body:not(.dark) #studentView .student-report-footer{
+ color:#ead8a6!important;
+}
+body:not(.dark) #studentView .student-tier.is-reached{
+ color:#f6f3eb!important;background:#2c4562!important;border-color:#d7b66b!important;
+}
+body:not(.dark) #studentView .student-target-status.is-progress{color:#f5dfac!important}
+body:not(.dark) #studentView .student-target-status.is-reached{color:#d9f2e3!important}
