@@ -1447,7 +1447,8 @@ body:not(.dark) #adminView .admin-logout-footer{
  #adminView .period-card{padding:14px}
 }
 @media(prefers-reduced-motion:reduce){
- #adminView .stats article{transition:none!important}
+ #adminView .stats article,
+ #adminView .stats article:hover{transition:none!important;transform:none!important}
 }
 
 
