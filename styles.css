@@ -2952,3 +2952,123 @@ body:not(.dark) #studentView .student-report .secondary,
 body:not(.dark) #studentView .student-report button.secondary{
  background:#edf5ef!important;color:#176344!important;border-color:#c9dfd0!important;
 }
+
+
+/* Student lookup: enforce accessible text contrast across every dynamic section.
+   Light theme only; no behavior or dark-theme changes. */
+body:not(.dark) #studentView,
+body:not(.dark) #studentView #studentLookupIntro,
+body:not(.dark) #studentView #studentProfile,
+body:not(.dark) #studentView #studentReport,
+body:not(.dark) #studentView #studentReport *{
+ color:#18392c!important;
+}
+body:not(.dark) #studentView #studentLookupIntro h2,
+body:not(.dark) #studentView #studentReport h1,
+body:not(.dark) #studentView #studentReport h2,
+body:not(.dark) #studentView #studentReport h3,
+body:not(.dark) #studentView #studentReport h4,
+body:not(.dark) #studentView #studentReport .student-awards-heading h3{
+ color:#14583c!important;
+}
+body:not(.dark) #studentView #studentLookupIntro p,
+body:not(.dark) #studentView #studentLookupIntro .message,
+body:not(.dark) #studentView #studentReport p,
+body:not(.dark) #studentView #studentReport small,
+body:not(.dark) #studentView #studentReport .student-chart-note,
+body:not(.dark) #studentView #studentReport .student-report-footer,
+body:not(.dark) #studentView #studentReport .student-report-footer small,
+body:not(.dark) #studentView #studentReport .student-award-message p,
+body:not(.dark) #studentView #studentReport .student-award-notification p,
+body:not(.dark) #studentView #studentReport .student-award-list .muted-note{
+ color:#5b7063!important;
+}
+body:not(.dark) #studentView #studentReport strong,
+body:not(.dark) #studentView #studentReport b,
+body:not(.dark) #studentView #studentReport .student-stats-grid article>strong,
+body:not(.dark) #studentView #studentReport .student-percentage-grid article>strong,
+body:not(.dark) #studentView #studentReport .student-group-kpis strong,
+body:not(.dark) #studentView #studentReport .student-compare-row>b,
+body:not(.dark) #studentView #studentReport .student-ranking-grid li>b,
+body:not(.dark) #studentView #studentReport .student-ranking-grid li>strong{
+ color:#176344!important;
+}
+body:not(.dark) #studentView #studentReport .student-profile-kicker,
+body:not(.dark) #studentView #studentReport .student-report-motto,
+body:not(.dark) #studentView #studentReport .student-level-pill small,
+body:not(.dark) #studentView #studentReport .student-report-footer i{
+ color:#8b6824!important;
+}
+body:not(.dark) #studentView #studentReport .student-award-message,
+body:not(.dark) #studentView #studentReport .student-award-notification,
+body:not(.dark) #studentView #studentReport .student-awards-panel,
+body:not(.dark) #studentView #studentReport .student-all-awards-view,
+body:not(.dark) #studentView #studentReport .student-award-month,
+body:not(.dark) #studentView #studentReport .student-award-item,
+body:not(.dark) #studentView #studentReport .student-award-card,
+body:not(.dark) #studentView #studentReport .student-award-list,
+body:not(.dark) #studentView #studentReport .student-performance-card,
+body:not(.dark) #studentView #studentReport .student-group-performance,
+body:not(.dark) #studentView #studentReport .student-tier-card,
+body:not(.dark) #studentView #studentReport .student-nearby-card{
+ background:#fff!important;color:#18392c!important;border-color:#dbe7df!important;
+}
+body:not(.dark) #studentView #studentReport .student-award-notification{
+ background:#fbf5e6!important;border:1px solid #ead8aa!important;
+}
+body:not(.dark) #studentView #studentReport .student-award-notification b,
+body:not(.dark) #studentView #studentReport .student-award-notification strong{
+ color:#785719!important;
+}
+body:not(.dark) #studentView #studentReport .student-award-item *,
+body:not(.dark) #studentView #studentReport .student-award-card *,
+body:not(.dark) #studentView #studentReport .student-award-month *,
+body:not(.dark) #studentView #studentReport .student-awards-panel *,
+body:not(.dark) #studentView #studentReport .student-all-awards-view *{
+ color:#18392c!important;
+}
+body:not(.dark) #studentView #studentReport .student-award-item h4,
+body:not(.dark) #studentView #studentReport .student-award-card h4,
+body:not(.dark) #studentView #studentReport .student-award-month h4{
+ color:#176344!important;
+}
+body:not(.dark) #studentView #studentReport .student-tier,
+body:not(.dark) #studentView #studentReport .student-tier *,
+body:not(.dark) #studentView #studentReport .student-tier-scale,
+body:not(.dark) #studentView #studentReport .student-tier-scale *{
+ color:#526b5c!important;
+}
+body:not(.dark) #studentView #studentReport .student-tier.is-current,
+body:not(.dark) #studentView #studentReport .student-tier.is-current *{
+ color:#14583c!important;background:#e8f1e9!important;border-color:#b8d2c0!important;
+}
+body:not(.dark) #studentView #studentReport .student-report button,
+body:not(.dark) #studentView #studentReport .student-profile-actions button{
+ font-weight:800!important;
+}
+body:not(.dark) #studentView #studentReport .student-report button.primary,
+body:not(.dark) #studentView #studentReport .student-profile-actions button.primary{
+ color:#fff!important;background:#176344!important;
+}
+body:not(.dark) #studentView #studentReport .student-report button.secondary,
+body:not(.dark) #studentView #studentReport .student-profile-actions button.secondary{
+ color:#176344!important;background:#edf5ef!important;
+}
+body:not(.dark) #studentView #studentExportMessage{
+ color:#5b7063!important;
+}
+body:not(.dark) #studentView input::placeholder{
+ color:#718477!important;opacity:1!important;
+}
+body:not(.dark) #studentView input{
+ color:#18392c!important;background:#fff!important;border-color:#cdded2!important;
+}
+body:not(.dark) #studentView .student-report .student-bar-row>span,
+body:not(.dark) #studentView .student-report .student-compare-row>span,
+body:not(.dark) #studentView .student-report .student-progress-card .progress-label,
+body:not(.dark) #studentView .student-report .student-progress-card .progress-label span{
+ color:#5b7063!important;
+}
+body:not(.dark) #studentView .student-report .student-report-footer span{
+ color:#176344!important;
+}
