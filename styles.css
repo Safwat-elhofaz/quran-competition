@@ -1538,13 +1538,14 @@ body:has(#adminView:not(.hidden)) main>.topbar #adminOpen{display:none!important
 body.welcome-active main>.topbar{display:none!important}
 
 
-/* Unified Islamic-inspired insignias for the seven achievement levels */
+/* Refined metallic medallions for achievement levels */
 .level-insignia{--level-metal:#b78a55;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:34px;height:34px;color:var(--level-metal);vertical-align:middle}
-.level-insignia svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
-.level-insignia-frame{fill:color-mix(in srgb,var(--level-metal) 17%,transparent);stroke:var(--level-metal);stroke-width:1.7;stroke-linejoin:round}
-.level-insignia-ornament{fill:none;stroke:var(--level-metal);stroke-width:.85;opacity:.72}
-.level-insignia-symbol{fill:none;stroke:var(--level-metal);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-.level-saai{--level-metal:#c58b55}.level-bronze{--level-metal:#b87943}.level-silver{--level-metal:#c4ccd5}.level-gold{--level-metal:#d5a83f}.level-diamond{--level-metal:#9fc9df}.level-royal{--level-metal:#e0b84e}.level-sultani{--level-metal:#f0cc72}
+.level-insignia svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+.level-insignia-frame{fill:none;stroke:var(--level-metal);stroke-width:1.15;opacity:.92}
+.level-insignia-inner{fill:none;stroke:var(--level-metal);stroke-width:.55;opacity:.55}
+.level-insignia-ornament{fill:none;stroke:var(--level-metal);stroke-width:.9;stroke-linejoin:round;opacity:.78}
+.level-insignia-symbol{fill:none;stroke:var(--level-metal);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.level-saai{--level-metal:#c58b55}.level-bronze{--level-metal:#b87943}.level-silver{--level-metal:#aebbc9}.level-gold{--level-metal:#c99a36}.level-diamond{--level-metal:#8ebbd1}.level-royal{--level-metal:#d3aa4c}.level-sultani{--level-metal:#d8b65d}
 .level-insignia-name{font-weight:800;color:var(--text);font-size:12px}
 .student-level-pill{display:flex;align-items:center;gap:7px;white-space:normal}
 .student-level-pill>small{font-size:10px;color:var(--muted);font-weight:700}
