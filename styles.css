@@ -2572,3 +2572,52 @@ body:not(.dark) #studentView .student-report-cover .student-level-pill{
  background:transparent!important;
  box-shadow:none!important;
 }
+
+
+/* Student lookup: clear target-group badge and readable adjacent-rank names */
+body:not(.dark) #studentView .student-profile-identity .student-target-group{
+ display:inline-flex!important;align-items:center;gap:7px;flex-wrap:wrap;
+ margin:12px 0 0!important;padding:8px 13px!important;
+ border:1px solid rgba(215,182,107,.72)!important;border-radius:12px!important;
+ background:rgba(234,216,166,.13)!important;color:#dbe4ef!important;
+ font-size:13px!important;font-weight:700!important;line-height:1.7!important;
+}
+body:not(.dark) #studentView .student-profile-identity .student-target-group b{
+ color:#ead8a6!important;font-weight:900!important;
+}
+body:not(.dark) #studentView .student-nearby-pair article{
+ background:#f7f5ef!important;border-color:#d7b66b!important;
+}
+body:not(.dark) #studentView .student-nearby-pair article small,
+body:not(.dark) #studentView .student-nearby-pair article span{
+ color:#5c6878!important;
+}
+body:not(.dark) #studentView .student-nearby-pair article b{
+ color:#142b4a!important;text-shadow:none!important;font-weight:900!important;
+}
+body:not(.dark) #studentView .student-nearby-pair .student-leader-gap b{
+ color:#8b6824!important;
+}
+.dark #studentView .student-profile-identity .student-target-group{
+ display:inline-flex!important;align-items:center;gap:7px;flex-wrap:wrap;
+ margin:12px 0 0!important;padding:8px 13px!important;
+ border:1px solid rgba(215,182,107,.58)!important;border-radius:12px!important;
+ background:rgba(215,182,107,.10)!important;color:#d5e1d8!important;
+ font-size:13px!important;font-weight:700!important;line-height:1.7!important;
+}
+.dark #studentView .student-profile-identity .student-target-group b{
+ color:#ead8a6!important;font-weight:900!important;
+}
+.dark #studentView .student-nearby-pair article{
+ background:#1b3428!important;border-color:rgba(215,182,107,.42)!important;
+}
+.dark #studentView .student-nearby-pair article small,
+.dark #studentView .student-nearby-pair article span{
+ color:#c8d4ca!important;
+}
+.dark #studentView .student-nearby-pair article b{
+ color:#f7f8f4!important;text-shadow:none!important;font-weight:900!important;
+}
+.dark #studentView .student-nearby-pair .student-leader-gap b{
+ color:#ead8a6!important;
+}
