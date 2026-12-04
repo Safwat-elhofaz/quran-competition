@@ -1111,3 +1111,78 @@ body:not(.dark) #studentView .student-profile-head{
 @media(max-width:650px){
  body:not(.dark) #studentView{padding:22px 18px}
 }
+
+
+/* ===== Light-mode cleanup: remove legacy green literals from interface surfaces ===== */
+body:not(.dark) .student-own-bar,
+body:not(.dark) .student-own-key,
+body:not(.dark) .student-compare-track i{background:#24466d}
+body:not(.dark) .student-average-bar,
+body:not(.dark) .student-average-key{background:#c5a45d}
+body:not(.dark) .student-nearby-list li.is-me{
+ background:#edf1f6;color:#10243d;border:1px solid rgba(173,135,66,.25);
+}
+body:not(.dark) .admin-performance-kpis article,
+body:not(.dark) .admin-performance-ranks article{background:#f0f3f7}
+body:not(.dark) .admin-performance-kpis strong,
+body:not(.dark) .admin-student-tools h3,
+body:not(.dark) .admin-performance-section h3{color:#10243d}
+body:not(.dark) .admin-performance-bar-track i{
+ background:linear-gradient(180deg,#c5a45d,#24466d);
+}
+body:not(.dark) .positive-points,
+body:not(.dark) .leaderboard-progress-status.is-reached,
+body:not(.dark) .student-target-status.is-reached{
+ color:#24466d;
+}
+body:not(.dark) .student-target-status.is-reached{
+ background:rgba(36,70,109,.1);
+ border:1px solid rgba(36,70,109,.18);
+}
+body:not(.dark) .student-percentage-grid article,
+body:not(.dark) .student-nearby-pair article{
+ border-color:rgba(36,70,109,.14);
+ background:#f0f3f7;
+}
+body:not(.dark) .student-percentage-grid strong,
+body:not(.dark) .student-nearby-pair article b{color:#18304f}
+body:not(.dark) .student-award-message{
+ background:linear-gradient(125deg,#fff9e9,#f0f3f7);
+ color:#26374d;
+}
+body:not(.dark) .student-awards-panel,
+body:not(.dark) .student-award-month{background:linear-gradient(145deg,#fff,#f0f3f7)}
+body:not(.dark) .student-award-item b,
+body:not(.dark) .student-awards-heading h3,
+body:not(.dark) .student-award-month summary,
+body:not(.dark) .monthly-awards-preview h4,
+body:not(.dark) .monthly-awards-preview .preview-award-row b,
+body:not(.dark) .monthly-awards-reapproval p{color:#10243d}
+body:not(.dark) .monthly-awards-reapproval{
+ background:linear-gradient(135deg,#fff8e6,#f0f3f7);
+}
+body:not(.dark) .achievement-history-status.is-active{
+ color:#24466d;background:#e8edf4;
+}
+body:not(.dark) .admin-nav-link:hover,
+body:not(.dark) .admin-nav-link.is-current,
+body:not(.dark) .admin-quick-search button{
+ background:#18304f;border-color:#18304f;color:#fff;
+}
+body:not(.dark) .admin-home-card-icon,
+body:not(.dark) .admin-home-card-arrow{
+ background:#edf1f6;color:#18304f;
+}
+body:not(.dark) .admin-home-card:hover .admin-home-card-icon{
+ background:#f4ead2;border-color:#e5d4a9;color:#8a6828;
+}
+body:not(.dark) .admin-home-back{
+ background:#fff;color:#10243d;border-color:#d9dee7;
+}
+body:not(.dark) .social-link{color:#18304f}
+body:not(.dark) .social-link:hover{background:#18304f;color:#fff}
+body:not(.dark) .student-award-notification{
+ background:linear-gradient(135deg,#fff8e4,#f3eee2);
+ color:#5f4a22;
+}
+/* Preserve semantic error/deduction colors and the dedicated green achievement-card artwork. */
