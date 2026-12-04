@@ -1463,3 +1463,56 @@ body.dark .achievement-history-status.is-active{
 body:not(.dark) .student-award-message{
  background:linear-gradient(125deg,#fff9e9,#f0f3f7);color:#26374d
 }
+
+/* ===== Welcome landing page: one focused feature ===== */
+body.welcome-active{background:#f8f6ef;color:#f8f6ef}
+body.welcome-active .topbar{display:none}
+body.welcome-active main{max-width:none;margin:0;padding:0}
+body.welcome-active #homeView{display:none!important}
+.welcome-screen{position:relative;isolation:isolate;display:grid;place-items:center;min-height:100svh;overflow:hidden;padding:clamp(26px,5vw,68px) 20px;background:radial-gradient(ellipse at 50% 38%,#203e5b 0%,#102a43 45%,#081a2b 100%);color:#f7f3e9}
+.welcome-screen:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(135deg,rgba(8,24,39,.2),transparent 45%,rgba(6,17,29,.42))}
+.welcome-pattern{position:absolute;inset:-15%;z-index:-1;opacity:.12;background-image:linear-gradient(30deg,transparent 48%,#d6b66f 49%,#d6b66f 50%,transparent 51%),linear-gradient(150deg,transparent 48%,#d6b66f 49%,#d6b66f 50%,transparent 51%);background-size:76px 132px;mask-image:radial-gradient(ellipse at center,#000 0%,transparent 76%);animation:welcome-pattern-drift 36s linear infinite}
+.welcome-orbit{position:absolute;z-index:-1;border:1px solid rgba(216,185,116,.18);border-radius:50%;pointer-events:none}
+.welcome-orbit-one{width:min(78vw,860px);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%);animation:welcome-orbit 38s linear infinite}
+.welcome-orbit-two{width:min(58vw,650px);aspect-ratio:1;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);border-style:dashed;animation:welcome-orbit 52s linear infinite reverse}
+.welcome-inner{position:relative;width:min(100%,760px);text-align:center;animation:welcome-rise .9s cubic-bezier(.2,.75,.25,1) both}
+.welcome-brand{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(34px,7vh,68px)}
+.welcome-brand-mark{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(220,190,126,.65);border-radius:15px;color:#e1c27f;font-size:29px;background:rgba(255,255,255,.035);box-shadow:0 0 30px rgba(218,184,111,.1)}
+.welcome-brand-name{font-size:clamp(21px,3vw,30px);font-weight:800;letter-spacing:.3px;color:#fffaf0}
+.welcome-brand-line{width:1px;height:28px;background:rgba(220,190,126,.55);margin-inline:3px}
+.welcome-brand-sub{font-size:12px;letter-spacing:1px;color:#d2c5a7}
+.welcome-kicker{display:flex;align-items:center;justify-content:center;gap:12px;color:#d9bd7d;font-size:13px;font-weight:700;letter-spacing:.7px}
+.welcome-kicker span{width:30px;height:1px;background:linear-gradient(90deg,transparent,#c9a85f)}
+.welcome-kicker span:last-child{transform:rotate(180deg)}
+.welcome-inner h1,.welcome-info h2{margin:18px 0 12px;font-size:clamp(48px,9vw,92px);font-weight:800;line-height:1.2;letter-spacing:-1.5px;color:#fffdf7}
+.welcome-inner h1 em,.welcome-info h2 em{font-style:normal;color:#e2c27b;text-shadow:0 0 34px rgba(226,194,123,.14)}
+.welcome-lead{margin:0 auto 12px;color:#f1e6ce;font-size:clamp(17px,2.4vw,23px);font-weight:600}
+.welcome-description{max-width:570px;margin:0 auto;color:#c4d0d9;font-size:15px;line-height:2.1}
+.welcome-actions{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:34px 0 28px}
+.welcome-primary,.welcome-secondary{min-height:54px;padding:0 28px;border-radius:14px;font:700 15px Cairo,sans-serif;cursor:pointer;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
+.welcome-primary{display:inline-flex;align-items:center;justify-content:center;gap:15px;border:1px solid #e4c57f;background:linear-gradient(135deg,#e8cc8b,#cba75e);color:#102a43;box-shadow:0 10px 30px rgba(203,167,94,.2)}
+.welcome-primary span{font-size:20px;transition:transform .2s}
+.welcome-primary:hover{transform:translateY(-3px);box-shadow:0 15px 38px rgba(203,167,94,.28)}
+.welcome-primary:hover span{transform:translateX(-3px)}
+.welcome-secondary{border:1px solid rgba(222,199,149,.45);background:rgba(255,255,255,.045);color:#f5ead4}
+.welcome-secondary:hover{transform:translateY(-3px);background:rgba(255,255,255,.09);border-color:#d8b96f}
+.welcome-values{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;color:#c7d0d5;font-size:12px}
+.welcome-values i{font-style:normal;color:#c9a85f;font-size:10px}
+.welcome-bottom-mark{margin:36px auto 0;color:rgba(219,190,126,.45);font-size:24px}
+.welcome-info{position:relative;width:min(100%,850px);padding:26px 0 8px;text-align:center;animation:welcome-rise .45s ease both}
+.welcome-info-back{position:absolute;top:0;right:0;border:1px solid rgba(222,199,149,.35);border-radius:10px;background:rgba(255,255,255,.04);color:#e8dcc3;padding:8px 16px;font:600 13px Cairo,sans-serif;cursor:pointer}
+.welcome-info h2{font-size:clamp(35px,6vw,62px);margin-top:30px}
+.welcome-info-lead{margin:0 auto 26px;color:#d4dce0;font-size:16px;line-height:1.9}
+.welcome-programs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0}
+.welcome-programs article{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:160px;padding:20px 12px;border:1px solid rgba(222,199,149,.2);border-radius:16px;background:rgba(255,255,255,.045);text-align:center}
+.welcome-programs article>span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(219,190,126,.5);color:#e2c27b;font-size:13px}
+.welcome-programs b{color:#fff7e5;font-size:15px}
+.welcome-programs small{color:#bdcbd4;font-size:11px;line-height:1.8}
+.welcome-info-footer{display:flex;justify-content:center;gap:30px;margin:20px 0 24px;color:#e0c17d;font-weight:700;font-size:13px}
+.welcome-info>.welcome-primary{margin:0 auto}
+@keyframes welcome-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes welcome-orbit{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes welcome-pattern-drift{from{background-position:0 0}to{background-position:152px 264px}}
+@media(max-width:650px){.welcome-screen{padding:30px 18px}.welcome-brand{margin-bottom:36px}.welcome-brand-mark{width:42px;height:42px;font-size:25px}.welcome-brand-name{font-size:22px}.welcome-inner h1{font-size:clamp(45px,13vw,68px)}.welcome-description{font-size:13px}.welcome-actions{flex-direction:column;margin:26px 0 22px}.welcome-primary,.welcome-secondary{width:min(100%,340px)}.welcome-programs{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.welcome-programs article{min-height:140px;padding:15px 9px}.welcome-info{padding-top:44px}.welcome-info-back{top:0}.welcome-info-footer{gap:20px}}
+@media(prefers-reduced-motion:reduce){.welcome-pattern,.welcome-orbit,.welcome-inner,.welcome-info{animation:none!important}.welcome-primary,.welcome-secondary{transition:none}}
+.dark.welcome-active{background:#081a2b;color:#f8f6ef}
