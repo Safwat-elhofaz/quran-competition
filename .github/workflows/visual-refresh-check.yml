@@ -1,0 +1,60 @@
+name: Visual refresh code checks
+
+on:
+  push:
+    branches:
+      - visual-refresh-dec-2026
+    paths:
+      - "styles.css"
+      - "index.html"
+      - "app.js"
+      - ".github/workflows/visual-refresh-check.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "styles.css"
+      - "index.html"
+      - "app.js"
+      - ".github/workflows/visual-refresh-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check HTML IDs are unique
+        run: |
+          python - <<'PY'
+          from collections import Counter
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class IdCollector(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+              def handle_starttag(self, tag, attrs):
+                  self.ids.extend(value for name, value in attrs if name == "id")
+
+          parser = IdCollector()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          duplicates = [item for item, count in Counter(parser.ids).items() if count > 1]
+          if duplicates:
+              raise SystemExit("Duplicate HTML IDs: " + ", ".join(duplicates))
+          print(f"HTML IDs are unique ({len(parser.ids)} checked)")
+          PY
+      - name: Parse CSS syntax
+        run: |
+          npm install --no-save postcss
+          node -e "const fs=require('fs');const postcss=require('postcss');postcss.parse(fs.readFileSync('styles.css','utf8'),{from:'styles.css'});console.log('CSS parsed successfully')"
+      - name: Check patch whitespace
+        run: git diff --check origin/main...HEAD
