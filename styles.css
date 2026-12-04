@@ -958,3 +958,156 @@ button:disabled{opacity:.6;cursor:wait}
 .dark .admin-home-card-icon{background:#20392d;border-color:#355543;color:#d7b66b}
 .dark .admin-home-card:hover .admin-home-card-icon{background:#493d25;border-color:#8d7139;color:#f0d99d}
 .dark .admin-home-card-arrow{background:#20392d}
+
+
+/* ===== 2026 visual refresh: navy / gold light theme ===== */
+/* This block changes presentation only. Existing HTML IDs and JavaScript hooks stay untouched. */
+:root{
+ --bg:#f5f6f8;
+ --surface:#ffffff;
+ --green:#18304f;
+ --green-deep:#10243d;
+ --green-soft:#edf1f6;
+ --gold:#ad8742;
+ --gold-light:#e8d9b8;
+ --ink:#17263a;
+ --muted:#687588;
+ --line:#d9dee7;
+ --shadow:0 16px 42px rgba(16,36,61,.08);
+ --shadow-hover:0 22px 48px rgba(16,36,61,.13);
+}
+body:not(.dark){
+ background:
+  radial-gradient(ellipse at 8% 10%,rgba(173,135,66,.09),transparent 29%),
+  radial-gradient(ellipse at 92% 35%,rgba(24,48,79,.055),transparent 32%),
+  var(--bg);
+}
+body:not(.dark) .hero{
+ background:
+  radial-gradient(ellipse at 12% 18%,rgba(173,135,66,.12),transparent 35%),
+  linear-gradient(115deg,rgba(237,241,246,.9),transparent 58%),
+  var(--surface);
+ border-color:rgba(173,135,66,.32);
+ box-shadow:0 24px 65px rgba(16,36,61,.09);
+}
+body:not(.dark) .hero h1,
+body:not(.dark) .content h3,
+body:not(.dark) .panel h2,
+body:not(.dark) .stack label,
+body:not(.dark) .period-card h4,
+body:not(.dark) .lookup-result strong,
+body:not(.dark) .student-profile-head h2,
+body:not(.dark) .student-progress-card h3,
+body:not(.dark) .student-editor h4,
+body:not(.dark) .student-target-group,
+body:not(.dark) .leaderboard-heading h2,
+body:not(.dark) .leaderboard-card-head h3,
+body:not(.dark) .leaderboard-select-label{
+ color:var(--green-deep);
+}
+body:not(.dark) .primary{
+ color:#fff;
+ background:linear-gradient(135deg,#24466d,#10243d);
+ border:1px solid rgba(173,135,66,.7);
+ box-shadow:0 8px 20px rgba(16,36,61,.16);
+}
+body:not(.dark) .primary:hover{
+ background:linear-gradient(135deg,#2d527c,#142d4b);
+ box-shadow:0 12px 26px rgba(16,36,61,.2);
+}
+body:not(.dark) .secondary{
+ color:var(--green-deep);
+ background:linear-gradient(145deg,#fff,#f5f2ea);
+ border:1px solid rgba(173,135,66,.48);
+}
+body:not(.dark) .stack input,
+body:not(.dark) .stack select,
+body:not(.dark) .search-pair input,
+body:not(.dark) .date-range input,
+body:not(.dark) .weekly-controls select,
+body:not(.dark) .lookup-form input,
+body:not(.dark) .leaderboard-select{
+ color:var(--ink);
+ background:#fff;
+ border-color:var(--line);
+}
+body:not(.dark) .stack input:focus,
+body:not(.dark) .stack select:focus,
+body:not(.dark) .search-pair input:focus,
+body:not(.dark) .lookup-form input:focus{
+ border-color:var(--gold);
+ box-shadow:0 0 0 4px rgba(173,135,66,.13);
+}
+body:not(.dark) .stats article,
+body:not(.dark) .period-card,
+body:not(.dark) .lookup-result,
+body:not(.dark) .week-slot.is-done,
+body:not(.dark) .student-found-note,
+body:not(.dark) .student-level-pill,
+body:not(.dark) .student-editor,
+body:not(.dark) .leaderboard-card,
+body:not(.dark) .student-profile-head{
+ background:linear-gradient(145deg,#f1f3f7,#fff);
+ border-color:rgba(173,135,66,.25);
+}
+body:not(.dark) .week-slot.is-active{
+ background:#f7f0e2;
+ border-color:var(--gold);
+}
+body:not(.dark) .student-match:hover,
+body:not(.dark) tbody tr:hover{
+ background:#f0f3f7;
+}
+body:not(.dark) .leaderboard-points,
+body:not(.dark) .student-stats-grid article strong,
+body:not(.dark) .stats strong{
+ color:var(--gold);
+}
+body:not(.dark) .leaderboard-rank.rank-1,
+body:not(.dark) .leaderboard-rank.rank-2,
+body:not(.dark) .leaderboard-rank.rank-3{
+ background:#efe3c8;
+ color:#60491f;
+}
+body:not(.dark) .progress-track span{
+ background:linear-gradient(90deg,#24466d,var(--gold));
+}
+body:not(.dark) .topbar{
+ border-bottom-color:rgba(173,135,66,.25);
+}
+body:not(.dark) .brand .mark{
+ background:linear-gradient(145deg,#fff,#f1eee6);
+ border-color:var(--gold-light);
+}
+body:not(.dark) .theme{
+ color:var(--gold);
+ background:#fff;
+ border-color:var(--line);
+}
+body:not(.dark) footer{
+ background:rgba(237,241,246,.55);
+ border-color:rgba(173,135,66,.2);
+}
+/* The student lookup is the first focused visual test surface. */
+body:not(.dark) #studentView{
+ border-color:rgba(173,135,66,.3);
+ background:linear-gradient(150deg,#fff,#f6f7f9);
+ box-shadow:0 22px 58px rgba(16,36,61,.1);
+}
+body:not(.dark) #studentView .back{
+ color:#52647b;
+}
+body:not(.dark) #studentView .message{
+ color:#8a682d;
+}
+body:not(.dark) #studentView .student-stats-grid article,
+body:not(.dark) #studentView .student-progress-card{
+ background:#fff;
+ border-color:rgba(173,135,66,.22);
+}
+body:not(.dark) #studentView .student-profile-head{
+ background:linear-gradient(120deg,#edf1f6,#fff);
+}
+@media(max-width:650px){
+ body:not(.dark) #studentView{padding:22px 18px}
+}
