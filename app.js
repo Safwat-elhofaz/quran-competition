@@ -1421,12 +1421,15 @@ async function setAssistantMembership(studentId,action){
  }catch(error){assistantMessage("تعذر تنفيذ العملية: "+error.message,true)}
 }
 async function adjustAssistantPoints(studentId,mode){
- const value=Number($("assistantPointsValue")?.value);
+ const input=$("assistantPointsValue"),value=Number(input?.value);
  if(!Number.isInteger(value)||value<0||(mode==="add"&&value===0)){assistantMessage("اكتب عددًا صحيحًا مناسبًا للنقاط.",true);return}
  try{
-  const {error}=await db.rpc("admin_adjust_assistant_points",{p_student_id:studentId,p_mode:mode,p_points:value});if(error)throw error;
-  assistantMessage(mode==="add"?"تمت إضافة النقاط بنجاح.":"تم تعديل إجمالي نقاط المساعد بنجاح.");
+  const {data,error}=await db.rpc("admin_adjust_assistant_points",{p_student_id:studentId,p_mode:mode,p_points:value});
+  if(error)throw error;
+  const saved=Array.isArray(data)?data[0]:data;
+  if(!saved||saved.new_total===undefined)throw new Error("لم يرجع النظام إجمالي النقاط بعد الحفظ.");
   await loadAssistantManagement(assistantCurrentCompetition);
+  assistantMessage(mode==="add"?"تمت إضافة النقاط بنجاح. الرصيد الجديد: "+Number(saved.new_total).toLocaleString("en-US")+" نقطة.":"تم تعديل إجمالي نقاط المساعد بنجاح: "+Number(saved.new_total).toLocaleString("en-US")+" نقطة.");
  }catch(error){assistantMessage("تعذر تعديل نقاط المساعد: "+error.message,true)}
 }
 $("assistantListSearch").oninput=renderAssistantList;
