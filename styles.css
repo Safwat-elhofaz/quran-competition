@@ -3853,3 +3853,106 @@ body.dark #adminView .admin-home-back{background:#20392d;color:#f3f4ed;border-co
   #adminView .admin-accordion>.content{padding:15px}
   #adminView .admin-logout-footer{padding-bottom:88px}
 }
+
+
+/* ===== Refined public portal home ===== */
+#homeView .hero{
+  min-height:0;
+  padding:clamp(34px,5vw,58px) clamp(20px,6vw,64px) 34px;
+  border-radius:28px;
+  text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(181,139,59,.13),transparent 48%),
+    linear-gradient(145deg,#fff 0%,#f7f8f5 62%,#f1f4f0 100%);
+}
+#homeView .hero:before{
+  inset:18px 18px auto;
+  width:auto;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(181,139,59,.65),transparent);
+}
+#homeView .hero:after{inset:9px;border-radius:21px;border-color:rgba(181,139,59,.2)}
+#homeView .hero .eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:9px 18px;border:1px solid rgba(181,139,59,.3);
+  border-radius:999px;background:rgba(255,255,255,.72);
+  color:#8b6b35;font-size:14px;letter-spacing:.1px;
+  box-shadow:0 5px 16px rgba(24,57,44,.035);
+}
+#homeView .hero-actions-stacked{
+  display:flex;justify-content:center;align-items:stretch;
+  gap:14px;margin:28px auto 0;max-width:540px;
+}
+#homeView .hero-actions-stacked .primary,
+#homeView .hero-actions-stacked .secondary{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;min-width:220px;padding:14px 25px;
+  border-radius:16px;font-size:15px;text-decoration:none;
+}
+#homeView .hero-actions-stacked .primary{
+  border-color:#b9964d;
+  background:linear-gradient(135deg,#244d3b,#173a2b);
+  box-shadow:0 9px 22px rgba(23,58,43,.18),inset 0 1px rgba(255,255,255,.16);
+}
+#homeView .hero-actions-stacked .secondary{
+  border-color:rgba(181,139,59,.42);
+  color:#254735;background:linear-gradient(145deg,#fff,#faf7ef);
+  box-shadow:0 7px 18px rgba(24,57,44,.055);
+}
+#homeView .hero-actions-stacked .secondary span{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:25px;height:25px;border-radius:50%;
+  background:rgba(181,139,59,.13);color:#9a7738;font-size:15px;
+}
+#homeView .identity-marks{
+  max-width:650px;gap:16px;margin:28px auto 12px;padding:0 8px;
+}
+#homeView .identity-mark{
+  min-height:116px;border-radius:22px;
+  background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(246,244,236,.94));
+  border-color:rgba(181,139,59,.28);
+  box-shadow:0 12px 28px rgba(24,57,44,.06);
+}
+#homeView .identity-symbol{font-size:21px;color:#b58b3b;margin-bottom:3px}
+#homeView .identity-phrase{font-size:clamp(23px,3vw,30px);color:#18392c}
+#homeView .identity-caption{font-size:11px;color:#68766c}
+#homeView .identity-divider{font-size:24px;color:#b58b3b}
+#homeView .seal{left:50%;top:16%;transform:translateX(-50%);font-size:270px;color:rgba(181,139,59,.035)}
+#homeView .hero .seal{transform:translateX(-50%)}
+body.dark #homeView .hero{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(215,182,107,.13),transparent 48%),
+    linear-gradient(145deg,#1d3026,#17271f 70%,#14231b);
+  border-color:rgba(215,182,107,.25);
+}
+body.dark #homeView .hero .eyebrow{
+  color:#e4c98c;background:rgba(20,35,27,.78);border-color:rgba(215,182,107,.32);
+}
+body.dark #homeView .hero-actions-stacked .primary{
+  background:linear-gradient(135deg,#3b7555,#234a35);border-color:#b9964d;
+}
+body.dark #homeView .hero-actions-stacked .secondary{
+  color:#f0e5c9;background:linear-gradient(145deg,#263b2e,#1b2d22);border-color:rgba(215,182,107,.35);
+}
+body.dark #homeView .identity-mark{
+  background:linear-gradient(150deg,#23382a,#1a2b21);
+  border-color:rgba(215,182,107,.3);
+}
+body.dark #homeView .identity-phrase{color:#f0e5c9}
+body.dark #homeView .identity-caption{color:#bdc8be}
+@media(max-width:650px){
+  #homeView .hero{padding:34px 15px 23px;border-radius:22px}
+  #homeView .hero:after{inset:7px;border-radius:16px}
+  #homeView .hero .eyebrow{font-size:12px;padding:8px 13px}
+  #homeView .hero-actions-stacked{flex-direction:column;gap:10px;margin-top:22px}
+  #homeView .hero-actions-stacked .primary,
+  #homeView .hero-actions-stacked .secondary{width:100%;min-width:0;min-height:52px;border-radius:14px}
+  #homeView .identity-marks{gap:7px;margin:20px auto 8px;padding:0 2px}
+  #homeView .identity-mark{min-height:104px;padding:12px 6px;border-radius:16px}
+  #homeView .identity-phrase{font-size:20px}
+  #homeView .identity-caption{font-size:9px}
+  #homeView .identity-divider{font-size:16px}
+  #homeView .seal{font-size:190px;top:18%}
+}
+@media(prefers-reduced-motion:reduce){
+  #homeView .hero,#homeView .seal{animation:none!important}
+}
