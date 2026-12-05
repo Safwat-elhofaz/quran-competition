@@ -4073,3 +4073,33 @@ body.dark #adminView .table-wrap th{
   #adminView .stats article:hover{transform:none}
   #adminView .admin-accordion>.content h3{font-size:16px}
 }
+
+/* اختبار الحفظ والتجويد */
+.test-assignment-panel,.test-admin-subsection,.student-tests-panel{margin:18px 0;padding:18px;border:1px solid var(--border,#ddd);border-radius:18px;background:var(--panel-bg,rgba(128,128,128,.04))}
+.test-student-search-results{display:grid;gap:8px;margin:10px 0}
+.test-student-result{display:flex;flex-direction:column;gap:5px;text-align:right;padding:12px;border:1px solid var(--border,#ddd);border-radius:12px;background:transparent;color:inherit;cursor:pointer}
+.test-student-result small,.test-selected-student span{opacity:.75;font-size:.86rem}
+.test-selected-student{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;margin:12px 0;border:1px solid var(--border,#ddd);border-radius:12px}
+.test-assignment-controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-top:16px}
+.test-assignment-controls>div{display:grid;gap:7px;min-width:180px}
+.test-checkbox-label{display:flex;align-items:center;gap:8px;padding:10px 0}
+.test-admin-subsection h4{margin:0 0 8px}
+.test-admin-list{display:grid;gap:12px;margin-top:14px}
+.test-admin-card{display:grid;gap:12px;padding:16px;border:1px solid var(--border,#ddd);border-radius:16px;background:var(--card-bg,rgba(128,128,128,.03))}
+.test-admin-student,.test-admin-title,.test-approval-state,.test-extra-open,.test-attempt-row,.student-test-result-card>div,.student-test-attempt,.student-hifz-final{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.test-admin-student small,.test-approval-state,.test-admin-title span,.student-test-result-card small{font-size:.85rem;opacity:.75}
+.test-admin-title{padding-bottom:10px;border-bottom:1px solid var(--border,#ddd)}
+.test-approval-state.is-approved{opacity:1;color:#2d8a58}
+.test-attempt-row label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.test-attempt-row input{width:110px;max-width:100%;margin:0}
+.test-extra-open{padding:10px 0}
+.test-extra-open label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.test-extra-kind{margin:0;font-size:.9rem}
+.test-approve-btn{justify-self:start}
+.student-test-results{display:grid;gap:10px}
+.student-test-result-card{padding:14px;border:1px solid var(--border,#ddd);border-radius:14px}
+.student-test-result-card>div{margin-bottom:8px}
+.student-test-attempt{padding:7px 0;border-top:1px dashed var(--border,#ddd)}
+.student-hifz-final{margin-top:16px;padding:16px;border-radius:14px;background:rgba(181,139,59,.10)}
+.student-hifz-final strong{font-size:1.6rem;color:var(--accent,#b58b3b)}
+@media(max-width:560px){.test-assignment-panel,.test-admin-subsection,.student-tests-panel{padding:12px}.test-assignment-controls{display:grid}.test-assignment-controls>div{min-width:0}.test-attempt-row{align-items:stretch}.test-attempt-row label{width:100%}}
