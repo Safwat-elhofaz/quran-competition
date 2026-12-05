@@ -1,0 +1,183 @@
+/* Public home visual refinement — styling only; preserves markup and behavior */
+:root{
+  --portal-ink:#172b42;
+  --portal-muted:#647184;
+  --portal-navy:#172d47;
+  --portal-navy-2:#203c59;
+  --portal-gold:#b49351;
+  --portal-gold-soft:#f4ecd9;
+  --portal-paper:#f7f6f1;
+  --portal-surface:#fffefa;
+  --portal-line:#e8e3d7;
+  --portal-shadow:0 14px 38px rgba(24,42,61,.065);
+}
+body:not(.dark){background:var(--portal-paper);color:var(--portal-ink)}
+.topbar{
+  position:relative;z-index:5;max-width:1160px;margin:18px auto 20px;padding:13px 20px;
+  border:1px solid rgba(180,148,81,.23);border-radius:20px;background:rgba(255,254,250,.94);
+  box-shadow:0 8px 26px rgba(23,45,71,.055);backdrop-filter:blur(12px)
+}
+.topbar .brand{gap:12px;text-decoration:none}
+.topbar .portal-brand-logo{width:44px;height:44px;object-fit:contain}
+.topbar .brand b{font-size:17px;letter-spacing:-.2px;color:var(--portal-navy)}
+.topbar .brand small{font-size:11px;color:#7c806f;letter-spacing:.2px}
+.topbar .topbar-actions{gap:9px}
+.topbar .header-admin-link,.topbar .theme{
+  min-height:39px;border-radius:12px;border:1px solid #e8dfcc;background:#fbf8f0;color:#344a5e;
+  transition:transform .18s,box-shadow .18s,border-color .18s
+}
+.topbar .header-admin-link{padding:8px 14px;font-weight:700;font-size:12px}
+.topbar .theme{width:39px;height:39px;font-size:18px}
+.topbar :is(.header-admin-link,.theme):hover{transform:translateY(-1px);border-color:#c5a765;box-shadow:0 5px 14px rgba(23,45,71,.08)}
+#homeView{max-width:1160px;margin:0 auto;padding:0 20px 30px}
+#homeView .hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(180,148,81,.3);border-radius:30px;
+  box-shadow:0 18px 44px rgba(23,45,71,.075);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(180,148,81,.13),transparent 48%),
+    linear-gradient(145deg,#fffefa 0%,#f7f6f0 75%,#f0f2ec 100%);
+}
+#homeView .hero .eyebrow{font-weight:800;letter-spacing:.15px}
+#homeView .hero-actions-stacked{margin-top:25px}
+#homeView .hero-actions-stacked .primary{font-weight:800;letter-spacing:.1px}
+#homeView .hero-actions-stacked .secondary{font-weight:700}
+#homeView .identity-mark{transition:transform .2s,box-shadow .2s,border-color .2s}
+#homeView .identity-mark:hover{transform:translateY(-3px);border-color:rgba(180,148,81,.5);box-shadow:0 16px 32px rgba(23,45,71,.09)}
+#homeView .quran-verse-band{
+  position:relative;overflow:hidden;margin:22px 0 32px;padding:26px 22px;
+  border:1px solid rgba(180,148,81,.25);border-radius:24px;
+  background:linear-gradient(135deg,#fffefa,#f5f1e7);
+  box-shadow:0 10px 30px rgba(23,45,71,.045);text-align:center
+}
+#homeView .quran-verse-band:before{
+  content:"";position:absolute;inset:8px;border:1px solid rgba(180,148,81,.15);border-radius:17px;pointer-events:none
+}
+#homeView .verse-kicker{position:relative;color:#9b7a3e;font-size:11px;font-weight:800;letter-spacing:.5px}
+#homeView .quran-verse{position:relative;margin:12px auto 8px;max-width:800px;color:#203a50;font-size:clamp(19px,3vw,27px);font-weight:700;line-height:2}
+#homeView .verse-reference{position:relative;color:#70796e;font-size:12px;font-weight:600}
+#homeView .verse-ornament{color:rgba(180,148,81,.35);font-size:24px}
+#homeView .content.leaderboard-section,#homeView .content.public-archive-section{
+  margin:0 0 26px;padding:clamp(17px,3vw,30px);
+  border:1px solid var(--portal-line);border-radius:26px;background:var(--portal-surface);
+  box-shadow:var(--portal-shadow)
+}
+#homeView .leaderboard-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 23px}
+#homeView .leaderboard-heading .eyebrow{color:#a07e3e;font-size:11px;font-weight:800;letter-spacing:.35px}
+#homeView .leaderboard-heading h2{margin:7px 0 9px;color:var(--portal-navy);font-size:clamp(21px,3vw,29px);font-weight:800;line-height:1.55;letter-spacing:-.4px}
+#homeView .leaderboard-heading .muted-note{margin:0;color:#657286;font-size:12px;line-height:1.9}
+#homeView .leaderboard-tribute{margin:8px 0 0;color:#7c765f;font-size:12px;line-height:1.9}
+#homeView .leaderboard-updated-at{margin:8px 0 0;color:#8b8d84;font-size:10px}
+#homeView .leaderboard-mark{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border:1px solid #e9dfca;border-radius:16px;background:#faf6eb;color:#b49351;font-size:25px}
+#homeView .leaderboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#homeView .leaderboard-card{
+  min-width:0;padding:19px;border:1px solid #e9e5db;border-radius:21px;
+  background:linear-gradient(160deg,#fffefa,#faf9f4);box-shadow:0 8px 24px rgba(23,45,71,.035)
+}
+#homeView .leaderboard-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+#homeView .leaderboard-card-head h3{margin:0;color:#213b53;font-size:16px;font-weight:800}
+#homeView .leaderboard-card-head p{margin:5px 0 0;color:#718092;font-size:11px;line-height:1.7}
+#homeView .leaderboard-top10{padding:6px 10px;border:1px solid #e7dcc4;border-radius:999px;background:#f8f1e1;color:#9a783c;font-size:9px;font-weight:800;letter-spacing:.6px}
+#homeView .leaderboard-select-label{display:block;margin:14px 0 7px;color:#637083;font-size:11px;font-weight:700}
+#homeView .leaderboard-select{
+  width:100%;min-height:45px;padding:10px 13px;border:1px solid #dcd7ca;border-radius:12px;
+  background:#fffefa;color:#263d55;font:inherit;font-size:13px;font-weight:700;outline:none
+}
+#homeView .leaderboard-select:focus{border-color:#b49351;box-shadow:0 0 0 3px rgba(180,148,81,.13)}
+#homeView .leaderboard-podium{min-height:115px;margin:15px 0;padding:10px;border:1px solid #eee6d6;border-radius:16px;background:linear-gradient(135deg,#faf6ed,#fffefa)}
+#homeView .leaderboard-podium:empty{display:none}
+#homeView .table-wrap{max-width:100%;overflow-x:auto;border:1px solid #e9e4d9;border-radius:15px;background:#fffefa}
+#homeView .leaderboard-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}
+#homeView .leaderboard-table th{padding:12px 10px;background:#f1f2ec;color:#526174;font-size:10px;font-weight:800;white-space:nowrap}
+#homeView .leaderboard-table td{padding:12px 10px;border-top:1px solid #f0ede5;color:#273d52;line-height:1.7}
+#homeView .leaderboard-table tbody tr:nth-child(even){background:#fbfaf6}
+#homeView .leaderboard-table tbody tr:hover{background:#f6f1e5}
+#homeView .leaderboard-table td:first-child{color:#a17f40;font-weight:800;text-align:center}
+#homeView .leaderboard-table td:last-child{font-weight:800;white-space:nowrap}
+#homeView .leaderboard-message{color:#667587;font-size:12px;line-height:1.8}
+#homeView .public-challenge-archive{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#homeView .public-challenge-archive>article,
+#homeView .public-challenge-archive>.archive-card,
+#homeView .public-challenge-archive>.challenge-archive-card,
+#homeView .public-challenge-archive>div{
+  min-width:0;padding:17px;border:1px solid #e9e4d9;border-radius:18px;
+  background:linear-gradient(145deg,#fffefa,#f8f7f1);box-shadow:0 6px 18px rgba(23,45,71,.035)
+}
+#homeView .public-challenge-archive :is(h3,h4,strong){color:#263e55}
+#homeView .public-challenge-archive :is(p,small,span){line-height:1.8}
+#homeView .public-challenge-archive :is(button,a){border-radius:11px}
+#homeView .public-archive-section .muted-note{color:#687689;font-size:12px;line-height:1.9}
+footer{
+  max-width:1160px;margin:0 auto 22px;padding:25px 20px 20px;
+  border:1px solid rgba(180,148,81,.2);border-radius:22px;background:#fffefa;
+  box-shadow:0 8px 25px rgba(23,45,71,.04);color:#516477;font-size:12px;text-align:center
+}
+footer .footer-help-link{display:inline-flex;margin-bottom:14px;color:#24435c;font-weight:800;text-decoration:none}
+footer .social-links{display:flex;justify-content:center;gap:10px;margin:0 0 14px}
+footer .social-link{width:38px;height:38px;display:grid;place-items:center;border:1px solid #e7dfcf;border-radius:13px;background:#faf7ef;color:#466477;transition:transform .18s,border-color .18s}
+footer .social-link svg{width:19px;height:19px}
+footer .social-link:hover{transform:translateY(-2px);border-color:#b49351}
+footer small{display:block;margin-top:7px;color:#8a8c83;font-size:10px}
+body.dark{
+  --portal-ink:#e8e9e1;--portal-muted:#b8c2b8;--portal-navy:#f0e5c9;--portal-surface:#1a2b22;
+  --portal-paper:#14231b;--portal-line:#304436;--portal-shadow:0 14px 38px rgba(0,0,0,.18)
+}
+body.dark .topbar{background:rgba(26,43,34,.94);border-color:#d7b66b35}
+body.dark .topbar .brand b{color:#f0e5c9}
+body.dark .topbar .brand small{color:#b8c2b8}
+body.dark .topbar :is(.header-admin-link,.theme){background:#22372a;border-color:#d7b66b35;color:#e8e9e1}
+body.dark #homeView .quran-verse-band{background:linear-gradient(135deg,#20352a,#17271f);border-color:#d7b66b30}
+body.dark #homeView .quran-verse{color:#f0e5c9}
+body.dark #homeView .verse-reference{color:#b8c2b8}
+body.dark #homeView .leaderboard-heading h2{color:#f0e5c9}
+body.dark #homeView .leaderboard-heading .muted-note{color:#b8c2b8}
+body.dark #homeView .leaderboard-tribute{color:#c8b98e}
+body.dark #homeView .leaderboard-updated-at{color:#aeb9ae}
+body.dark #homeView .leaderboard-mark{background:#24372a;border-color:#d7b66b35;color:#d7b66b}
+body.dark #homeView .leaderboard-card{background:linear-gradient(160deg,#20352a,#192a22);border-color:#304436}
+body.dark #homeView .leaderboard-card-head h3{color:#f0e5c9}
+body.dark #homeView .leaderboard-card-head p{color:#b8c2b8}
+body.dark #homeView .leaderboard-top10{background:#342f21;border-color:#d7b66b35;color:#e1c584}
+body.dark #homeView .leaderboard-select{background:#17271f;color:#f0e5c9;border-color:#405342}
+body.dark #homeView .leaderboard-podium{background:linear-gradient(135deg,#26392b,#1a2b22);border-color:#3c4c38}
+body.dark #homeView .table-wrap{background:#17271f;border-color:#304436}
+body.dark #homeView .leaderboard-table th{background:#26392b;color:#d9dfd2}
+body.dark #homeView .leaderboard-table td{color:#e1e5dc;border-color:#2b3c2e}
+body.dark #homeView .leaderboard-table tbody tr:nth-child(even){background:#1b2c22}
+body.dark #homeView .leaderboard-table tbody tr:hover{background:#26392b}
+body.dark #homeView .public-challenge-archive>article,
+body.dark #homeView .public-challenge-archive>.archive-card,
+body.dark #homeView .public-challenge-archive>.challenge-archive-card,
+body.dark #homeView .public-challenge-archive>div{background:linear-gradient(145deg,#20352a,#192a22);border-color:#304436}
+body.dark #homeView .public-challenge-archive :is(h3,h4,strong){color:#f0e5c9}
+body.dark #homeView .public-archive-section .muted-note{color:#b8c2b8}
+body.dark footer{background:#1a2b22;border-color:#304436;color:#c5cec3}
+body.dark footer .footer-help-link{color:#e1c584}
+body.dark footer .social-link{background:#24372a;border-color:#d7b66b35;color:#e1e5dc}
+body.dark footer small{color:#aeb9ae}
+@media(max-width:760px){
+  .topbar{margin:10px 10px 14px;padding:10px 12px;border-radius:16px}
+  .topbar .portal-brand-logo{width:37px;height:37px}
+  .topbar .brand b{font-size:14px}
+  .topbar .brand small{font-size:10px}
+  .topbar .header-admin-link{padding:7px 10px;font-size:10px;min-height:35px}
+  .topbar .theme{width:35px;height:35px;min-height:35px}
+  #homeView{padding:0 10px 22px}
+  #homeView .quran-verse-band{margin:15px 0 20px;padding:22px 15px;border-radius:19px}
+  #homeView .content.leaderboard-section,#homeView .content.public-archive-section{padding:15px 12px;margin-bottom:17px;border-radius:20px}
+  #homeView .leaderboard-heading{gap:10px;margin-bottom:16px}
+  #homeView .leaderboard-heading h2{font-size:20px;line-height:1.55}
+  #homeView .leaderboard-heading .muted-note,#homeView .leaderboard-tribute{font-size:11px}
+  #homeView .leaderboard-mark{width:38px;height:38px;flex-basis:38px;border-radius:13px;font-size:20px}
+  #homeView .leaderboard-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  #homeView .leaderboard-card{padding:13px;border-radius:17px}
+  #homeView .leaderboard-card-head h3{font-size:15px}
+  #homeView .leaderboard-table{font-size:11px}
+  #homeView .leaderboard-table th{padding:10px 7px;font-size:9px}
+  #homeView .leaderboard-table td{padding:10px 7px}
+  #homeView .public-challenge-archive{grid-template-columns:minmax(0,1fr);gap:10px}
+  footer{margin:0 10px 12px;padding:20px 14px;border-radius:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  #homeView .identity-mark,footer .social-link,.topbar :is(.header-admin-link,.theme){transition:none}
+}
