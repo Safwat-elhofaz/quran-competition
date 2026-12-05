@@ -41,7 +41,7 @@ as $function$
 declare v_test_id uuid; v_created integer:=0; v_user uuid:=(select auth.uid());
 begin
  if v_user is null or not coalesce((select private.is_active_admin()),false) then raise exception 'غير مصرح بإدارة الاختبارات'; end if;
- if p_hifz_count not in (0,1,2) or (p_hifz_count=0 and not coalesce(p_tajweed,false)) then raise exception 'حدد اختبار حفظ أو تجويد على الأقل'; end if;
+ if p_hifz_count is null or p_hifz_count not in (0,1,2) or (p_hifz_count=0 and not coalesce(p_tajweed,false)) then raise exception 'حدد اختبار حفظ أو تجويد على الأقل'; end if;
  if not exists(select 1 from public.competitions c where c.id=p_competition_id and c.status='active') then raise exception 'لا يوجد تحدي صفوة نشط للاختبارات'; end if;
  if not exists(select 1 from public.students s where s.id=p_student_id and s.is_active) then raise exception 'الطالب غير موجود أو غير نشط'; end if;
  if exists(select 1 from public.student_tests t where t.competition_id=p_competition_id and t.student_id=p_student_id) then raise exception 'تم إسناد اختبارات لهذا الطالب في هذه النسخة بالفعل'; end if;
@@ -85,7 +85,7 @@ as $function$
 declare v_user uuid:=(select auth.uid()); v_test public.student_tests%rowtype;
 begin
  if v_user is null or not coalesce((select private.is_active_admin()),false) then raise exception 'غير مصرح بإدارة الاختبارات'; end if;
- if p_attempt_type not in ('second_chance','improvement') then raise exception 'نوع الفرصة الإضافية غير صحيح'; end if;
+ if p_attempt_type is null or p_attempt_type not in ('second_chance','improvement') then raise exception 'نوع الفرصة الإضافية غير صحيح'; end if;
  select * into v_test from public.student_tests where id=p_test_id for update;
  if not found then raise exception 'الاختبار غير موجود'; end if;
  if exists(select 1 from public.student_test_attempts where test_id=p_test_id and attempt_number=2) or v_test.extra_attempt_type is not null then raise exception 'تم استخدام الفرصة الإضافية لهذا الاختبار بالفعل'; end if;
@@ -101,7 +101,7 @@ as $function$
 declare v_user uuid:=(select auth.uid()); v_test public.student_tests%rowtype; v_kind text;
 begin
  if v_user is null or not coalesce((select private.is_active_admin()),false) then raise exception 'غير مصرح بتسجيل نتائج الاختبارات'; end if;
- if p_attempt_number not in (1,2) or p_percentage is null or p_percentage<0 or p_percentage>100 then raise exception 'النسبة يجب أن تكون من 0 إلى 100'; end if;
+ if p_attempt_number is null or p_attempt_number not in (1,2) or p_percentage is null or p_percentage<0 or p_percentage>100 then raise exception 'النسبة يجب أن تكون من 0 إلى 100'; end if;
  select * into v_test from public.student_tests where id=p_test_id for update;
  if not found then raise exception 'الاختبار غير موجود'; end if;
  if p_attempt_number=2 and v_test.extra_attempt_type is null then raise exception 'يجب تحديد نوع الفرصة الإضافية أولًا'; end if;
