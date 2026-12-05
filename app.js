@@ -559,8 +559,8 @@ function setupAdminWorkspace(){
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
   {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
-  {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات",icon:"archive"},
-  {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"}
+  {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"},
+  {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات",icon:"archive"}
  ];
  const pages={home};
  const iconPaths={
@@ -595,9 +595,6 @@ function setupAdminWorkspace(){
  const search=document.createElement("div");search.className="admin-quick-search";
  search.innerHTML='<label for="adminQuickStudentSearch">بحث سريع عن طالب</label><div><input id="adminQuickStudentSearch" type="search" autocomplete="off" placeholder="اكتب اسم الطالب أو الكود..."><button type="button" id="adminQuickStudentSearchBtn"><span aria-hidden="true">'+iconSvg("search")+'</span>فتح ملف الطالب</button></div>';
  home.append(search);
- const welcome=document.createElement("div");welcome.className="admin-home-intro";
- welcome.innerHTML='<div class="eyebrow">مركز صفوة الحفاظ</div><h2>لوحة التحكم الرئيسية</h2><p>كل أدوات الإدارة في مكان واحد، والتنقل بين الأقسام بضغطة واحدة.</p>';
- home.prepend(welcome);
  if(stats)home.insertBefore(stats,search);
  const cards=document.createElement("div");cards.className="admin-home-cards";
  pageMap.forEach(item=>{if(!pages[item.key])return;const b=makeButton(item.key,item.title,item.icon);b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon" aria-hidden="true">'+iconSvg(item.icon)+'</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow" aria-hidden="true">←</span>';cards.append(b)});
