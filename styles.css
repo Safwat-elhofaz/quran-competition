@@ -3956,3 +3956,120 @@ body.dark #homeView .identity-caption{color:#bdc8be}
 @media(prefers-reduced-motion:reduce){
   #homeView .hero,#homeView .seal{animation:none!important}
 }
+
+
+/* Premium polish for the active admin dashboard — UI only */
+#adminView .admin-topbar{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(181,139,59,.12),transparent 42%),
+    linear-gradient(120deg,var(--surface),var(--green-soft));
+  border-color:rgba(181,139,59,.32);
+  box-shadow:0 12px 30px rgba(24,57,44,.055);
+}
+#adminView .admin-topbar:before{
+  content:"بوابة تحدي صفوة الحفاظ";
+  position:absolute;top:12px;left:20px;z-index:-1;
+  color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.25px;
+  opacity:.88;
+}
+#adminView .admin-topbar .dashhead .eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 11px;border:1px solid rgba(181,139,59,.28);
+  border-radius:999px;background:rgba(255,255,255,.48);
+  color:#987435;font-size:11px;font-weight:800;
+}
+#adminView .admin-topbar .dashhead h2{
+  margin:9px 0 3px;font-size:clamp(23px,3vw,30px);
+  line-height:1.45;letter-spacing:-.35px;
+}
+#adminView .admin-topbar .dashhead p{margin:0;font-size:13px}
+#adminView .admin-home-back{
+  position:relative;z-index:1;
+  border-color:rgba(181,139,59,.3);
+  box-shadow:0 5px 14px rgba(24,57,44,.055);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+#adminView .admin-home-back:hover{
+  transform:translateY(-2px);border-color:var(--gold);
+  box-shadow:0 9px 20px rgba(24,57,44,.09);
+}
+#adminView .stats article{
+  border-color:rgba(181,139,59,.22);
+  background:linear-gradient(145deg,var(--surface),rgba(234,242,236,.72));
+  transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+#adminView .stats article:hover{
+  transform:translateY(-3px);border-color:rgba(181,139,59,.48);
+  box-shadow:var(--shadow-hover);
+}
+#adminView .stats article span{font-size:12px;letter-spacing:.1px}
+#adminView .stats strong{line-height:1.25}
+#adminView .admin-accordion>summary{
+  background:linear-gradient(100deg,var(--surface),rgba(234,242,236,.66));
+  transition:background .2s,color .2s;
+}
+#adminView .admin-accordion>summary:hover{
+  background:linear-gradient(100deg,rgba(234,242,236,.75),var(--surface));
+}
+#adminView .admin-accordion[open]>summary{
+  box-shadow:inset -3px 0 0 var(--gold);
+}
+#adminView .admin-accordion>summary:after{
+  border-color:rgba(181,139,59,.28);
+  box-shadow:0 2px 6px rgba(24,57,44,.035);
+}
+#adminView .admin-accordion>.content{
+  background:linear-gradient(180deg,var(--surface),rgba(248,249,246,.58));
+}
+#adminView .admin-accordion>.content h3{
+  display:flex;align-items:center;gap:10px;
+  font-size:18px;line-height:1.5;
+}
+#adminView .admin-accordion>.content h3:before{
+  content:"";width:4px;height:22px;flex:0 0 4px;
+  border-radius:99px;background:linear-gradient(180deg,var(--gold),var(--gold-light));
+}
+#adminView :is(.primary,.secondary,.history-btn,.danger-btn){
+  transition:transform .18s,box-shadow .18s,border-color .18s,filter .18s;
+}
+#adminView :is(.primary,.secondary):hover{
+  transform:translateY(-2px);filter:saturate(1.04);
+}
+#adminView .primary{box-shadow:0 7px 17px rgba(23,99,68,.13),inset 0 1px rgba(255,255,255,.15)}
+#adminView .secondary{box-shadow:0 4px 12px rgba(24,57,44,.045)}
+#adminView .table-wrap{
+  border-color:rgba(181,139,59,.2);border-radius:14px;overflow:auto;
+}
+#adminView .table-wrap th{
+  background:linear-gradient(100deg,rgba(234,242,236,.82),rgba(248,246,239,.75));
+}
+#adminView .table-wrap tbody tr{transition:background .15s}
+body.dark #adminView .admin-topbar:before{color:#e1c584}
+body.dark #adminView .admin-topbar .dashhead .eyebrow{
+  background:rgba(20,35,27,.5);color:#e1c584;border-color:#d7b66b45;
+}
+body.dark #adminView .stats article{
+  background:linear-gradient(145deg,#1d3328,#17271f);
+  border-color:#d7b66b35;
+}
+body.dark #adminView .admin-accordion>summary:hover{
+  background:linear-gradient(100deg,#243b2d,#1a2b21);
+}
+body.dark #adminView .admin-accordion>.content{
+  background:linear-gradient(180deg,#192a22,#17271f);
+}
+body.dark #adminView .admin-accordion>.content h3:before{
+  background:linear-gradient(180deg,#e1c584,#9c7d3e);
+}
+body.dark #adminView .table-wrap th{
+  background:linear-gradient(100deg,#20392d,#1b2d22);
+}
+@media(max-width:760px){
+  #adminView .admin-topbar:before{top:9px;left:14px;font-size:9px}
+  #adminView .admin-topbar .dashhead{padding-top:15px}
+  #adminView .admin-topbar .dashhead .eyebrow{font-size:10px;padding:4px 9px}
+  #adminView .admin-topbar .dashhead h2{font-size:22px;line-height:1.4}
+  #adminView .stats article:hover{transform:none}
+  #adminView .admin-accordion>.content h3{font-size:16px}
+}
