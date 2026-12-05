@@ -3697,3 +3697,84 @@ html body.welcome-active.dark{
   background:#071827!important;
   color:#f5f0e5!important;
 }
+
+
+/* Admin dashboard readability pass: semantic text contrast in both themes.
+   Scoped to #adminView so the public site, welcome page and student lookup stay unchanged. */
+#adminView{color:var(--ink)}
+#adminView :is(p,li,td,label,summary,.admin-home-card strong,.admin-home-status strong,
+  .assistant-list-open,.assistant-add-result b,.achievement-award-search-result b,
+  .achievement-award-admin-item b,.achievement-award-audit-item,.preview-award-row,
+  .week-slot b,.period-status,.weekly-progress,.admin-page-home){
+  color:var(--ink);
+}
+#adminView :is(h2,h3,h4,.admin-page-heading h2,.admin-home-intro h2,
+  .period-card h4,.assistant-list-panel h4,.assistant-add-panel h4,
+  .assistant-profile h4,.achievement-award-admin-head h4,
+  .achievement-award-month-admin-head h4,.achievement-award-audit h4,
+  .monthly-awards-preview h4){
+  color:var(--green-deep);
+}
+#adminView :is(.muted-note,.period-status,.admin-page-heading p,.admin-home-intro p,
+  .admin-home-card small,.admin-home-status span,.assistant-list-open small,
+  .assistant-add-result small,.assistant-profile-head p,.assistant-archive-item small,
+  .achievement-award-search-result small,.achievement-award-admin-item small,
+  .achievement-award-admin-meta span,.week-slot span,.week-slot small,
+  .admin-accordion summary span){
+  color:var(--muted);
+}
+#adminView .admin-accordion>summary,
+#adminView .admin-accordion>summary *,
+#adminView .admin-nav-link,
+#adminView .admin-home-card,
+#adminView .admin-page-home,
+#adminView .history-btn{
+  color:var(--ink);
+}
+#adminView .admin-nav-link:hover,
+#adminView .admin-nav-link.is-current,
+#adminView .admin-nav-link.is-current *,
+#adminView .admin-quick-search button{color:#fff}
+#adminView .admin-nav-icon,
+#adminView .admin-home-card-icon,
+#adminView .admin-home-card-arrow{color:var(--gold)}
+#adminView .admin-home-card:hover .admin-home-card-icon{color:#76551f}
+#adminView .table-wrap th,
+#adminView table th{color:var(--green-deep);background:var(--green-soft)}
+#adminView table td{color:var(--ink)}
+#adminView :is(input,select,textarea){
+  color:var(--ink);
+}
+#adminView :is(input,select,textarea)::placeholder{color:var(--muted);opacity:1}
+#adminView .message{color:var(--green-deep)}
+#adminView .status-active{color:#167044}
+#adminView :is(.assistant-cycle-status,.assistant-current-total,
+  .achievement-award-admin-head,.achievement-award-audit,
+  .monthly-awards-preview,.period-card,.week-slot,.admin-home-status article){
+  color:var(--ink);
+}
+body:not(.dark) #adminView{
+  --admin-muted-contrast:#536174;
+}
+body:not(.dark) #adminView :is(.muted-note,.period-status,
+  .admin-page-heading p,.admin-home-intro p,.admin-home-card small,
+  .admin-home-status span,.assistant-list-open small,.assistant-add-result small,
+  .assistant-profile-head p,.assistant-archive-item small,
+  .achievement-award-search-result small,.achievement-award-admin-item small,
+  .achievement-award-admin-meta span,.week-slot span,.week-slot small,
+  .admin-accordion summary span){
+  color:var(--admin-muted-contrast);
+}
+body:not(.dark) #adminView .table-wrap th,
+body:not(.dark) #adminView table th{color:#263d5b}
+body:not(.dark) #adminView .admin-home-card strong,
+body:not(.dark) #adminView .admin-home-status strong,
+body:not(.dark) #adminView .assistant-list-open strong{color:#172b45}
+body:not(.dark) #adminView .admin-page-home{color:#18304f}
+body.dark #adminView .admin-page-home{color:var(--green-deep)}
+body.dark #adminView :is(.admin-accordion>summary,.admin-accordion>summary *,
+  .admin-home-card strong,.admin-home-status strong,.assistant-list-open strong,
+  .table-wrap th,table th){color:var(--ink)}
+@media(forced-colors:active){
+  #adminView :is(p,small,label,summary,td,th,span,strong,b){forced-color-adjust:auto}
+}
