@@ -3854,34 +3854,3 @@ body.dark #adminView .admin-home-back{background:#20392d;color:#f3f4ed;border-co
   #adminView .admin-logout-footer{padding-bottom:88px}
 }
 
-
-/* Dashboard content hierarchy: management cards first, history below */
-#adminView .admin-management-sections,
-#adminView .admin-history-sections{
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  gap:14px;
-  min-width:0;
-}
-#adminView .admin-management-sections{margin-top:14px}
-#adminView .admin-history-sections{margin-top:26px;padding-top:20px;border-top:1px solid rgba(173,145,83,.28)}
-#adminView .admin-management-sections>.admin-accordion,
-#adminView .admin-history-sections>.admin-accordion{margin:0}
-#adminView .admin-history-sections>.public-archive-section{
-  margin:0;
-  border:1px solid rgba(173,145,83,.28);
-  border-radius:18px;
-  padding:18px;
-  background:var(--card-bg,rgba(255,255,255,.72));
-  min-width:0;
-}
-body.dark #adminView .admin-history-sections>.public-archive-section{
-  background:#192a22;
-  border-color:rgba(207,174,104,.25);
-}
-@media(max-width:640px){
-  #adminView .admin-management-sections,
-  #adminView .admin-history-sections{gap:11px}
-  #adminView .admin-history-sections{margin-top:20px;padding-top:16px}
-  #adminView .admin-history-sections>.public-archive-section{padding:13px}
-}
