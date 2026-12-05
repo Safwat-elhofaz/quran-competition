@@ -560,7 +560,7 @@ function setupAdminWorkspace(){
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
   {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
   {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"},
-  {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات",icon:"archive"}
+  {key:"archive",title:"أرشيف تحدي الصفوة",hint:"الدورات والنتائج السابقة",match:"أرشيف تحدي الصفوة",icon:"archive"}
  ];
  const pages={home};
  const iconPaths={
@@ -597,11 +597,13 @@ function setupAdminWorkspace(){
  home.append(search);
  if(stats)home.insertBefore(stats,search);
  const cards=document.createElement("div");cards.className="admin-home-cards";
- pageMap.forEach(item=>{if(!pages[item.key])return;const b=makeButton(item.key,item.title,item.icon);b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon" aria-hidden="true">'+iconSvg(item.icon)+'</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow" aria-hidden="true">←</span>';cards.append(b)});
+ pageMap.forEach(item=>{if(!pages[item.key]||item.key==="archive")return;const b=makeButton(item.key,item.title,item.icon);b.classList.add("admin-home-card");b.innerHTML='<span class="admin-home-card-icon" aria-hidden="true">'+iconSvg(item.icon)+'</span><strong>'+item.title+'</strong><small>'+item.hint+'</small><span class="admin-home-card-arrow" aria-hidden="true">←</span>';cards.append(b)});
  home.append(cards);
  const status=document.createElement("div");status.className="admin-home-status";
  status.innerHTML='<article><span>حالة التحدي الأسبوعي</span><strong id="adminHomeWeeklyStatus">جاري تحميل الحالة...</strong></article><article><span>حالة تحدي الصفوة</span><strong id="adminHomeMonthlyStatus">جاري تحميل الحالة...</strong></article>';
  home.append(status);
+ const archivePage=pages.archive;
+ if(archivePage){const archiveShortcut=makeButton("archive","أرشيف تحدي الصفوة","archive");archiveShortcut.classList.add("admin-home-card","admin-home-archive-card");archiveShortcut.innerHTML='<span class="admin-home-card-icon" aria-hidden="true">'+iconSvg("archive")+'</span><span class="admin-home-archive-copy"><strong>أرشيف تحدي الصفوة</strong><small>عرض الدورات السابقة ونتائج الأسابيع</small></span><span class="admin-home-card-arrow" aria-hidden="true">←</span>';home.append(archiveShortcut)}
  if(top)root.insertBefore(nav,top.nextSibling);
  pageHost.prepend(home);
  if(results){const challenge=pages.challenges;if(challenge)challenge.append(results)}
