@@ -33,6 +33,7 @@ Deno.serve(async (req: Request) => {
     const action = String(body?.action || "");
     const rules = {
       lookup: { max: 10, window: 600 },
+      tests: { max: 10, window: 600 },
       issue: { max: 20, window: 600 },
       verify: { max: 60, window: 600 },
       acknowledge_awards: { max: 30, window: 600 },
@@ -96,6 +97,10 @@ Deno.serve(async (req: Request) => {
       const code = String(body?.p_student_code || "").trim();
       if (!/^[0-9]{5}$/.test(code)) return response({ error: "كود الطالب غير صحيح." }, 400);
       rpcName = "get_or_create_achievement_card"; rpcArgs = { p_student_code: code };
+    } else if (action === "tests") {
+      const code = String(body?.p_student_code || "").trim();
+      if (!/^[0-9]{5}$/.test(code)) return response({ error: "كود الطالب غير صحيح." }, 400);
+      rpcName = "student_tests_by_code"; rpcArgs = { p_student_code: code };
     } else if (action === "verify") {
       const number = String(body?.p_card_number || "").trim();
       if (!/^[0-9]{8}$/.test(number)) return response({ error: "رقم الكارت لازم يكون 8 أرقام." }, 400);
