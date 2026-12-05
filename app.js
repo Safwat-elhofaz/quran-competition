@@ -274,6 +274,7 @@ $("studentForm").onsubmit=async e=>{
   const result=Array.isArray(data)?data[0]:data;
   if(!result||!result.student){msg("studentMessage","الكود غير صحيح أو غير مسجل.",true);return}
   renderStudentProfile(result);$("studentLookupIntro").classList.add("hidden");$("studentProfile").classList.remove("hidden");$("studentView").classList.add("student-profile-active");$("studentMessage").textContent="";
+  await loadStudentTestResults(code);
  }catch(err){msg("studentMessage",err.message||"تعذر تنفيذ الاستعلام حاليًا.",true)}
  finally{button.disabled=false;button.textContent="عرض صفحتي ←"}
 };
@@ -557,6 +558,7 @@ function setupAdminWorkspace(){
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
+  {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
   {key:"archive",title:"أرشيف التحديات",hint:"الدورات والنتائج السابقة",match:"أرشيف التحديات",icon:"archive"},
   {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"}
  ];
@@ -570,6 +572,7 @@ function setupAdminWorkspace(){
   trophy:'<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/>',
   "calendar-days":'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>',
   archive:'<path d="M3 4h18v4H3zM5 8v12h14V8m-9 4h4"/>',
+  "clipboard-check":'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h4m2 3 2 2 4-4"/>',
   "clipboard-list":'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h3"/>',
   search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>'
  };
@@ -615,6 +618,7 @@ function setupAdminWorkspace(){
   if(key==="students")setTimeout(()=>{$("studentAdminSearch")?.focus({preventScroll:true})},30);
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
+  if(key==="tests")loadAdminTestLists();
   window.scrollTo({top:0,behavior:"smooth"});
  }
  root.addEventListener("click",e=>{const b=e.target.closest("[data-go-admin-page]");if(b){e.preventDefault();activate(b.dataset.goAdminPage)}});
