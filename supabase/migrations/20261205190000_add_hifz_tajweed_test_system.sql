@@ -152,7 +152,7 @@ begin
     and t.approved_at is not null
     and (select count(*) from public.student_tests h where h.competition_id=v_competition_id and h.student_id=v_student_id and h.test_type='hifz')=
         (select count(*) from public.student_tests h where h.competition_id=v_competition_id and h.student_id=v_student_id and h.test_type='hifz' and h.approved_at is not null)
- )
+  ))
  into v_payload;
  return coalesce(v_payload,jsonb_build_object('tests','[]'::jsonb,'hifz_final_percent',null,'hifz_complete',false));
 end;
