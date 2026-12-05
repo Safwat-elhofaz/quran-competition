@@ -1356,7 +1356,7 @@ $("monthlyEndBtn").onclick=async()=>{
 
 
 
-let assistantMemberships=[],assistantCurrentCompetition=null,assistantCurrentTotals=new Map(),assistantSelectedStudentId=null,assistantProfileEntries=[];
+let assistantMemberships=[],assistantCurrentCompetition=null,assistantCurrentTotals=new Map(),assistantCurrentGrandTotal=0,assistantSelectedStudentId=null,assistantProfileEntries=[];
 function assistantMessage(message,bad=false){const el=$("assistantManagementMessage");if(el){el.textContent=message||"";el.style.color=bad?"#f1a39a":"#b58b3b"}}
 function assistantPointsFor(id){return Number(assistantCurrentTotals.get(id)||0)}
 function renderAssistantList(){
@@ -1365,7 +1365,7 @@ function renderAssistantList(){
  const rows=assistantMemberships.filter(m=>m.is_active).map(m=>({membership:m,student:dashboardStudents.find(s=>s.id===m.student_id)})).filter(x=>x.student)
  .filter(x=>!raw||normalizeStudentName(x.student.full_name).includes(query)||String(x.student.student_code||"").includes(code))
  .sort((x,y)=>assistantPointsFor(y.student.id)-assistantPointsFor(x.student.id)||String(x.student.full_name).localeCompare(String(y.student.full_name),"ar"));
- host.innerHTML=rows.length?rows.map(x=>"<article class='assistant-list-item'><button type='button' class='assistant-list-open' data-assistant-open='"+x.student.id+"'><span><b>"+esc(x.student.full_name)+"</b><small>الكود: "+esc(x.student.student_code)+"</small></span><strong>"+assistantPointsFor(x.student.id).toLocaleString("en-US")+" نقطة</strong></button></article>").join(""):"<p class='muted-note'>"+(assistantMemberships.some(m=>m.is_active)?"لا توجد نتائج مطابقة.":"لم تتم إضافة مساعدين حتى الآن.")+"</p>";
+ host.innerHTML=rows.length?rows.map(x=>{const points=assistantPointsFor(x.student.id),share=assistantCurrentGrandTotal>0?(points/assistantCurrentGrandTotal*100):0;return "<article class='assistant-list-item'><button type='button' class='assistant-list-open' data-assistant-open='"+x.student.id+"'><span><b>"+esc(x.student.full_name)+"</b><small>الكود: "+esc(x.student.student_code)+"</small></span><span class='assistant-list-points'><strong>"+points.toLocaleString("en-US")+" نقطة</strong><small>"+share.toLocaleString("en-US",{maximumFractionDigits:2})+"% من إجمالي نقاط المساعدة</small></span></button></article>"}).join(""):"<p class='muted-note'>"+(assistantMemberships.some(m=>m.is_active)?"لا توجد نتائج مطابقة.":"لم تتم إضافة مساعدين حتى الآن.")+"</p>";
 }
 function renderAssistantAddResults(){
  const host=$("assistantAddResults");if(!host)return;
@@ -1384,8 +1384,11 @@ async function loadAssistantManagement(monthly=null){
   monthly?db.from("assistant_point_entries").select("student_id,points_delta").eq("competition_id",monthly.id):Promise.resolve({data:[],error:null})
  ]);
  if(membersResult.error)throw membersResult.error;if(entriesResult.error)throw entriesResult.error;
- assistantMemberships=membersResult.data||[];assistantCurrentCompetition=monthly;assistantCurrentTotals=new Map();
- (entriesResult.data||[]).forEach(x=>assistantCurrentTotals.set(x.student_id,(assistantCurrentTotals.get(x.student_id)||0)+Number(x.points_delta||0)));
+ assistantMemberships=membersResult.data||[];assistantCurrentCompetition=monthly;assistantCurrentTotals=new Map();assistantCurrentGrandTotal=0;
+ (entriesResult.data||[]).forEach(x=>{const points=Number(x.points_delta||0);assistantCurrentTotals.set(x.student_id,(assistantCurrentTotals.get(x.student_id)||0)+points);assistantCurrentGrandTotal+=points;});
+ const countEl=$("assistantStatsCount"),totalEl=$("assistantStatsTotal");
+ if(countEl)countEl.textContent=assistantMemberships.length.toLocaleString("en-US");
+ if(totalEl)totalEl.textContent=assistantCurrentGrandTotal.toLocaleString("en-US");
  const cycle=$("assistantCycleStatus");
  if(cycle)cycle.textContent=monthly?"الدورة الحالية: "+(monthly.title||"تحدي الصفوة")+" · "+dateText(monthly.month_start)+" – "+dateText(monthly.month_end):"لا توجد دورة نشطة حاليًا؛ إضافة المساعدين متاحة، لكن تسجيل النقاط متوقف.";
  renderAssistantList();renderAssistantAddResults();
