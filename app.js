@@ -679,9 +679,9 @@ function setupAdminWorkspace(){
   let previous=null,rank=0;
   body.innerHTML=ordered.map((student,index)=>{
    if(index===0||student.total!==previous)rank=index+1;previous=student.total;
-   const currentLevel=levels.filter(x=>student.total>=x.points).slice(-1)[0]?.name||"لم يصل لمستوى";
+   const currentLevel=levels.filter(x=>student.total>=x.points).slice(-1)[0]?.name||"أقل من الساعي";
    const overall=dashboardRankById.get(student.id);
-   return '<tr><td><strong>'+rank.toLocaleString("ar-EG")+'</strong></td><td><div class="admin-group-student-name">'+esc(student.full_name||"—")+'</div><small class="admin-group-student-code" dir="ltr">'+esc(student.student_code||"—")+'</small></td><td><strong>'+student.total.toLocaleString("en-US")+'</strong></td><td><span class="admin-group-level">'+esc(currentLevel)+'</span></td><td>'+((overall??"—").toLocaleString?overall.toLocaleString("ar-EG"):overall)+'</td></tr>';
+   return '<tr><td><strong>'+rank.toLocaleString("ar-EG")+'</strong></td><td><div class="admin-group-student-name">'+esc(student.full_name||"—")+'</div><small class="admin-group-student-code" dir="ltr">'+esc(student.student_code||"—")+'</small></td><td><strong>'+student.total.toLocaleString("en-US")+'</strong></td><td><span class="admin-group-level">'+esc(currentLevel)+'</span></td><td>'+(overall==null?"—":overall.toLocaleString("ar-EG"))+'</td></tr>';
   }).join("");
  }
  $("adminTargetGroupSelect")?.addEventListener("change",renderAdminGroupsPage);
