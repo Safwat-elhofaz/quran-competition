@@ -308,7 +308,7 @@ function renderAchievementCard(data){
  const graph=history.length?'<svg class="achievement-chart" viewBox="0 0 620 155" role="img" aria-label="تطور نقاط الطالب ومتوسط المجموعة"><line x1="20" y1="135" x2="600" y2="135"/><line x1="20" y1="77" x2="600" y2="77"/><line x1="20" y1="19" x2="600" y2="19"/><path class="achievement-average-line" d="'+path(avg)+'"/><path class="achievement-own-line" d="'+path(own)+'"/>'+own.map(p=>'<circle class="achievement-own-dot" cx="'+p.x+'" cy="'+p.y+'" r="5"/>').join("")+'<text x="25" y="151">البداية</text><text x="595" y="151" text-anchor="end">الآن</text></svg>':'<div class="achievement-chart-empty">لا توجد بيانات أسبوعية كافية لرسم التطور بعد</div>';
  const summary=lines.map((v,i)=>'<li><span>'+(i+1)+'</span><p>'+esc(v)+'</p></li>').join("");
  return `<section class="achievement-preview-wrap"><div class="achievement-preview-heading"><b>كارت الإنجاز الجاهز للمشاركة</b><small>مقاس رأسي مناسب للستوري 9:16</small></div><article class="achievement-card" id="studentAchievementCard" dir="rtl">
- <header class="achievement-card-header"><span class="achievement-mark">۞</span><div><b>مركز صفوة الحفاظ</b><small>تحدي صفوة الحفاظ · بطاقة إنجاز الطالب</small></div><span class="achievement-mark">۞</span></header>
+ <header class="achievement-card-header"><img class="achievement-card-logo" src="assets/logo-mark.svg" alt="شعار مركز صفوة الحفاظ"><div><b>مركز صفوة الحفاظ</b><small>تحدي صفوة الحفاظ · بطاقة إنجاز الطالب</small></div></header>
  <div class="achievement-student-name"><h2>__NAME__</h2><span>المجموعة المستهدفة: __GROUP__</span></div>
  <div class="achievement-total"><strong>__TOTAL__</strong><span>نقطة</span></div>
  <div class="achievement-ranks"><div><small>المستوى الحالي</small><b>__LEVEL__</b></div><div><small>ترتيب المجموعة</small><b>__GRANK__ من __GSIZE__</b></div><div><small>الترتيب العام</small><b>__RANK__ من __SIZE__</b></div></div>
@@ -360,7 +360,23 @@ async function createAchievementExportStage(studentDataOverride,studentCodeOverr
  .achievement-export-stage .achievement-card-qr{position:absolute!important;left:48px!important;top:42px!important;z-index:10!important;width:148px!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:6px!important;border:2px solid #e5c46a!important;border-radius:8px!important;background:#fff!important;direction:ltr!important}
  .achievement-export-stage .achievement-card-qr-code,.achievement-export-stage .achievement-card-qr-code canvas{display:block!important;width:126px!important;height:126px!important}.achievement-export-stage .achievement-card-qr-code img{display:none!important}
  .achievement-export-stage .achievement-card-number{font-family:Arial,sans-serif!important;font-size:25px!important;line-height:1.1!important;letter-spacing:2px!important;font-weight:800!important;color:#075443!important;text-align:center!important}
- .achievement-export-stage .achievement-card-header{padding-bottom:16px!important;gap:16px!important}
+ .achievement-export-stage .achievement-card-header{padding-bottom:16px!important;gap:16px!important} .achievement-export-stage .achievement-card-header{position:relative!important;min-height:120px!important;padding:0 180px 18px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;text-align:center!important}
+ .achievement-export-stage .achievement-card-logo{position:absolute!important;right:12px!important;top:0!important;width:104px!important;height:104px!important;object-fit:contain!important;display:block!important}
+ .achievement-export-stage .achievement-card-header>div{display:grid!important;gap:8px!important;text-align:center!important}
+ .achievement-export-stage .achievement-card-header b{font-size:44px!important;color:#e5c46a!important;line-height:1.3!important;text-shadow:0 2px 10px rgba(0,0,0,.22)!important}
+ .achievement-export-stage .achievement-card-header small{font-size:23px!important;color:#f3f5ee!important;line-height:1.5!important}
+ .achievement-export-stage #studentAchievementCard .achievement-student-name h2{color:#fffaf0!important;font-size:60px!important;font-weight:900!important;line-height:1.45!important;text-shadow:0 3px 12px rgba(0,0,0,.32)!important;letter-spacing:.2px!important}
+ .achievement-export-stage #studentAchievementCard .achievement-student-name span{color:#f0f5ef!important;font-size:31px!important;font-weight:600!important}
+ .achievement-export-stage #studentAchievementCard .achievement-journey h3,.achievement-export-stage #studentAchievementCard .achievement-summary h3{color:#e5c46a!important;font-size:37px!important;text-shadow:0 2px 8px rgba(0,0,0,.25)!important}
+ .achievement-export-stage #studentAchievementCard .achievement-summary li p{color:#f8f7f0!important;font-size:22px!important;line-height:1.55!important;font-weight:500!important}
+ .achievement-export-stage #studentAchievementCard .achievement-summary li>span{background:#e5c46a!important;color:#075443!important;font-size:17px!important}
+ .achievement-export-stage #studentAchievementCard .achievement-ranks small{color:#e4eee8!important;font-size:24px!important}
+ .achievement-export-stage #studentAchievementCard .achievement-ranks b{color:#fffaf0!important;font-size:39px!important;font-weight:800!important}
+ .achievement-export-stage #studentAchievementCard .achievement-goal-head b,.achievement-export-stage #studentAchievementCard .achievement-goal-head strong{color:#e5c46a!important}
+ .achievement-export-stage #studentAchievementCard .achievement-goal-foot{color:#f1f5ed!important;font-size:25px!important}
+ .achievement-export-stage #studentAchievementCard .achievement-chart-legend{color:#f0f5ed!important;font-size:23px!important}
+ .achievement-export-stage #studentAchievementCard .achievement-card-footer{color:#e5c46a!important;font-size:26px!important;font-weight:900!important;line-height:1.7!important;text-shadow:0 2px 8px rgba(0,0,0,.25)!important}
+
  .achievement-export-stage .achievement-card-header b{font-size:42px!important}.achievement-export-stage .achievement-card-header small{font-size:24px!important}.achievement-export-stage .achievement-mark{font-size:40px!important}
  .achievement-export-stage .achievement-student-name{gap:7px!important}.achievement-export-stage .achievement-student-name h2{font-size:54px!important;line-height:1.35!important}.achievement-export-stage .achievement-student-name span{font-size:29px!important}
  .achievement-export-stage .achievement-total{gap:18px!important}.achievement-export-stage .achievement-total strong{font-size:132px!important}.achievement-export-stage .achievement-total span{font-size:34px!important}
