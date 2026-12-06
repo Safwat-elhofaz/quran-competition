@@ -295,3 +295,27 @@
 #adminView .assistant-management-accordion .assistant-list-points strong{font-size:13px!important;white-space:nowrap}
 #adminView .assistant-management-accordion .assistant-list-points small{color:var(--muted)!important;font-size:10px!important;line-height:1.45!important;white-space:normal}
 @media(max-width:480px){#adminView .assistant-management-accordion .assistant-overview-stats{gap:7px!important}#adminView .assistant-management-accordion .assistant-overview-stat{padding:11px 9px!important;border-radius:13px!important}#adminView .assistant-management-accordion .assistant-overview-stat span{font-size:10px!important}#adminView .assistant-management-accordion .assistant-overview-stat strong{font-size:23px!important}#adminView .assistant-management-accordion .assistant-list-points small{font-size:9px!important}}
+
+/* Target-group management page */
+#adminView .admin-groups-panel{display:grid;gap:14px;padding:clamp(14px,2.5vw,24px);border:1px solid var(--border-color,#d9e2df);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(242,247,245,.94));box-shadow:0 10px 28px rgba(13,43,53,.055)}
+#adminView .admin-groups-panel>label{font-weight:800;color:var(--text-primary,#183449)}
+#adminView #adminTargetGroupSelect{width:100%;min-height:48px;border:1px solid #c9d8d2;border-radius:14px;background:#fff;color:#17344b;font:inherit;font-weight:700;padding:10px 14px}
+#adminView .admin-group-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#adminView .admin-group-stats article{display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0;padding:15px;border:1px solid #dce6e1;border-radius:17px;background:linear-gradient(145deg,#fff,#f4f8f6)}
+#adminView .admin-group-stats article span{font-size:12px;color:#687a7c;line-height:1.6}
+#adminView .admin-group-stats article strong{font-size:clamp(22px,3vw,32px);color:#b2944d;line-height:1.2}
+#adminView .admin-group-stats .admin-group-share{grid-column:1/-1}
+#adminView .admin-group-share small{color:#778588;font-size:12px}
+#adminView .admin-group-table-wrap{margin-top:18px;border:1px solid #d9e3df;border-radius:20px;overflow:hidden;background:#fff}
+#adminView .admin-group-table-title{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:linear-gradient(110deg,#f2f7f5,#fff);border-bottom:1px solid #e1e9e5}
+#adminView .admin-group-table-title h3{margin:0;color:#17364c;font-size:17px}
+#adminView .admin-group-table-title span{font-size:12px;color:#71807f}
+#adminView .admin-group-table-scroll{overflow-x:auto}
+#adminView .admin-group-table{width:100%;border-collapse:collapse;min-width:720px}
+#adminView .admin-group-table th,#adminView .admin-group-table td{padding:13px 14px;text-align:right;border-bottom:1px solid #edf1ef;white-space:nowrap}
+#adminView .admin-group-table th{background:#f8faf9;color:#667675;font-size:12px;font-weight:800}
+#adminView .admin-group-table td{color:#18364b;font-size:13px}
+#adminView .admin-group-student-name{font-weight:800}
+#adminView .admin-group-student-code{display:inline-block;margin-top:4px;color:#7b8889;font-size:11px}
+#adminView .admin-group-level{display:inline-block;padding:5px 9px;border-radius:10px;background:#edf4f0;color:#226451;font-weight:700;font-size:12px}
+@media(max-width:650px){#adminView .admin-group-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#adminView .admin-group-stats .admin-group-share{grid-column:1/-1}#adminView .admin-group-stats article{padding:12px}#adminView .admin-group-table-title{align-items:flex-start;flex-direction:column}}

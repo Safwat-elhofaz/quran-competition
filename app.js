@@ -595,6 +595,7 @@ function setupAdminWorkspace(){
  const nav=document.createElement("nav");nav.className="admin-workspace-nav";nav.setAttribute("aria-label","أقسام لوحة الإدارة");
  const pageMap=[
   {key:"students",title:"إدارة الطلاب",hint:"البحث والبيانات والنقاط",match:"إدارة الطلاب",icon:"users"},
+  {key:"groups",title:"إدارة المجموعات",hint:"طلاب كل مجموعة وترتيبهم وإحصائياتهم",match:"__custom_groups__",icon:"users"},
   {key:"assistants",title:"إدارة المساعدين",hint:"المساعدون ونقاطهم المستقلة",match:"إدارة المساعدين",icon:"user-round-check"},
   {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز",icon:"medal"},
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
@@ -627,6 +628,14 @@ function setupAdminWorkspace(){
  }
  nav.append(makeButton("home","الرئيسية","home"));
  pageMap.forEach(item=>{
+  if(item.key==="groups"){
+   const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage="groups";
+   const heading=document.createElement("div");heading.className="admin-page-heading";
+   heading.innerHTML='<div><div class="eyebrow">لوحة التحكم</div><h2>إدارة المجموعات</h2><p>عرض الطلاب حسب المجموعة المستهدفة وترتيبهم وإحصائياتهم</p></div><button type="button" class="admin-page-home" data-go-admin-page="home">العودة للرئيسية ↑</button>';
+   const panel=document.createElement("div");panel.className="admin-groups-panel";
+   panel.innerHTML='<label for="adminTargetGroupSelect">اختيار المجموعة المستهدفة</label><select id="adminTargetGroupSelect"><option value="السلطاني">السلطاني</option><option value="الملكي">الملكي</option><option value="الماسي">الماسي</option><option value="الذهبي">الذهبي</option><option value="الفضي" selected>الفضي</option><option value="البرونزي">البرونزي</option><option value="الساعي">الساعي</option></select><div class="admin-group-stats"><article><span>عدد الطلاب بالمجموعة</span><strong id="adminGroupCount">—</strong></article><article><span>وصلوا للمجموعة</span><strong id="adminGroupReached">—</strong></article><article class="admin-group-share"><span>نسبة المجموعة من إجمالي الطلاب</span><strong id="adminGroupShare">—</strong><small id="adminGroupShareDetail"></small></article></div><div class="admin-group-table-wrap"><div class="admin-group-table-title"><h3 id="adminGroupTableTitle">طلاب المجموعة الفضية</h3><span id="adminGroupTableCount"></span></div><div class="admin-group-table-scroll"><table class="admin-group-table"><thead><tr><th>ترتيب المجموعة</th><th>اسم الطالب والكود</th><th>النقاط</th><th>المستوى الحالي</th><th>الترتيب العام</th></tr></thead><tbody id="adminGroupStudentsBody"><tr><td colspan="5">جاري تحميل البيانات...</td></tr></tbody></table></div></div>';
+   page.append(heading,panel);pages.groups=page;pageHost.append(page);nav.append(makeButton("groups",item.title,item.icon));return;
+  }
   const detail=sections.find(el=>(el.querySelector("summary")?.textContent||"").includes(item.match));
   if(!detail)return;
   const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage=item.key;
@@ -651,12 +660,38 @@ function setupAdminWorkspace(){
  if(results){const challenge=pages.challenges;if(challenge)challenge.append(results)}
  root.insertBefore(pageHost,logout||null);
  if(logout)root.append(logout);
+ function renderAdminGroupsPage(){
+  const select=$("adminTargetGroupSelect"),body=$("adminGroupStudentsBody");if(!select||!body)return;
+  const group=select.value,threshold=targetGroupThreshold(group);
+  const activeStudents=(dashboardStudents||[]).filter(x=>x.is_active!==false);
+  const inGroup=activeStudents.filter(x=>x.group_level===group);
+  const totals=new Map((dashboardRanked||[]).map(x=>[x.student_id,Number(x.total_points)||0]));
+  const ordered=inGroup.map(x=>({...x,total:totals.get(x.id)||0})).sort((a,b)=>b.total-a.total||(a.full_name||"").localeCompare(b.full_name||"","ar"));
+  const reached=ordered.filter(x=>threshold!==null&&x.total>=threshold).length;
+  const share=activeStudents.length?ordered.length/activeStudents.length*100:0;
+  $("adminGroupCount").textContent=ordered.length.toLocaleString("ar-EG");
+  $("adminGroupReached").textContent=reached.toLocaleString("ar-EG");
+  $("adminGroupShare").textContent=share.toLocaleString("ar-EG",{maximumFractionDigits:1})+"٪";
+  $("adminGroupShareDetail").textContent=ordered.length.toLocaleString("ar-EG")+" من "+activeStudents.length.toLocaleString("ar-EG")+" طالب";
+  $("adminGroupTableTitle").textContent="طلاب المجموعة "+group;
+  $("adminGroupTableCount").textContent=ordered.length.toLocaleString("ar-EG")+" طالب";
+  if(!ordered.length){body.innerHTML='<tr><td colspan="5">لا يوجد طلاب مسجلون في هذه المجموعة المستهدفة.</td></tr>';return}
+  let previous=null,rank=0;
+  body.innerHTML=ordered.map((student,index)=>{
+   if(index===0||student.total!==previous)rank=index+1;previous=student.total;
+   const currentLevel=levels.filter(x=>student.total>=x.points).slice(-1)[0]?.name||"لم يصل لمستوى";
+   const overall=dashboardRankById.get(student.id);
+   return '<tr><td><strong>'+rank.toLocaleString("ar-EG")+'</strong></td><td><div class="admin-group-student-name">'+esc(student.full_name||"—")+'</div><small class="admin-group-student-code" dir="ltr">'+esc(student.student_code||"—")+'</small></td><td><strong>'+student.total.toLocaleString("en-US")+'</strong></td><td><span class="admin-group-level">'+esc(currentLevel)+'</span></td><td>'+((overall??"—").toLocaleString?overall.toLocaleString("ar-EG"):overall)+'</td></tr>';
+  }).join("");
+ }
+ $("adminTargetGroupSelect")?.addEventListener("change",renderAdminGroupsPage);
  function activate(key){
   if(!pages[key])key="home";
   Object.entries(pages).forEach(([name,page])=>page.classList.toggle("is-active",name===key));
   nav.querySelectorAll("[data-go-admin-page]").forEach(b=>{const active=b.dataset.goAdminPage===key;b.classList.toggle("is-current",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   root.dataset.activeAdminPage=key;
   if(key==="students")setTimeout(()=>{$("studentAdminSearch")?.focus({preventScroll:true})},30);
+  if(key==="groups")renderAdminGroupsPage();
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
   if(key==="tests")loadAdminTestLists();
