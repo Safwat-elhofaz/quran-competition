@@ -1,0 +1,23 @@
+.test-final-ranking-section{margin-top:22px}
+.test-final-ranking-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+.test-final-ranking-summary article{display:flex;flex-direction:column;gap:6px;padding:13px 14px;border:1px solid rgba(31,76,57,.13);border-radius:14px;background:linear-gradient(145deg,#fffdf8,#f5f4eb);min-width:0}
+.test-final-ranking-summary article span{font-size:.78rem;color:#68756d;line-height:1.5}
+.test-final-ranking-summary article strong{font-size:1.25rem;color:#1c4937;font-weight:800;direction:ltr;text-align:right}
+.test-final-ranking-toolbar{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.test-final-ranking-search{display:flex;flex-direction:column;gap:7px;font-size:.88rem;font-weight:700}
+.test-final-ranking-search input{width:100%;min-height:44px;border:1px solid #d7ddd4;border-radius:12px;padding:10px 13px;background:#fff;color:#243a2f;font:inherit}
+.test-final-ranking-filters{display:flex;flex-wrap:wrap;gap:8px}
+.test-final-filter{border:1px solid #d5ddd5;background:#fff;color:#315543;border-radius:999px;padding:9px 15px;font:inherit;font-size:.86rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+.test-final-filter.is-active{background:#204d39;border-color:#204d39;color:#fff;box-shadow:0 3px 10px rgba(32,77,57,.14)}
+.test-final-ranking-download{align-self:flex-start}
+.test-final-ranking-table{width:100%;border-collapse:separate;border-spacing:0;min-width:720px}
+.test-final-ranking-table th,.test-final-ranking-table td{padding:12px 11px;text-align:center;border-bottom:1px solid #e9e9df;white-space:nowrap}
+.test-final-ranking-table thead th{background:#f3f2e9;color:#536257;font-size:.8rem;font-weight:800}
+.test-final-ranking-table tbody tr:nth-child(even){background:#fbfaf5}
+.test-final-ranking-table tbody tr:hover{background:#f1f5ed}
+.test-final-rank{font-weight:800;color:#8b6a25}
+.test-final-student-open{border:0;background:transparent;color:#234d39;font:inherit;font-weight:800;cursor:pointer;text-decoration:underline;text-decoration-color:#b8c8b9;text-underline-offset:3px}
+.test-final-percent{font-weight:900;color:#1b573b;direction:ltr}
+.test-final-visible-count{margin-top:10px}
+@media(max-width:800px){.test-final-ranking-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.test-final-ranking-summary article:last-child{grid-column:span 2}.test-final-ranking-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.test-final-filter{padding:9px 8px;font-size:.8rem}.test-final-ranking-download{align-self:stretch}.test-final-ranking-table{min-width:680px}}
+@media(max-width:420px){.test-final-ranking-summary article{padding:11px}.test-final-ranking-summary article strong{font-size:1.1rem}}
