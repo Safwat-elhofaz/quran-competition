@@ -3,13 +3,24 @@ let selectedTestStudentId=null;
 let selectedTestStudent=null;
 let testAdminRows=[];
 
+function renderTestAssignmentStatus(){
+ const host=$("testExistingAssignments");if(!host)return;
+ if(!selectedTestStudentId){host.classList.add("hidden");host.textContent="";return}
+ const assigned=testAdminRows.filter(t=>t.student_id===selectedTestStudentId);
+ const hifz=assigned.filter(t=>t.test_type==="hifz").map(t=>Number(t.test_number)).sort();
+ const tajweed=assigned.some(t=>t.test_type==="tajweed"),labels=[];
+ if(hifz.length)labels.push("اختبارات الحفظ: "+hifz.map(n=>n===1?"الأول":"الثاني").join(" و "));
+ if(tajweed)labels.push("اختبار التجويد");
+ host.textContent=labels.length?"المضاف للطالب في التحدي الحالي: "+labels.join(" · ")+" — تقدر تضيف الاختبار الناقص أو اختبار الحفظ الثاني.":"لم يُضف للطالب أي اختبار في التحدي الحالي.";
+ host.classList.remove("hidden");
+}
 function renderTestStudentSearch(){
  const host=$("testStudentSearchResults"),q=normalizeStudentName($("testStudentSearch").value.trim());
  if(!host)return;
  if(selectedTestStudent){
   host.innerHTML="";
   $("testSelectedStudent").innerHTML="<b>"+esc(selectedTestStudent.full_name)+"</b><span>الكود: "+esc(selectedTestStudent.student_code)+"</span><button type='button' class='history-btn' id='testChangeStudent'>تغيير الطالب</button>";
-  $("testSelectedStudent").classList.remove("hidden");$("testAssignBtn").disabled=false;return;
+  $("testSelectedStudent").classList.remove("hidden");$("testAssignBtn").disabled=false;renderTestAssignmentStatus();return;
  }
  $("testSelectedStudent").classList.add("hidden");$("testSelectedStudent").innerHTML="";$("testAssignBtn").disabled=true;
  if(!q){host.innerHTML="<p class='muted-note'>ابدأ بكتابة اسم الطالب أو كوده.</p>";return}
@@ -18,10 +29,11 @@ function renderTestStudentSearch(){
  host.innerHTML=rows.length?rows.map(s=>"<button type='button' class='test-student-result' data-test-select='"+s.id+"'><b>"+esc(s.full_name)+"</b><small>الكود: "+esc(s.student_code)+" · المجموعة: "+esc(s.group_level||"غير محددة")+"</small></button>").join(""):"<p class='muted-note'>لم يتم العثور على طالب مطابق.</p>";
 }
 $("testStudentSearch")?.addEventListener("input",()=>{selectedTestStudent=null;selectedTestStudentId=null;renderTestStudentSearch()});
-$("testStudentSearchResults")?.addEventListener("click",e=>{
+$("testStudentSearchResults")?.addEventListener("click",async e=>{
  const b=e.target.closest("[data-test-select]");if(!b)return;
  selectedTestStudent=dashboardStudents.find(s=>s.id===b.dataset.testSelect)||null;
- selectedTestStudentId=selectedTestStudent?.id||null;renderTestStudentSearch();
+ selectedTestStudentId=selectedTestStudent?.id||null;
+ await loadAdminTestLists();renderTestStudentSearch();
 });
 $("testSelectedStudent")?.addEventListener("click",e=>{
  if(e.target.id!=="testChangeStudent")return;
@@ -34,14 +46,17 @@ $("testAssignBtn")?.addEventListener("click",async()=>{
   const hifz=Number($("testHifzCount").value),tajweed=$("testAssignTajweed").checked;
   if(hifz===0&&!tajweed)throw Error("اختَر اختبار حفظ أو اختبار تجويد على الأقل.");
   $("testAssignBtn").disabled=true;
-  const {error}=await db.rpc("admin_assign_student_tests",{p_competition_id:competition.id,p_student_id:selectedTestStudentId,p_hifz_count:hifz,p_tajweed:tajweed});
+  const studentId=selectedTestStudentId;
+  const {data,error}=await db.rpc("admin_assign_student_tests",{p_competition_id:competition.id,p_student_id:studentId,p_hifz_count:hifz,p_tajweed:tajweed});
   if(error)throw error;
-  const user=await currentAdmin();await writeAudit(user,"assign","student_test",selectedTestStudentId,{competition_id:competition.id,hifz_count:hifz,tajweed});
-  msg("testAdminMessage","تم إسناد الاختبارات للطالب بنجاح.");
-  $("testStudentSearch").value="";selectedTestStudent=null;selectedTestStudentId=null;renderTestStudentSearch();await loadAdminTestLists();
+  const user=await currentAdmin();await writeAudit(user,"assign","student_test",studentId,{competition_id:competition.id,hifz_count:hifz,tajweed,created:data?.created});
+  msg("testAdminMessage","تمت إضافة الاختبارات الناقصة للطالب. تقدر تضيف النوع الآخر أو اختبار الحفظ الثاني من غير تكرار.");
+  $("testHifzCount").value="0";$("testAssignTajweed").checked=false;
+  await loadAdminTestLists();renderTestStudentSearch();
  }catch(error){msg("testAdminMessage","تعذر إسناد الاختبارات: "+error.message,true)}
  finally{$("testAssignBtn").disabled=!selectedTestStudentId}
 });
+
 function testTypeName(type){return type==="hifz"?"اختبار الحفظ":"اختبار التجويد"}
 function renderAdminTestCard(test){
  const attempts=test.attempts||[],first=attempts.find(a=>Number(a.attempt_number)===1),second=attempts.find(a=>Number(a.attempt_number)===2);
@@ -52,7 +67,8 @@ function renderAdminTestCard(test){
  if(first&&!test.extra_attempt_type)extra="<div class='test-extra-open'><label>نوع الفرصة الإضافية <select id='test-extra-kind-"+test.id+"'><option value='second_chance'>فرصة ثانية</option><option value='improvement'>تحسين مستوى</option></select></label><button type='button' class='history-btn' data-test-open-extra='"+test.id+"'>فتح الفرصة الإضافية</button></div>";
  else if(test.extra_attempt_type)extra="<p class='test-extra-kind'>الفرصة الإضافية: "+esc(extraType)+"</p>"+input(2,second,false);
  const ready=!!first&&(!test.extra_attempt_type||!!second);
- return "<article class='test-admin-card' data-test-type='"+test.test_type+"'>"+student+"<div class='test-admin-title'><b>"+testTypeName(test.test_type)+(test.test_type==="hifz"?" رقم "+test.test_number:"")+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"بانتظار الاعتماد")+"</span></div>"+input(1,first,!!test.extra_attempt_type)+extra+"<button type='button' class='primary test-approve-btn' data-test-approve='"+test.id+"' "+(!ready||test.approved_at?"disabled":"")+">اعتماد نتيجة الاختبار</button></article>";
+ const remove="<button type='button' class='history-btn test-remove-assignment' data-test-remove='"+test.id+"' data-test-has-attempts='"+(attempts.length>0?"true":"false")+"'>إلغاء إسناد الاختبار</button>";
+ return "<article class='test-admin-card' data-test-type='"+test.test_type+"'>"+student+"<div class='test-admin-title'><b>"+testTypeName(test.test_type)+(test.test_type==="hifz"?" رقم "+test.test_number:"")+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"بانتظار الاعتماد")+"</span></div>"+input(1,first,!!test.extra_attempt_type)+extra+"<button type='button' class='primary test-approve-btn' data-test-approve='"+test.id+"' "+(!ready||test.approved_at?"disabled":"")+">اعتماد نتيجة الاختبار</button>"+remove+"</article>";
 }
 async function loadAdminTestLists(){
  const h=$("hifzTestAdminList"),t=$("tajweedTestAdminList");if(!h||!t)return;
@@ -64,13 +80,20 @@ async function loadAdminTestLists(){
   const hifz=testAdminRows.filter(x=>x.test_type==="hifz"),tajweed=testAdminRows.filter(x=>x.test_type==="tajweed");
   h.innerHTML=hifz.length?hifz.map(renderAdminTestCard).join(""):"<p class='muted-note'>لم يتم إسناد اختبارات حفظ حتى الآن.</p>";
   t.innerHTML=tajweed.length?tajweed.map(renderAdminTestCard).join(""):"<p class='muted-note'>لم يتم إسناد اختبار تجويد حتى الآن.</p>";
+  renderTestAssignmentStatus();
  }catch(error){h.innerHTML=t.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>"}
 }
 async function handleAdminTestAction(e){
- const b=e.target.closest("[data-test-save],[data-test-open-extra],[data-test-approve]");if(!b)return;
+ const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve]");if(!b)return;
  try{
   b.disabled=true;
-  if(b.hasAttribute("data-test-save")){
+  if(b.hasAttribute("data-test-remove")){
+   const id=b.dataset.testRemove,hasAttempts=b.dataset.testHasAttempts==="true";
+   if(!confirm("إلغاء إسناد الاختبار لهذا الطالب؟"+(hasAttempts?"\nتنبيه: سيتم حذف المحاولات المسجلة لهذا الاختبار أيضًا.":"")))return;
+   const {data,error}=await db.rpc("admin_remove_student_test_assignment",{p_test_id:id});if(error)throw error;
+   try{const user=await currentAdmin();await writeAudit(user,"delete","student_test",data?.student_id,{test_type:data?.test_type,test_number:data?.test_number,assignment_removed:true})}catch(auditError){console.warn("Test assignment audit failed",auditError)}
+   msg("testAdminMessage","تم إلغاء إسناد الاختبار.");
+  }else if(b.hasAttribute("data-test-save")){
    const id=b.dataset.testSave,n=Number(b.dataset.attempt),value=Number($("test-percent-"+id+"-"+n).value);
    if(!Number.isFinite(value)||value<0||value>100)throw Error("اكتب نسبة صحيحة من 0 إلى 100.");
    const {error}=await db.rpc("admin_record_test_attempt",{p_test_id:id,p_attempt_number:n,p_percentage:value});if(error)throw error;
@@ -107,7 +130,15 @@ async function loadStudentTestResults(code){
    const attempts=(test.attempts||[]).map(a=>"<div class='student-test-attempt'><span>"+(Number(a.attempt_number)===1?"المحاولة الأساسية":"المحاولة الإضافية")+"</span><b>"+Number(a.percentage).toLocaleString("ar-EG")+"%</b></div>").join("");
    return "<article class='student-test-result-card'><div><b>"+name+"</b><small>"+(test.approved?"تم اعتماد النتيجة":"النتيجة قيد الاعتماد")+"</small></div>"+(attempts||"<p class='muted-note'>لم تُسجل نتيجة بعد.</p>")+"</article>";
   }).join("");
-  const final=data.hifz_complete&&data.hifz_final_percent!==null?"<div class='student-hifz-final'><span>النسبة النهائية للحفظ</span><strong>"+Number(data.hifz_final_percent).toLocaleString("ar-EG")+"%</strong></div>":"<p class='muted-note'>النسبة النهائية للحفظ هتظهر بعد تسجيل واعتماد كل اختبارات الحفظ المسندة إليك.</p>";
-  panel.innerHTML="<h3>نتائج اختبارات الحفظ والتجويد</h3><p class='muted-note'>كل اختبار مستقل، ونتيجة التجويد لا تدخل في نسبة الحفظ.</p><div class='student-test-results'>"+cards+"</div>"+final;
+  const fmt=value=>Number(value).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
+  const hasHifz=tests.some(t=>t.test_type==="hifz"),hasTajweed=tests.some(t=>t.test_type==="tajweed");
+  let summaries="";
+  if(data.hifz_complete&&data.hifz_final_percent!==null)summaries+="<div class='student-hifz-final'><span>النسبة النهائية للحفظ</span><strong>"+fmt(data.hifz_final_percent)+"</strong></div>";
+  else if(hasHifz)summaries+="<p class='muted-note'>النسبة النهائية للحفظ هتظهر بعد تسجيل واعتماد كل اختبارات الحفظ، مع احتساب الفرصة الثانية إن وُجدت.</p>";
+  if(data.tajweed_complete&&data.tajweed_final_percent!==null)summaries+="<div class='student-hifz-final'><span>النسبة النهائية للتجويد</span><strong>"+fmt(data.tajweed_final_percent)+"</strong></div>";
+  else if(hasTajweed)summaries+="<p class='muted-note'>النسبة النهائية للتجويد هتظهر بعد تسجيل واعتماد اختبار التجويد، مع احتساب الفرصة الثانية إن وُجدت.</p>";
+  if(data.overall_complete&&data.overall_final_percent!==null)summaries+="<div class='student-hifz-final student-test-overall-final'><span>النسبة النهائية للاختبارات</span><strong>"+fmt(data.overall_final_percent)+"</strong><small>متوسط النسبة النهائية للحفظ والتجويد</small></div>";
+  else summaries+="<p class='muted-note'>النسبة النهائية للاختبارات هتظهر بعد إسناد واكتمال واعتماد اختبارات الحفظ والتجويد معًا.</p>";
+  panel.innerHTML="<h3>نتائج اختبارات الحفظ والتجويد</h3><p class='muted-note'>كل اختبار مستقل، والفرصة الثانية هي النتيجة المعتمدة إذا كانت موجودة.</p><div class='student-test-results'>"+cards+"</div><div class='student-test-final-summary'>"+summaries+"</div>";
  }catch(error){panel.innerHTML="<h3>نتائج اختبارات الحفظ والتجويد</h3><p class='muted-note'>تعذر تحميل نتائج الاختبارات حاليًا. حاول الاستعلام مرة أخرى.</p>"}
 }
