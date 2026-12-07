@@ -59,31 +59,46 @@ $("testAssignBtn")?.addEventListener("click",async()=>{
 });
 
 function testTypeName(type){return type==="hifz"?"اختبار الحفظ":"اختبار التجويد"}
+function testFinalForAdmin(rows){
+ const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed");
+ const calc=test=>{const a=test.attempts||[],first=a.find(x=>Number(x.attempt_number)===1),second=a.find(x=>Number(x.attempt_number)===2),selected=test.extra_attempt_type?second:first;return {complete:!!test.approved_at&&!!first&&(!test.extra_attempt_type||!!second),value:selected?Number(selected.percentage):null}};
+ const hv=hifz.map(calc),tv=tajweed.map(calc),hc=hifz.length>0&&hv.every(x=>x.complete&&x.value!==null),tc=tajweed.length>0&&tv.every(x=>x.complete&&x.value!==null);
+ const hp=hc?hv.reduce((a,x)=>a+x.value,0)/hv.length:null,tp=tc?tv.reduce((a,x)=>a+x.value,0)/tv.length:null,overall=hc&&tc?(hp+tp)/2:null;
+ const fmt=v=>v===null?"غير مكتملة":Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
+ return {hifz:fmt(hp),tajweed:fmt(tp),overall:fmt(overall),complete:overall!==null};
+}
 function renderAdminTestCard(test){
  const attempts=test.attempts||[],first=attempts.find(a=>Number(a.attempt_number)===1),second=attempts.find(a=>Number(a.attempt_number)===2);
  const extraType=test.extra_attempt_type==="second_chance"?"فرصة ثانية":test.extra_attempt_type==="improvement"?"تحسين مستوى":"";
- const student="<div class='test-admin-student'><b>"+esc(test.student_name)+"</b><small>الكود: "+esc(test.student_code)+"</small></div>";
  const input=(n,a,disabled=false)=>"<div class='test-attempt-row'><label>المحاولة "+(n===1?"الأولى":"الإضافية")+" <input id='test-percent-"+test.id+"-"+n+"' type='number' min='0' max='100' step='0.01' value='"+(a?Number(a.percentage):"")+"' placeholder='النسبة %' "+(disabled?"disabled":"")+"></label><button type='button' class='secondary' data-test-save='"+test.id+"' data-attempt='"+n+"' "+(disabled?"disabled":"")+">"+(a?"حفظ / تصحيح النسبة":"تسجيل النتيجة")+"</button></div>";
  let extra="";
  if(first&&!test.extra_attempt_type)extra="<div class='test-extra-open'><label>نوع الفرصة الإضافية <select id='test-extra-kind-"+test.id+"'><option value='second_chance'>فرصة ثانية</option><option value='improvement'>تحسين مستوى</option></select></label><button type='button' class='history-btn' data-test-open-extra='"+test.id+"'>فتح الفرصة الإضافية</button></div>";
  else if(test.extra_attempt_type)extra="<p class='test-extra-kind'>الفرصة الإضافية: "+esc(extraType)+"</p>"+input(2,second,false);
- const ready=!!first&&(!test.extra_attempt_type||!!second);
+ const ready=!!first&&(!test.extra_attempt_type||!!second),name=testTypeName(test.test_type)+(test.test_type==="hifz"?" رقم "+test.test_number:"");
  const remove="<button type='button' class='history-btn test-remove-assignment' data-test-remove='"+test.id+"' data-test-has-attempts='"+(attempts.length>0?"true":"false")+"'>إلغاء إسناد الاختبار</button>";
- return "<article class='test-admin-card' data-test-type='"+test.test_type+"'>"+student+"<div class='test-admin-title'><b>"+testTypeName(test.test_type)+(test.test_type==="hifz"?" رقم "+test.test_number:"")+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"بانتظار الاعتماد")+"</span></div>"+input(1,first,!!test.extra_attempt_type)+extra+"<button type='button' class='primary test-approve-btn' data-test-approve='"+test.id+"' "+(!ready||test.approved_at?"disabled":"")+">اعتماد نتيجة الاختبار</button>"+remove+"</article>";
+ return "<details class='test-admin-card test-individual-test'><summary class='test-admin-title'><b>"+name+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"بانتظار الاعتماد")+" · تفاصيل</span></summary><div class='test-admin-card-body'>"+input(1,first,!!test.extra_attempt_type)+extra+"<button type='button' class='primary test-approve-btn' data-test-approve='"+test.id+"' "+(!ready||test.approved_at?"disabled":"")+">اعتماد نتيجة الاختبار</button>"+remove+"</div></details>";
+}
+function renderAdminStudentGroup(rows){
+ rows.sort((a,b)=>a.test_type===b.test_type?(Number(a.test_number||0)-Number(b.test_number||0)):a.test_type==="hifz"?-1:1);
+ const final=testFinalForAdmin(rows),pending=rows.filter(t=>!t.approved_at).length;
+ const details=rows.map(renderAdminTestCard).join("");
+ const testsLabel=rows.length.toLocaleString("ar-EG")+" اختبار"+(pending?" · "+pending.toLocaleString("ar-EG")+" بانتظار الاعتماد":" · كلها معتمدة");
+ const name=esc(rows[0].student_name),code=esc(rows[0].student_code);
+ return "<details class='test-student-group'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div><div class='test-student-test-list'>"+details+"</div></div></details>";
 }
 async function loadAdminTestLists(){
- const h=$("hifzTestAdminList"),t=$("tajweedTestAdminList");if(!h||!t)return;
+ const host=$("hifzTestAdminList");if(!host)return;
  try{
   const competition=await activeMonthly();
-  if(!competition){h.innerHTML=t.innerHTML="<p class='muted-note'>لا يوجد تحدي نشط حاليًا. يمكنك مراجعة أرشيف الاختبارات بالأسفل.</p>";await loadTestArchiveChallenges();return}
+  if(!competition){host.innerHTML="<p class='muted-note'>لا يوجد تحدي نشط حاليًا. يمكنك مراجعة أرشيف الاختبارات بالأسفل.</p>";await loadTestArchiveChallenges();return}
   const {data,error}=await db.rpc("admin_list_student_tests",{p_competition_id:competition.id,p_student_id:null});if(error)throw error;
   testAdminRows=data?.tests||[];
-  const hifz=testAdminRows.filter(x=>x.test_type==="hifz"),tajweed=testAdminRows.filter(x=>x.test_type==="tajweed");
-  h.innerHTML=hifz.length?hifz.map(renderAdminTestCard).join(""):"<p class='muted-note'>لم يتم إسناد اختبارات حفظ حتى الآن.</p>";
-  t.innerHTML=tajweed.length?tajweed.map(renderAdminTestCard).join(""):"<p class='muted-note'>لم يتم إسناد اختبار تجويد حتى الآن.</p>";
-  renderTestAssignmentStatus();
-  await loadTestArchiveChallenges();
- }catch(error){h.innerHTML=t.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>"}
+  if(!testAdminRows.length){host.innerHTML="<p class='muted-note'>لم يتم إسناد اختبارات للطلاب حتى الآن.</p>";renderTestAssignmentStatus();await loadTestArchiveChallenges();return}
+  const grouped=new Map();testAdminRows.forEach(test=>{if(!grouped.has(test.student_id))grouped.set(test.student_id,[]);grouped.get(test.student_id).push(test)});
+  const groups=Array.from(grouped.values()).sort((a,b)=>String(a[0].student_name||"").localeCompare(String(b[0].student_name||""),"ar"));
+  host.innerHTML=groups.map(renderAdminStudentGroup).join("");
+  renderTestAssignmentStatus();await loadTestArchiveChallenges();
+ }catch(error){host.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>"}
 }
 async function handleAdminTestAction(e){
  const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve]");if(!b)return;
@@ -116,7 +131,6 @@ async function handleAdminTestAction(e){
  finally{b.disabled=false}
 }
 $("hifzTestAdminList")?.addEventListener("click",handleAdminTestAction);
-$("tajweedTestAdminList")?.addEventListener("click",handleAdminTestAction);
 
 
 function archivedTestFinal(test){

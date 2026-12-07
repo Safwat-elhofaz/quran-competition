@@ -4103,3 +4103,26 @@ body.dark #adminView .table-wrap th{
 .student-hifz-final{margin-top:16px;padding:16px;border-radius:14px;background:rgba(181,139,59,.10)}
 .student-hifz-final strong{font-size:1.6rem;color:var(--accent,#b58b3b)}
 @media(max-width:560px){.test-assignment-panel,.test-admin-subsection,.student-tests-panel{padding:12px}.test-assignment-controls{display:grid}.test-assignment-controls>div{min-width:0}.test-attempt-row{align-items:stretch}.test-attempt-row label{width:100%}}
+
+/* Student test folders: compact, nested collapsible admin view */
+.test-student-group{border:1px solid var(--border,#ddd);border-radius:16px;background:var(--card-bg,rgba(128,128,128,.03));overflow:hidden}
+.test-student-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;cursor:pointer;list-style:none}
+.test-student-summary::-webkit-details-marker,.test-individual-test>summary::-webkit-details-marker{display:none}
+.test-student-summary::before{content:'＋';font-weight:800;color:var(--accent,#b58b3b);margin-inline-end:4px}
+.test-student-group[open]>.test-student-summary::before{content:'−'}
+.test-student-identity{display:grid;gap:5px;min-width:0}
+.test-student-identity b{font-size:1.05rem}
+.test-student-identity small,.test-student-overall small{font-size:.82rem;opacity:.72}
+.test-student-overall{display:grid;gap:4px;text-align:left;min-width:100px}
+.test-student-overall b{font-size:1rem;color:var(--accent,#b58b3b)}
+.test-student-group-body{padding:0 14px 14px;border-top:1px solid var(--border,#ddd)}
+.test-student-subtotals{display:flex;gap:10px;flex-wrap:wrap;padding:12px 2px;font-size:.9rem}
+.test-student-subtotals span{padding:6px 10px;border-radius:9px;background:rgba(128,128,128,.08)}
+.test-student-test-list{display:grid;gap:10px}
+.test-individual-test{padding:0;gap:0;background:var(--panel-bg,rgba(128,128,128,.035));border-radius:13px;overflow:hidden}
+.test-individual-test>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px;cursor:pointer;list-style:none}
+.test-individual-test[open]>summary{border-bottom:1px solid var(--border,#ddd)}
+.test-individual-test>summary::after{content:'⌄';opacity:.65}
+.test-individual-test[open]>summary::after{content:'⌃'}
+.test-admin-card-body{display:grid;gap:12px;padding:14px}
+@media(max-width:560px){.test-student-summary{padding:13px}.test-student-group-body{padding:0 10px 10px}.test-student-overall{min-width:90px}.test-admin-card-body{padding:12px}}
