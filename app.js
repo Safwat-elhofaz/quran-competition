@@ -644,7 +644,7 @@ function setupAdminWorkspace(){
   page.append(heading,detail);pages[item.key]=page;pageHost.append(page);nav.append(makeButton(item.key,item.title,item.icon));
  });
  const search=document.createElement("div");search.className="admin-quick-search";
- search.innerHTML='<label for="adminQuickStudentSearch">بحث سريع عن طالب</label><div><input id="adminQuickStudentSearch" type="search" autocomplete="off" placeholder="اكتب اسم الطالب أو الكود..."><button type="button" id="adminQuickStudentSearchBtn"><span aria-hidden="true">'+iconSvg("search")+'</span>فتح ملف الطالب</button></div>';
+ search.innerHTML='<label for="adminQuickStudentSearch">بحث سريع عن طالب</label><div><input id="adminQuickStudentSearch" type="search" autocomplete="off" placeholder="اكتب اسم الطالب أو الكود..."><button type="button" id="adminQuickStudentSearchBtn"><span aria-hidden="true">'+iconSvg("search")+'</span>فتح إدارة الطلاب</button></div><div id="adminQuickStudentResults" class="admin-quick-student-results"></div><p id="adminQuickStudentMessage" class="form-message" role="status"></p>';
  home.append(search);
  if(stats)home.insertBefore(stats,search);
  const cards=document.createElement("div");cards.className="admin-home-cards";
@@ -699,8 +699,9 @@ function setupAdminWorkspace(){
  }
  root.addEventListener("click",e=>{const b=e.target.closest("[data-go-admin-page]");if(b){e.preventDefault();activate(b.dataset.goAdminPage)}});
  const quick=$("adminQuickStudentSearch"),quickBtn=$("adminQuickStudentSearchBtn");
- const runQuick=()=>{const value=quick.value.trim();if(!value)return;activate("students");const field=$("studentAdminSearch");field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}));};
- quickBtn.addEventListener("click",runQuick);quick.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runQuick()}});
+ const runQuick=(studentId)=>{const student=studentId?dashboardStudents.find(x=>x.id===studentId):null,value=student?.full_name||quick.value.trim();if(!value)return;activate("students");const field=$("studentAdminSearch");field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}));};
+ quickBtn.addEventListener("click",()=>runQuick());quick.addEventListener("input",renderAdminQuickStudentResults);quick.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();renderAdminQuickStudentResults()}});
+ const quickResults=$("adminQuickStudentResults");quickResults?.addEventListener("click",e=>{const open=e.target.closest("[data-quick-open-student]");if(open){runQuick(open.dataset.quickOpenStudent);return}if(e.target.closest("[data-set-total],[data-add-points]"))$("studentManagementResults").onclick(e)});
  const copyStatus=()=>{const w=$("weeklyStatus"),m=$("monthlyStatus");$("adminHomeWeeklyStatus").textContent=w?.textContent||"غير متاح";$("adminHomeMonthlyStatus").textContent=m?.textContent||"غير متاح"};
  const observer=new MutationObserver(copyStatus);["weeklyStatus","monthlyStatus"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true})});copyStatus();
  root._adminWorkspaceActivate=activate;activate("home");
@@ -910,6 +911,22 @@ function renderStudentAddForm(query){
  const prefill=query&&!exact&&!looksLikeCode?query:"";
  return "<div class='add-student-area'><h4>إضافة طالب جديد</h4><p class='muted-note'>اكتب اسم الطالب واختر المجموعة؛ سيتم توليد كود فريد من خمسة أرقام تلقائيًا.</p><form id='addStudentForm' class='stack'><label for='newStudentName'>اسم الطالب</label><input id='newStudentName' autocomplete='off' maxlength='150' value='"+esc(prefill)+"' required><label for='newStudentGroup'>اختيار المجموعة المستهدفة</label><select id='newStudentGroup' required><option value=''>اختر المجموعة</option><option value='السلطاني'>السلطاني</option><option value='الملكي'>الملكي</option><option value='الماسي'>الماسي</option><option value='الذهبي'>الذهبي</option><option value='الفضي'>الفضي</option><option value='البرونزي'>البرونزي</option><option value='الساعي'>الساعي</option></select><button class='primary'>إضافة الطالب وتوليد الكود</button></form></div>";
 }
+function renderInlineStudentPoints(student,origin="management"){
+ const id=origin==="home"?"studentPoints-home-"+student.id:"studentPoints-"+student.id,disabled=student.is_active?"":"disabled";
+ return "<div class='admin-student-points-control quick-inline-points'><label for='"+id+"'>عدد النقاط</label><input id='"+id+"' data-points-value type='number' min='0' step='1' placeholder='اكتب عدد النقاط' "+disabled+"><div class='student-points-actions'><button type='button' class='primary' data-set-total='"+student.id+"' "+disabled+">تعديل الإجمالي</button><button type='button' class='secondary' data-add-points='"+student.id+"' "+disabled+">إضافة نقاط</button></div></div>";
+}
+function renderAdminQuickStudentResults(){
+ const input=$("adminQuickStudentSearch"),host=$("adminQuickStudentResults");if(!input||!host)return;
+ const query=input.value.trim(),normalized=normalizeStudentName(query);
+ if(!query){host.innerHTML="";return}
+ const rows=dashboardStudents.filter(x=>matchesStudentName(x.full_name,normalized)||String(x.student_code||"").includes(query)).slice(0,10);
+ if(!rows.length){host.innerHTML="<p class='muted-note'>لا توجد نتائج مطابقة.</p>";return}
+ host.innerHTML="<p class='muted-note'>نتائج البحث السريع · "+rows.length.toLocaleString("ar-EG")+" طالب</p>"+rows.map(student=>{
+  const total=Number(dashboardRanked.find(y=>y.student_id===student.id)?.total_points||0);
+  return "<article class='admin-quick-student-result'><div class='admin-quick-student-info'><b>"+esc(student.full_name)+"</b><small>الكود: "+esc(student.student_code)+" · "+esc(student.group_level||"غير محددة")+" · "+total.toLocaleString("en-US")+" نقطة</small></div>"+renderInlineStudentPoints(student,"home")+"<button type='button' class='secondary admin-quick-open-student' data-quick-open-student='"+student.id+"'>عرض بيانات الطالب</button></article>";
+ }).join("");
+}
+
 function renderStudentManagement(){
  const query=$("studentAdminSearch").value.trim();
  const normalizedQuery=normalizeStudentName(query);
@@ -929,7 +946,7 @@ function renderStudentManagement(){
  const rows=dashboardStudents.filter(x=>matchesStudentName(x.full_name,normalizedQuery)||x.student_code.includes(query)).slice(0,30);
  const results=rows.length?rows.map(x=>{
   const total=Number(dashboardRanked.find(y=>y.student_id===x.id)?.total_points||0);
-  return "<article class='student-search-card'><div class='student-search-card-info'><button type='button' class='admin-student-name-link' data-select-admin-student='"+x.id+"'>"+esc(x.full_name)+"</button><span>الكود: "+esc(x.student_code)+"</span><span>المجموعة: "+esc(x.group_level||"غير محددة")+" · الحالة: "+(x.is_active?"نشط":"موقوف")+"</span><b class='student-current-total'>الإجمالي الحالي: "+total.toLocaleString("en-US")+" نقطة</b></div><button type='button' class='secondary admin-select-profile' data-select-admin-student='"+x.id+"'>عرض بيانات الطالب</button></article>"
+  return "<article class='student-search-card'><div class='student-search-card-info'><button type='button' class='admin-student-name-link' data-select-admin-student='"+x.id+"'>"+esc(x.full_name)+"</button><span>الكود: "+esc(x.student_code)+"</span><span>المجموعة: "+esc(x.group_level||"غير محددة")+" · الحالة: "+(x.is_active?"نشط":"موقوف")+"</span><b class='student-current-total'>الإجمالي الحالي: "+total.toLocaleString("en-US")+" نقطة</b></div>"+renderInlineStudentPoints(x,"management")+"<button type='button' class='secondary admin-select-profile' data-select-admin-student='"+x.id+"'>عرض بيانات الطالب</button></article>"
  }).join(""):'<p class="muted-note">لا توجد نتائج مطابقة لعملية البحث.</p>';
  $("studentManagementResults").innerHTML=results+addForm;
 }
@@ -1091,13 +1108,14 @@ $("studentManagementResults").onclick=async e=>{
   try{del.disabled=true;del.textContent="جاري التنفيذ...";const r=await db.rpc("admin_delete_student_permanently",{p_student_id:x.id});if(r.error)throw r.error;msg("studentManagementMessage","تم حذف الطالب "+x.full_name+".");await loadDashboard()}
   catch(err){del.disabled=false;del.textContent="حذف الطالب";msg("studentManagementMessage","تعذر الحذف: "+err.message,true)}return}
  const set=e.target.closest("[data-set-total]"),add=e.target.closest("[data-add-points]"),button=set||add;if(!button)return;
- const id=button.dataset.setTotal||button.dataset.addPoints,x=dashboardStudents.find(v=>v.id===id),input=$("studentPoints-"+id),value=Number(input?.value);
- if(!x||!x.is_active){msg("studentManagementMessage","لا يمكن تعديل نقاط طالب غير نشط.",true);return}
- if(input.value===""||!Number.isInteger(value)||value<0||(!!add&&value===0)){msg("studentManagementMessage",add?"اكتب عددًا صحيحًا أكبر من صفر للإضافة.":"اكتب إجماليًا صحيحًا يساوي صفرًا أو أكثر.",true);input.focus();return}
+ const id=button.dataset.setTotal||button.dataset.addPoints,x=dashboardStudents.find(v=>v.id===id),input=button.closest(".admin-student-points-control")?.querySelector("[data-points-value]")||$("studentPoints-"+id),value=Number(input?.value);
+ const quick=!!button.closest(".admin-quick-student-result"),feedback=quick?"adminQuickStudentMessage":"studentManagementMessage",success=quick?"تم تحديث نقاط الطالب":"تم التعديل بنجاح";
+ if(!x||!x.is_active){msg(feedback,"لا يمكن تعديل نقاط طالب غير نشط.",true);return}
+ if(!input||input.value===""||!Number.isInteger(value)||value<0||(!!add&&value===0)){msg(feedback,add?"اكتب عددًا صحيحًا أكبر من صفر للإضافة.":"اكتب إجماليًا صحيحًا يساوي صفرًا أو أكثر.",true);input?.focus();return}
  const mode=set?"set_total":"add",action=set?"تعديل إجمالي "+x.full_name+" إلى "+value+" نقطة":"إضافة "+value+" نقطة إلى "+x.full_name;
  if(!window.confirm("تأكيد "+action+"؟"))return;
- try{button.disabled=true;button.textContent="جاري التنفيذ...";const r=await db.rpc("admin_adjust_student_points",{p_student_id:id,p_mode:mode,p_points:value,p_reason:set?"تعديل إجمالي من لوحة الطلاب":"إضافة نقاط من لوحة الطلاب"});if(r.error)throw r.error;const result=Array.isArray(r.data)?r.data[0]:r.data;if(!result)throw Error("لم تصل نتيجة التعديل من قاعدة البيانات.");msg("studentManagementMessage",result.points_delta===0?"إجمالي الطالب بالفعل يساوي الرقم المطلوب.":"تم التعديل بنجاح. الإجمالي: "+result.previous_total+" ← "+result.new_total+" نقطة.");await loadDashboard()}
- catch(err){button.disabled=false;button.textContent=set?"تعديل الإجمالي":"إضافة نقاط";msg("studentManagementMessage","تعذر تعديل النقاط: "+err.message,true)}
+ try{button.disabled=true;button.textContent="جاري التنفيذ...";const r=await db.rpc("admin_adjust_student_points",{p_student_id:id,p_mode:mode,p_points:value,p_reason:set?"تعديل إجمالي من لوحة الطلاب":"إضافة نقاط من لوحة الطلاب"});if(r.error)throw r.error;const result=Array.isArray(r.data)?r.data[0]:r.data;if(!result)throw Error("لم تصل نتيجة التعديل من قاعدة البيانات.");msg(feedback,result.points_delta===0?"إجمالي الطالب بالفعل يساوي الرقم المطلوب.":"تم التعديل بنجاح. الإجمالي: "+result.previous_total+" ← "+result.new_total+" نقطة.");await loadDashboard();renderAdminQuickStudentResults()}
+ catch(err){button.disabled=false;button.textContent=set?"تعديل الإجمالي":"إضافة نقاط";msg(feedback,"تعذر تعديل النقاط: "+err.message,true)}
 };
 $("studentManagementResults").addEventListener("click",e=>{
  const cancelName=e.target.closest("#cancelStudentEdit");

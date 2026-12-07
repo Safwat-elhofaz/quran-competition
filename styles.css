@@ -4126,3 +4126,17 @@ body.dark #adminView .table-wrap th{
 .test-individual-test[open]>summary::after{content:'⌃'}
 .test-admin-card-body{display:grid;gap:12px;padding:14px}
 @media(max-width:560px){.test-student-summary{padding:13px}.test-student-group-body{padding:0 10px 10px}.test-student-overall{min-width:90px}.test-admin-card-body{padding:12px}}
+
+/* Fast student points actions in search results */
+.quick-inline-points{margin:12px 0;padding:12px;border:1px solid var(--border,#d9dfd9);border-radius:14px;background:rgba(128,128,128,.035);display:grid;gap:8px}
+.quick-inline-points>label{font-size:.9rem;font-weight:650}
+.quick-inline-points input{width:100%;min-width:0}
+.quick-inline-points .student-points-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.quick-inline-points .student-points-actions button{white-space:normal}
+.admin-quick-student-results{display:grid;gap:10px;margin-top:12px}
+.admin-quick-student-result{padding:14px;border:1px solid var(--border,#d9dfd9);border-radius:14px;background:var(--card-bg,rgba(128,128,128,.035));display:grid;gap:8px}
+.admin-quick-student-info{display:grid;gap:4px}
+.admin-quick-student-info b{font-size:1rem}
+.admin-quick-student-info small{font-size:.82rem;opacity:.75}
+.admin-quick-student-result .quick-inline-points{margin:4px 0}
+.admin-quick-open-student{width:100%}
