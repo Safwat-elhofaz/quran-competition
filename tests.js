@@ -91,7 +91,7 @@ async function loadAdminTestLists(){
  try{
   const competition=await activeMonthly();
   if(!competition){
-   testAdminRows=[];testFinalRankingRows=[];renderTestFinalRanking();
+   testAdminRows=[];testFinalRankingRows=[];testFinalRankingFilter='all';$('testFinalRankingSearch').value='';document.querySelectorAll('[data-test-final-filter]').forEach(button=>{const active=button.dataset.testFinalFilter==='all';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active))});renderTestFinalRanking();
    $("testFinalRankingChallenge").textContent="لا يوجد تحدي نشط؛ قائمة النسب النهائية فارغة حتى يبدأ تحدٍ جديد وتُعتمد نتائجه.";
    host.innerHTML="<p class='muted-note'>لا يوجد تحدي نشط حاليًا. يمكنك مراجعة أرشيف الاختبارات بالأسفل.</p>";
    await loadTestArchiveChallenges();return;
@@ -101,7 +101,7 @@ async function loadAdminTestLists(){
   testAdminRows=data?.tests||[];
   $("testFinalRankingChallenge").textContent="التحدي الحالي: "+(competition.title||"تحدي الصفوة")+" — تظهر النسب بعد اكتمال واعتماد اختبارات الحفظ والتجويد.";
   if(!testAdminRows.length){
-   testFinalRankingRows=[];renderTestFinalRanking();
+   testFinalRankingRows=[];testFinalRankingFilter='all';$('testFinalRankingSearch').value='';document.querySelectorAll('[data-test-final-filter]').forEach(button=>{const active=button.dataset.testFinalFilter==='all';button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active))});renderTestFinalRanking();
    host.innerHTML="<p class='muted-note'>لم يتم إسناد اختبارات للطلاب حتى الآن.</p>";
    renderTestAssignmentStatus();await loadTestArchiveChallenges();return;
   }
