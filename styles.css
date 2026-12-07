@@ -4328,3 +4328,41 @@ body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-rank.rank-3{
   font-size:34px;
  }
 }
+
+
+/* Compact vertical list for admin overall student ranking */
+.all-students-table{width:100%;min-width:0;border-collapse:separate;border-spacing:0 6px;table-layout:fixed}
+.all-students-table thead th{padding:8px 10px;background:transparent;border:0;color:var(--muted);font-size:12px}
+.all-students-table thead th:first-child{width:54px;text-align:center}
+.all-students-table thead th:last-child{width:88px;text-align:center}
+.all-students-table tbody tr.all-students-row{background:var(--surface,#fff);box-shadow:0 2px 8px rgba(25,55,43,.045)}
+.all-students-table tbody tr.all-students-row td{padding:9px 8px;border-top:1px solid var(--line,#e8e3d7);border-bottom:1px solid var(--line,#e8e3d7);white-space:normal;vertical-align:middle}
+.all-students-table tbody tr.all-students-row td:first-child{border-right:1px solid var(--line,#e8e3d7);border-radius:0 12px 12px 0}
+.all-students-table tbody tr.all-students-row td:last-child{border-left:1px solid var(--line,#e8e3d7);border-radius:12px 0 0 12px}
+.all-students-rank-cell{text-align:center}
+.all-students-rank{display:inline-flex;align-items:center;justify-content:center;min-width:31px;height:31px;padding:0 6px;border-radius:50%;background:rgba(181,139,59,.13);color:var(--green-deep,#174b39);font-size:13px;font-weight:900;white-space:nowrap}
+.all-students-details{text-align:right}
+.all-students-name{display:block;font-size:14px;line-height:1.45;font-weight:900;color:var(--green-deep,#174b39);overflow-wrap:anywhere}
+.all-students-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-top:4px}
+.all-students-group{display:inline-block;padding:2px 7px;border-radius:20px;background:rgba(181,139,59,.12);color:var(--gold,#a77c2e);font-size:10px;font-weight:800}
+.all-students-code{font-size:10px;color:var(--muted,#777);white-space:nowrap}
+.all-students-level{display:inline-flex;align-items:center}
+.all-students-level .level-insignia{width:20px;height:20px;vertical-align:middle}
+.all-students-points-cell{text-align:center!important}
+.all-students-points{display:block;color:var(--green,#176047);font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.all-students-points-cell small{display:block;margin-top:1px;color:var(--muted,#777);font-size:10px}
+@media(max-width:560px){
+ .all-students-table{border-spacing:0 5px}
+ .all-students-table thead th{padding:7px 5px;font-size:11px}
+ .all-students-table thead th:first-child{width:42px}
+ .all-students-table thead th:last-child{width:68px}
+ .all-students-table tbody tr.all-students-row td{padding:8px 5px}
+ .all-students-rank{min-width:28px;height:28px;font-size:12px}
+ .all-students-name{font-size:13px}
+ .all-students-meta{gap:3px 6px;margin-top:3px}
+ .all-students-group{font-size:9px;padding:2px 6px}
+ .all-students-code{font-size:9px}
+ .all-students-level .level-insignia{width:18px;height:18px}
+ .all-students-points{font-size:13px}
+ .all-students-points-cell small{font-size:9px}
+}
