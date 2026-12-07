@@ -4366,3 +4366,92 @@ body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-rank.rank-3{
  .all-students-points{font-size:13px}
  .all-students-points-cell small{font-size:9px}
 }
+
+
+/* Refined sizing and spacing for compact overall ranking rows */
+#adminView .all-students-accordion .content,
+#adminView .all-students-accordion .table-wrap{
+ width:100%;
+ max-width:100%;
+ min-width:0;
+ box-sizing:border-box;
+}
+#adminView .all-students-accordion .table-wrap{
+ overflow-x:hidden;
+ padding:4px;
+}
+#adminView .all-students-table{
+ width:100%;
+ min-width:0!important;
+ max-width:100%;
+ table-layout:fixed;
+ border-spacing:0 8px;
+ box-sizing:border-box;
+}
+#adminView .all-students-table thead th:first-child,
+#adminView .all-students-table tbody td:first-child{width:48px}
+#adminView .all-students-table thead th:last-child,
+#adminView .all-students-table tbody td:last-child{width:82px}
+#adminView .all-students-table thead th{padding:8px 6px;text-align:center}
+#adminView .all-students-table tbody tr.all-students-row td{
+ padding:11px 9px;
+ box-sizing:border-box;
+}
+#adminView .all-students-details{
+ min-width:0;
+ width:auto;
+ overflow-wrap:anywhere;
+}
+#adminView .all-students-name{
+ max-width:100%;
+ line-height:1.55;
+ overflow-wrap:anywhere;
+ word-break:normal;
+}
+#adminView .all-students-meta{
+ min-width:0;
+ display:flex;
+ align-items:center;
+ justify-content:flex-start;
+ flex-wrap:wrap;
+ column-gap:7px;
+ row-gap:5px;
+}
+#adminView .all-students-group,
+#adminView .all-students-code,
+#adminView .all-students-level{
+ max-width:100%;
+ flex:0 0 auto;
+}
+#adminView .all-students-points-cell{padding-inline:4px!important}
+#adminView .all-students-points{line-height:1.35}
+@media(max-width:560px){
+ #adminView .all-students-accordion .content{padding:13px 10px!important}
+ #adminView .all-students-accordion .table-wrap{padding:2px}
+ #adminView .all-students-table{border-spacing:0 7px}
+ #adminView .all-students-table thead th:first-child,
+ #adminView .all-students-table tbody td:first-child{width:42px}
+ #adminView .all-students-table thead th:last-child,
+ #adminView .all-students-table tbody td:last-child{width:72px}
+ #adminView .all-students-table tbody tr.all-students-row td{padding:10px 6px}
+ #adminView .all-students-rank{min-width:30px;height:30px;padding:0 5px}
+ #adminView .all-students-name{font-size:14px;line-height:1.55}
+ #adminView .all-students-meta{column-gap:6px;row-gap:5px;margin-top:5px}
+ #adminView .all-students-group{font-size:10px;padding:3px 7px}
+ #adminView .all-students-code{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ #adminView .all-students-level .level-insignia{width:19px;height:19px}
+ #adminView .all-students-points{font-size:14px}
+ #adminView .all-students-points-cell small{font-size:10px}
+}
+@media(max-width:360px){
+ #adminView .all-students-table thead th:first-child,
+ #adminView .all-students-table tbody td:first-child{width:36px}
+ #adminView .all-students-table thead th:last-child,
+ #adminView .all-students-table tbody td:last-child{width:64px}
+ #adminView .all-students-table tbody tr.all-students-row td{padding:9px 4px}
+ #adminView .all-students-name{font-size:13px}
+ #adminView .all-students-meta{column-gap:4px;row-gap:4px}
+ #adminView .all-students-group{font-size:9px;padding:2px 6px}
+ #adminView .all-students-code{font-size:9px}
+ #adminView .all-students-points{font-size:13px}
+}
