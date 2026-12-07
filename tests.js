@@ -2,6 +2,7 @@
 let selectedTestStudentId=null;
 let selectedTestStudent=null;
 let testAdminRows=[];
+let testArchiveInitialized=false;
 
 function renderTestAssignmentStatus(){
  const host=$("testExistingAssignments");if(!host)return;
@@ -74,13 +75,14 @@ async function loadAdminTestLists(){
  const h=$("hifzTestAdminList"),t=$("tajweedTestAdminList");if(!h||!t)return;
  try{
   const competition=await activeMonthly();
-  if(!competition){h.innerHTML=t.innerHTML="<p class='muted-note'>ابدأ تحدي الصفوة لإدارة اختبارات النسخة الحالية.</p>";return}
+  if(!competition){h.innerHTML=t.innerHTML="<p class='muted-note'>لا يوجد تحدي نشط حاليًا. يمكنك مراجعة أرشيف الاختبارات بالأسفل.</p>";await loadTestArchiveChallenges();return}
   const {data,error}=await db.rpc("admin_list_student_tests",{p_competition_id:competition.id,p_student_id:null});if(error)throw error;
   testAdminRows=data?.tests||[];
   const hifz=testAdminRows.filter(x=>x.test_type==="hifz"),tajweed=testAdminRows.filter(x=>x.test_type==="tajweed");
   h.innerHTML=hifz.length?hifz.map(renderAdminTestCard).join(""):"<p class='muted-note'>لم يتم إسناد اختبارات حفظ حتى الآن.</p>";
   t.innerHTML=tajweed.length?tajweed.map(renderAdminTestCard).join(""):"<p class='muted-note'>لم يتم إسناد اختبار تجويد حتى الآن.</p>";
   renderTestAssignmentStatus();
+  await loadTestArchiveChallenges();
  }catch(error){h.innerHTML=t.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>"}
 }
 async function handleAdminTestAction(e){
@@ -115,6 +117,54 @@ async function handleAdminTestAction(e){
 }
 $("hifzTestAdminList")?.addEventListener("click",handleAdminTestAction);
 $("tajweedTestAdminList")?.addEventListener("click",handleAdminTestAction);
+
+
+function archivedTestFinal(test){
+ const attempts=test.attempts||[];
+ const first=attempts.find(a=>Number(a.attempt_number)===1);
+ const second=attempts.find(a=>Number(a.attempt_number)===2);
+ const selected=test.extra_attempt_type?second:first;
+ return {complete:!!test.approved_at&&!!first&&(!test.extra_attempt_type||!!second),value:selected?Number(selected.percentage):null};
+}
+function renderArchivedStudentTests(rows){
+ const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed");
+ const hv=hifz.map(archivedTestFinal),tv=tajweed.map(archivedTestFinal);
+ const hc=hifz.length>0&&hv.every(x=>x.complete&&x.value!==null),tc=tajweed.length>0&&tv.every(x=>x.complete&&x.value!==null);
+ const hp=hc?hv.reduce((sum,x)=>sum+x.value,0)/hv.length:null,tp=tc?tv.reduce((sum,x)=>sum+x.value,0)/tv.length:null;
+ const oc=hc&&tc,op=oc?(hp+tp)/2:null,fmt=v=>Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
+ const cards=rows.map(test=>{
+  const name=test.test_type==="hifz"?"اختبار الحفظ "+test.test_number:"اختبار التجويد";
+  const attempts=(test.attempts||[]).map(a=>"<div class='student-test-attempt'><span>"+(Number(a.attempt_number)===1?"المحاولة الأولى":"الفرصة الثانية")+"</span><b>"+fmt(a.percentage)+"</b></div>").join("");
+  return "<article class='test-admin-card'><div class='test-admin-title'><b>"+name+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"غير معتمد")+"</span></div>"+(attempts||"<p class='muted-note'>لم تُسجل محاولات.</p>")+"</article>";
+ }).join("");
+ let summary="<div class='student-test-final-summary'><p class='muted-note'>الحفظ: "+(hc?fmt(hp):"غير مكتمل")+" · التجويد: "+(tc?fmt(tp):"غير مكتمل")+"</p>";
+ summary+=oc?"<div class='student-hifz-final student-test-overall-final'><span>النسبة النهائية للاختبارات</span><strong>"+fmt(op)+"</strong><small>متوسط النسبة النهائية للحفظ والتجويد</small></div>":"<p class='muted-note'>النسبة النهائية للاختبارات لم تكتمل قبل اعتماد كل اختبارات الحفظ والتجويد.</p>";
+ summary+="</div>";
+ return "<article class='test-admin-card test-archive-student'><div class='test-admin-student'><b>"+esc(rows[0].student_name)+"</b><small>الكود: "+esc(rows[0].student_code)+"</small></div>"+summary+"<div class='student-test-results'>"+cards+"</div></article>";
+}
+async function loadTestArchiveChallenges(){
+ if(testArchiveInitialized)return;
+ const select=$("testArchiveCompetition"),host=$("testArchiveResults");if(!select||!host)return;
+ try{
+  const {data,error}=await db.from("competitions").select("id,title,month_start,month_end,status").neq("status","active").order("created_at",{ascending:false}).limit(30);
+  if(error)throw error;
+  select.innerHTML=(data||[]).map(c=>"<option value='"+c.id+"'>"+esc(c.title||"تحدي صفوة")+" · "+dateText(c.month_start)+" – "+dateText(c.month_end)+"</option>").join("");
+  if(!data?.length){select.innerHTML="<option value=''>لا توجد تحديات مؤرشفة</option>";host.innerHTML="<p class='muted-note'>لا توجد اختبارات مؤرشفة حتى الآن.</p>";testArchiveInitialized=true;return}
+  testArchiveInitialized=true;await loadTestArchiveResults();
+ }catch(error){host.innerHTML="<p class='muted-note'>تعذر تحميل أرشيف الاختبارات: "+esc(error.message)+"</p>";}
+}
+async function loadTestArchiveResults(){
+ const select=$("testArchiveCompetition"),host=$("testArchiveResults");
+ if(!select||!host||!select.value){if(host)host.innerHTML="<p class='muted-note'>اختَر تحديًا مؤرشفًا لعرض نتائجه.</p>";return}
+ host.innerHTML="<p class='muted-note'>جاري تحميل أرشيف الاختبارات...</p>";
+ try{
+  const {data,error}=await db.rpc("admin_list_student_tests",{p_competition_id:select.value,p_student_id:null});if(error)throw error;
+  const rows=data?.tests||[];if(!rows.length){host.innerHTML="<p class='muted-note'>لا توجد اختبارات مسجلة في هذا التحدي.</p>";return}
+  const grouped=new Map();rows.forEach(test=>{if(!grouped.has(test.student_id))grouped.set(test.student_id,[]);grouped.get(test.student_id).push(test)});
+  host.innerHTML="<p class='muted-note'>أرشيف للعرض فقط؛ الاختبارات والمحاولات محفوظة كما كانت وقت إغلاق التحدي.</p>"+Array.from(grouped.values()).map(renderArchivedStudentTests).join("");
+ }catch(error){host.innerHTML="<p class='muted-note'>تعذر عرض الأرشيف: "+esc(error.message)+"</p>"}
+}
+$("testArchiveCompetition")?.addEventListener("change",loadTestArchiveResults);
 
 async function loadStudentTestResults(code){
  const host=$("studentProfile");if(!host)return;
