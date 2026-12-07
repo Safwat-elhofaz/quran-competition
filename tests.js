@@ -84,21 +84,36 @@ function renderAdminStudentGroup(rows){
  const details=rows.map(renderAdminTestCard).join("");
  const testsLabel=rows.length.toLocaleString("ar-EG")+" اختبار"+(pending?" · "+pending.toLocaleString("ar-EG")+" بانتظار الاعتماد":" · كلها معتمدة");
  const name=esc(rows[0].student_name),code=esc(rows[0].student_code);
- return "<details class='test-student-group'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div><div class='test-student-test-list'>"+details+"</div></div></details>";
+ return "<details class='test-student-group' data-test-student-group='"+esc(rows[0].student_id)+"'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div><div class='test-student-test-list'>"+details+"</div></div></details>";
 }
 async function loadAdminTestLists(){
  const host=$("hifzTestAdminList");if(!host)return;
  try{
   const competition=await activeMonthly();
-  if(!competition){host.innerHTML="<p class='muted-note'>لا يوجد تحدي نشط حاليًا. يمكنك مراجعة أرشيف الاختبارات بالأسفل.</p>";await loadTestArchiveChallenges();return}
-  const {data,error}=await db.rpc("admin_list_student_tests",{p_competition_id:competition.id,p_student_id:null});if(error)throw error;
+  if(!competition){
+   testAdminRows=[];testFinalRankingRows=[];renderTestFinalRanking();
+   $("testFinalRankingChallenge").textContent="لا يوجد تحدي نشط؛ قائمة النسب النهائية فارغة حتى يبدأ تحدٍ جديد وتُعتمد نتائجه.";
+   host.innerHTML="<p class='muted-note'>لا يوجد تحدي نشط حاليًا. يمكنك مراجعة أرشيف الاختبارات بالأسفل.</p>";
+   await loadTestArchiveChallenges();return;
+  }
+  const {data,error}=await db.rpc("admin_list_student_tests",{p_competition_id:competition.id,p_student_id:null});
+  if(error)throw error;
   testAdminRows=data?.tests||[];
-  if(!testAdminRows.length){host.innerHTML="<p class='muted-note'>لم يتم إسناد اختبارات للطلاب حتى الآن.</p>";renderTestAssignmentStatus();await loadTestArchiveChallenges();return}
-  const grouped=new Map();testAdminRows.forEach(test=>{if(!grouped.has(test.student_id))grouped.set(test.student_id,[]);grouped.get(test.student_id).push(test)});
+  $("testFinalRankingChallenge").textContent="التحدي الحالي: "+(competition.title||"تحدي الصفوة")+" — تظهر النسب بعد اكتمال واعتماد اختبارات الحفظ والتجويد.";
+  if(!testAdminRows.length){
+   testFinalRankingRows=[];renderTestFinalRanking();
+   host.innerHTML="<p class='muted-note'>لم يتم إسناد اختبارات للطلاب حتى الآن.</p>";
+   renderTestAssignmentStatus();await loadTestArchiveChallenges();return;
+  }
+  const grouped=new Map();
+  testAdminRows.forEach(test=>{if(!grouped.has(test.student_id))grouped.set(test.student_id,[]);grouped.get(test.student_id).push(test)});
   const groups=Array.from(grouped.values()).sort((a,b)=>String(a[0].student_name||"").localeCompare(String(b[0].student_name||""),"ar"));
   host.innerHTML=groups.map(renderAdminStudentGroup).join("");
-  renderTestAssignmentStatus();await loadTestArchiveChallenges();
- }catch(error){host.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>"}
+  buildTestFinalRanking(testAdminRows);renderTestAssignmentStatus();await loadTestArchiveChallenges();
+ }catch(error){
+  testFinalRankingRows=[];renderTestFinalRanking();
+  host.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>";
+ }
 }
 async function handleAdminTestAction(e){
  const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve]");if(!b)return;
