@@ -115,6 +115,87 @@ async function loadAdminTestLists(){
   host.innerHTML="<p class='muted-note'>تعذر تحميل الاختبارات: "+esc(error.message)+"</p>";
  }
 }
+
+let testFinalRankingRows=[];
+let testFinalRankingFilter="all";
+function finalTestNumericPercent(rows){
+ const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed");
+ if(!hifz.length||!tajweed.length)return null;
+ const valueFor=test=>{
+  const attempts=test.attempts||[],first=attempts.find(a=>Number(a.attempt_number)===1),second=attempts.find(a=>Number(a.attempt_number)===2),chosen=test.extra_attempt_type?second:first;
+  if(!test.approved_at||!first||(test.extra_attempt_type&&!second)||!chosen)return null;
+  const value=Number(chosen.percentage);
+  return Number.isFinite(value)&&value>=0&&value<=100?value:null;
+ };
+ const hv=hifz.map(valueFor),tv=tajweed.map(valueFor);
+ if(hv.some(v=>v===null)||tv.some(v=>v===null))return null;
+ const hp=hv.reduce((sum,v)=>sum+v,0)/hv.length,tp=tv.reduce((sum,v)=>sum+v,0)/tv.length;
+ return (hp+tp)/2;
+}
+function testFinalRankingBand(value){
+ if(value>=85&&value<90)return "85";
+ if(value>=90&&value<95)return "90";
+ if(value>=95&&value<=100)return "95";
+ return "";
+}
+function testFinalRankingVisibleRows(){
+ const raw=$("testFinalRankingSearch")?.value.trim()||"",q=normalizeStudentName(raw);
+ const code=raw.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+ return testFinalRankingRows.filter(row=>{
+  const band=testFinalRankingBand(row.final_percent);
+  if(testFinalRankingFilter!=="all"&&band!==testFinalRankingFilter)return false;
+  if(!q)return true;
+  return matchesStudentName(row.full_name,q)||String(row.student_code||"").includes(code);
+ });
+}
+function renderTestFinalRanking(){
+ const summary=$("testFinalRankingSummary"),host=$("testFinalRankingResults");if(!summary||!host)return;
+ const all=testFinalRankingRows,counts={"85":0,"90":0,"95":0};
+ all.forEach(row=>{const band=testFinalRankingBand(row.final_percent);if(band)counts[band]++});
+ const highest=all.length?Math.max(...all.map(x=>x.final_percent)):null,fmt=value=>Number(value).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
+ summary.innerHTML="<article><span>طلاب بنسب نهائية معتمدة</span><strong>"+all.length.toLocaleString("ar-EG")+"</strong></article><article><span>85% – 89%</span><strong>"+counts["85"].toLocaleString("ar-EG")+"</strong></article><article><span>90% – 94%</span><strong>"+counts["90"].toLocaleString("ar-EG")+"</strong></article><article><span>95% – 100%</span><strong>"+counts["95"].toLocaleString("ar-EG")+"</strong></article><article><span>أعلى نسبة</span><strong>"+(highest===null?"—":fmt(highest))+"</strong></article>";
+ const rows=testFinalRankingVisibleRows();
+ if(!rows.length){host.innerHTML="<p class='muted-note'>"+(all.length?"لا يوجد طلاب مطابقون للبحث أو الفلتر المحدد.":"لا توجد نسب نهائية معتمدة في التحدي الحالي حتى الآن.")+"</p>";return}
+ let previous=null,rank=0;
+ const body=rows.map((row,i)=>{
+  if(i===0||row.final_percent!==previous)rank=i+1;
+  previous=row.final_percent;
+  return "<tr><td class='test-final-rank'>"+rank.toLocaleString("ar-EG")+"</td><td><button type='button' class='test-final-student-open' data-test-final-open-student='"+esc(row.student_id)+"'>"+esc(row.full_name)+"</button></td><td dir='ltr'>"+esc(row.student_code)+"</td><td>"+esc(row.current_level)+"</td><td>"+esc(row.target_group)+"</td><td class='test-final-percent'>"+fmt(row.final_percent)+"</td></tr>";
+ }).join("");
+ host.innerHTML="<div class='table-wrap'><table class='test-final-ranking-table'><thead><tr><th>الترتيب</th><th>اسم الطالب</th><th>الكود</th><th>المستوى الحالي</th><th>المجموعة المستهدفة</th><th>النسبة النهائية</th></tr></thead><tbody>"+body+"</tbody></table></div><p class='muted-note test-final-visible-count'>عدد الطلاب في العرض الحالي: "+rows.length.toLocaleString("ar-EG")+"</p>";
+}
+function buildTestFinalRanking(rows){
+ const grouped=new Map();
+ (rows||[]).forEach(test=>{if(!grouped.has(test.student_id))grouped.set(test.student_id,[]);grouped.get(test.student_id).push(test)});
+ const ranked=[];
+ grouped.forEach((tests,studentId)=>{
+  const finalPercent=finalTestNumericPercent(tests);if(finalPercent===null)return;
+  const student=dashboardStudents.find(s=>String(s.id)===String(studentId)),lifetime=dashboardRanked.find(s=>String(s.student_id)===String(studentId)),points=Number(lifetime?.total_points)||0;
+  ranked.push({student_id:studentId,full_name:tests[0].student_name||student?.full_name||"طالب",student_code:tests[0].student_code||student?.student_code||"",current_level:level(points),target_group:student?.group_level||"غير محددة",final_percent:finalPercent});
+ });
+ ranked.sort((a,b)=>b.final_percent-a.final_percent||String(a.full_name).localeCompare(String(b.full_name),"ar"));
+ testFinalRankingRows=ranked;renderTestFinalRanking();
+}
+$("testFinalRankingSearch")?.addEventListener("input",renderTestFinalRanking);
+$("testFinalRankingResults")?.addEventListener("click",e=>{
+ const b=e.target.closest("[data-test-final-open-student]");if(!b)return;
+ const host=$("hifzTestAdminList"),group=Array.from(host?.querySelectorAll("[data-test-student-group]")||[]).find(el=>el.dataset.testStudentGroup===b.dataset.testFinalOpenStudent);
+ if(group){group.open=true;group.scrollIntoView({behavior:"smooth",block:"start"})}
+});
+document.querySelector(".test-final-ranking-filters")?.addEventListener("click",e=>{
+ const b=e.target.closest("[data-test-final-filter]");if(!b)return;
+ testFinalRankingFilter=b.dataset.testFinalFilter;
+ document.querySelectorAll("[data-test-final-filter]").forEach(button=>{const active=button===b;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
+ renderTestFinalRanking();
+});
+$("testFinalRankingDownload")?.addEventListener("click",()=>{
+ const rows=testFinalRankingVisibleRows();if(!rows.length){msg("testAdminMessage","لا توجد نتائج لتنزيلها.",true);return}
+ const safe=value=>{let text=String(value??"");if(/^[=+@-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};
+ const csv=[["الترتيب","اسم الطالب","كود الطالب","المستوى الحالي","المجموعة المستهدفة","النسبة النهائية"],...rows.map((row,i)=>[i+1,row.full_name,row.student_code,row.current_level,row.target_group,row.final_percent.toFixed(2)+"%"])]
+  .map(line=>line.map(safe).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="قائمة-النسب-المعتمدة.csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
 async function handleAdminTestAction(e){
  const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve]");if(!b)return;
  try{
