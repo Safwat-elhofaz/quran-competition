@@ -22,8 +22,9 @@
   const attempts=test.attempts||[];
   const first=attempts.find(a=>Number(a.attempt_number)===1);
   const second=attempts.find(a=>Number(a.attempt_number)===2);
-  const launch=(n,exists,disabled=false)=>"<button type='button' class='secondary challenge-v4-launch' data-challenge-v4-test='"+test.id+"' data-challenge-v4-attempt='"+n+"' "+(disabled?"disabled title='المحاولة الأساسية مقفولة بعد فتح الفرصة الإضافية'":"")+">"+(exists?"إعادة اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية"):"بدء اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية"))+"</button>";
-  const controls=launch(1,!!first,!!test.extra_attempt_type)+(test.extra_attempt_type?launch(2,!!second):"");
+  const hasDraft=n=>{const draft=test.v4_drafts?.[String(n)];return !!(draft&&draft.state&&typeof draft.state==="object"&&Object.keys(draft.state).length);};
+  const launch=(n,attempt,disabled=false)=>{const resumable=hasDraft(n);const locked=!!attempt&&!resumable;const title=disabled?"المحاولة الأساسية مقفولة بعد فتح الفرصة الإضافية":locked?"تم تسجيل نتيجة هذه المحاولة بالفعل؛ استخدم أدوات التصحيح بدل إعادة تشغيلها.":"";const label=locked?"تم تسجيل النتيجة — المحاولة "+(n===1?"الأولى":"الإضافية"):resumable?"استكمال المسودة — المحاولة "+(n===1?"الأولى":"الإضافية"):"بدء اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية");return "<button type='button' class='secondary challenge-v4-launch' data-challenge-v4-test='"+test.id+"' data-challenge-v4-attempt='"+n+"' "+(disabled||locked?"disabled":"")+(title?" title='"+title+"'":"")+">"+label+"</button>";};
+  const controls=launch(1,first,!!test.extra_attempt_type)+(test.extra_attempt_type?launch(2,second):"");
   const details=attemptDetails(first)+attemptDetails(second);const withDetails=details?html.replace('</div></details>',details+'</div></details>'):html;
   return withDetails.replace("<button type='button' class='primary test-approve-btn'",controls+"<button type='button' class='primary test-approve-btn'");
  }
