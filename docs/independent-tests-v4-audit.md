@@ -118,3 +118,12 @@ These are candidates, not approved production assets. Before packaging, compare 
 - The hosted runner still loads the original V4 content and has not yet been converted to the required internal-only Quran library. It may still request remote Quran/Matn resources. Do not use it for a real exam until the internal library and remote-request blocking are completed.
 - The student profile's independent file and its three agreed statistics, completed-record detail/edit, retest action, and challenge result mapping are still pending.
 - No production deployment, merge, or live database migration was performed.
+
+
+## Student-file and CI update
+
+- Added the separate independent-test section inside the existing admin student profile. It filters records by that student's UUID and shows exactly the three agreed statistics: completed-test count, count by test type, and latest result. It does not mix in challenge-test data.
+- Each completed independent record now exposes its saved result details, in-place result editing, and a retest action that creates a new linked draft while retaining the prior completed row.
+- The independent management list now supports resuming and cancelling drafts. Starting a new test requires selecting an existing active student; the selected student's name is prefilled and locked in V4.
+- The final record also stores the test type and scope from the V4 result payload, even if the most recent autosave has not yet synchronized.
+- Added static contract tests for the host handshake and student-file behavior. GitHub Actions run 48338728987 completed the Node test step successfully; post-job cleanup was still running when last checked. This confirms the static Node suite, not browser end-to-end behavior or Supabase integration.
