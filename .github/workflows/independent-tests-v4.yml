@@ -34,7 +34,7 @@ jobs:
           seq 1 604 | xargs -P 4 -I PAGE bash -c '
             set -Eeuo pipefail
             page=$(printf "%03d" PAGE)
-            trap '''status=$?; echo "PAGE_RENDER_FAILED=$page exit=$status"; exit "$status"''' ERR
+            trap "status=\$?; echo PAGE_RENDER_FAILED=\$page exit=\$status; exit \$status" ERR
             src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
             prefix="/tmp/mushaf-page-${page}-render"
             png="${prefix}.png"
