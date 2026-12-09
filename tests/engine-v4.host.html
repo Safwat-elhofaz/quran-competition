@@ -34,7 +34,7 @@
    if(student){student.value=cfg.studentName||"";student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));}
    const scopeField=document.getElementById("desc"),typeField=document.getElementById("examType");
    if(scopeField&&cfg.scopeLabel)scopeField.value=cfg.scopeLabel;
-   if(typeField&&cfg.testType&&cfg.testType!=="غير محدد"&&Array.from(typeField.options).some(o=>o.value===cfg.testType))typeField.value=cfg.testType;
+   if(typeField&&cfg.testType&&cfg.testType!=="غير محدد"&&Array.from(typeField.options).some(o=>o.value===cfg.testType)){typeField.value=cfg.testType;if(cfg.mode==="challenge")typeField.disabled=true;}
    const originalFinish=finish;
    finish=async function(){
     if(window.__safwaFinishing)return;
@@ -57,7 +57,7 @@
     },1000);}
     return result;
    };
-   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(()=>resumeDraft(),0);}else{localStorage.removeItem("safwa_exam_draft_v1");}
+   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(async()=>{await resumeDraft();if(cfg.mode==="challenge"&&typeField){typeField.value=cfg.testType;typeField.disabled=true;}},0);}else{localStorage.removeItem("safwa_exam_draft_v1");}
    parent.postMessage({source:"SAFWA_V4_ENGINE",type:"SAFWA_V4_ENGINE_READY"},"*");
   })();`;
   d.body.appendChild(script);injected=true;
