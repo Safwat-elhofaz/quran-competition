@@ -44,3 +44,14 @@ Do not add a third-party image pack to the production website until:
 - The hosted V4 runner can use a pre-downloaded local device library and blocks external-origin fetch requests once the exam screen is active.
 - Page text and ayah-line maps are cached in IndexedDB during pre-exam preparation; page images remain in the engine's existing IndexedDB image store.
 - This does not yet constitute a repository-bundled asset pack. Do not describe the library as bundled into the website until the release gate above is complete.
+
+### KFGQPC official installer mirror (educational-use candidate)
+
+- Repository: https://github.com/manaf/KFGQPC-Madinah-Mushaf
+- The README identifies its installer as a mirror of the official King Fahd Complex computer-publication package, version 2.1, QPC V2, Hafs 'an Asim, with 604 page-specific fonts. It also includes 604 per-page JSON layout files derived from QUL.
+- Its README states that KFGQPC data/fonts are free for Islamic, educational, and personal use, require attribution, and must not be modified; the data itself must not be sold commercially. The repository's MIT license explicitly applies only to its scripts and example code, not to the Mushaf data/fonts or QUL data.
+- This is the strongest candidate found for the center's educational use, but those conditions are stated by the mirror maintainer, not a separate explicit EULA from KFGQPC. Before shipping the assets publicly, verify the official KFGQPC download page and preserve the exact attribution:
+  - Madinah Mushaf fonts and Quran text © King Fahd Glorious Quran Printing Complex
+  - مجمع الملك فهد لطباعة المصحف الشريف · https://qurancomplex.gov.sa/
+  - Layout SQLite via QUL · https://qul.tarteel.ai/
+- The renderer/asset conversion workflow has not been built, and no fonts, per-page JSON, or rendered images from this repository have been copied into صفوة الحفاظ.
