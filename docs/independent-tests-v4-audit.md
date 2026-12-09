@@ -44,8 +44,9 @@ The supplied Library HTML file `نظام-اختبارات-صفوة-الحفاظ-
 
 - Added `supabase/migrations/20261209120000_add_independent_tests_v4.sql` on this feature branch. It creates a separate `public.independent_tests` table with draft/completed/cancelled states, V4 draft/result JSON, student name/code snapshots, admin attribution, result summary fields, indexes, RLS, and a draft version counter for optimistic concurrency.
 - The migration does not alter `student_tests`, `student_test_attempts`, challenge assignment functions, approval logic, or challenge archives.
+- Copied the supplied V4 HTML into `tests/engine-v4.original.html` on this feature branch as a preserved source snapshot. The repository copy is 335,964 Unicode characters and retains the original `finish()` and `safwa_exam_draft_v1` implementation markers.
 - The migration has **not** been applied to the live Supabase project.
-- No application files, V4 source, or production deployment have been changed yet.
+- No production application behavior or deployment has been changed yet.
 
 ## Remaining integration blockers
 
