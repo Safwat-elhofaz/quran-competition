@@ -19,7 +19,7 @@ begin
   if v_user is null or not coalesce((select private.is_active_admin()),false) then
     raise exception 'غير مصرح بتسجيل نتيجة الاختبار';
   end if;
-  if p_attempt_number not in (1,2) or p_percentage is null or p_percentage < 0 or p_percentage > 100 then
+  if p_attempt_number is null or p_attempt_number not in (1,2) or p_percentage is null or p_percentage < 0 or p_percentage > 100 then
     raise exception 'بيانات النتيجة غير صحيحة';
   end if;
   if p_result_data is null or jsonb_typeof(p_result_data) <> 'object' then
@@ -92,7 +92,7 @@ as $function$
 declare v_user uuid:=(select auth.uid()); v_test public.student_tests%rowtype; v_current jsonb; v_version integer;
 begin
  if v_user is null or not coalesce((select private.is_active_admin()),false) then raise exception 'غير مصرح بحفظ مسودة الاختبار'; end if;
- if p_attempt_number not in (1,2) or p_expected_version is null or p_expected_version<1 or jsonb_typeof(p_draft_state)<>'object' then raise exception 'بيانات المسودة غير صحيحة'; end if;
+ if p_attempt_number is null or p_attempt_number not in (1,2) or p_expected_version is null or p_expected_version<1 or p_draft_state is null or jsonb_typeof(p_draft_state)<>'object' then raise exception 'بيانات المسودة غير صحيحة'; end if;
  if pg_column_size(p_draft_state)>2000000 then raise exception 'حجم المسودة أكبر من المسموح'; end if;
  select t.* into v_test from public.student_tests t join public.competitions c on c.id=t.competition_id and c.status='active' where t.id=p_test_id for update of t;
  if not found then raise exception 'الاختبار غير موجود في التحدي النشط'; end if;
