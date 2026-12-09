@@ -68,7 +68,7 @@
     if (metadata.testType) patch.test_type = String(metadata.testType);
     if (metadata.scopeLabel !== undefined) patch.scope_label = String(metadata.scopeLabel);
     const result = await db.from(TABLE).update(patch)
-      .eq("id", id).eq("status", "draft").eq("draft_version", versionToComplete)
+      .eq("id", id).eq("status", "draft").eq("draft_version", expectedVersion)
       .select("*").maybeSingle();
     if (result.error) throw result.error;
     if (!result.data) fail("المسودة اتحدثت من مشرف آخر. حدّث القائمة وافتح أحدث نسخة قبل الاستكمال.");
@@ -105,7 +105,7 @@
       completed_at: new Date().toISOString()
     };
     const result = await db.from(TABLE).update(patch)
-      .eq("id", id).eq("status", "draft").eq("draft_version", expectedVersion)
+      .eq("id", id).eq("status", "draft").eq("draft_version", versionToComplete)
       .select("*").maybeSingle();
     if (result.error) throw result.error;
     if (!result.data) fail("لم تُحفظ النتيجة لأن المسودة تغيرت أو لم تعد متاحة. لم نحذف نسخة المسودة المحلية.");
