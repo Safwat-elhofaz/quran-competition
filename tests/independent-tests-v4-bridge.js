@@ -77,6 +77,7 @@
   async function complete(db, id, expectedVersion, finalRecord) {
     const actor = await requireAdmin(db);
     required(finalRecord, "النتيجة النهائية");
+    if (typeof finalRecord !== "object" || Array.isArray(finalRecord)) fail("صيغة سجل النتيجة غير صحيحة.");
     if (!Number.isInteger(expectedVersion) || expectedVersion < 1) fail("إصدار المسودة غير صالح.");
     const percentage = Number(finalRecord.percentage);
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) fail("النسبة النهائية غير صحيحة.");
@@ -123,7 +124,7 @@
     if (filters.testType && filters.testType !== "all") query = query.eq("test_type", filters.testType);
     if (filters.studentId) query = query.eq("student_id", filters.studentId);
     if (filters.search) {
-      const term = String(filters.search).trim().replace(/[,%()]/g, " ");
+      const term = String(filters.search).trim().replace(/[,%()_*]/g, " ");
       if (term) query = query.or("student_name.ilike.%"+term+"%,student_code.ilike.%"+term+"%,test_type.ilike.%"+term+"%,scope_label.ilike.%"+term+"%");
     }
     const result = await query;
@@ -143,7 +144,8 @@
       grade: resultData.grade == null ? null : String(resultData.grade),
       question_count: Number.isInteger(resultData.question_count) ? resultData.question_count : null,
       answered_count: Number.isInteger(resultData.answered_count) ? Number(resultData.answered_count) : null,
-      updated_by: actor.id
+      updated_by: actor.id,
+      updated_at: new Date().toISOString()
     }).eq("id", id).eq("status", "completed").select("*").single();
     if (result.error) throw result.error;
     return result.data;
