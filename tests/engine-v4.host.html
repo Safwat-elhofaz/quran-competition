@@ -31,7 +31,7 @@
     });
    }
    const student=document.getElementById("student");
-   if(student){student.value=cfg.studentName||"";student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));}
+   if(student){student.value=cfg.studentName||"";student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));}\n   const scopeField=document.getElementById("desc"),typeField=document.getElementById("examType");\n   if(scopeField&&cfg.scopeLabel)scopeField.value=cfg.scopeLabel;\n   if(typeField&&cfg.testType&&cfg.testType!=="غير محدد"&&Array.from(typeField.options).some(o=>o.value===cfg.testType))typeField.value=cfg.testType;
    const originalFinish=finish;
    finish=async function(){
     if(window.__safwaFinishing)return;
