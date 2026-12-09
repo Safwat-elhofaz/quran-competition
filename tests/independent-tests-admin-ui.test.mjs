@@ -18,6 +18,10 @@ test("independent test management supports search and type/status filters", () =
   assert.match(html, /id="independentTestStatusFilter"/);
   assert.match(app, /SafwaIndependentTests\.list\(db/);
   assert.match(app, /renderIndependentTestManagement/);
+  assert.match(html, /id="independentTestStudentSearch"/);
+  assert.doesNotMatch(html, /id="independentTestStudent"/);
+  assert.match(app, /matchesStudentName\(s\.full_name,normalized\)/);
+  assert.match(app, /normalizeIndependentCode\(s\.student_code\)/);
 });
 
 test("independent test UI is not inserted into challenge test management", () => {
