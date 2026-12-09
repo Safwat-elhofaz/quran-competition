@@ -38,6 +38,11 @@
   const attemptNumber=Number(button.dataset.challengeV4Attempt);
   if(!test||![1,2].includes(attemptNumber)){msg("testAdminMessage","تعذر تحديد الاختبار المطلوب. حدّث القائمة وحاول مرة أخرى.",true);return;}
   if(attemptNumber===2&&!test.extra_attempt_type){msg("testAdminMessage","افتح الفرصة الإضافية أولًا من أدوات الاختبار.",true);return;}
+  const savedAttempt=(test.attempts||[]).find(a=>Number(a.attempt_number)===attemptNumber);
+  const savedDraft=test.v4_drafts?.[String(attemptNumber)];
+  if(savedAttempt&&!(savedDraft?.state&&Object.keys(savedDraft.state).length)){
+   msg("testAdminMessage","تم تسجيل نتيجة هذه المحاولة بالفعل. استخدم أدوات تصحيح النتيجة بدل إعادة تشغيلها.",true);return;
+  }
   try{
    button.disabled=true;
    const competition=await activeMonthly();
