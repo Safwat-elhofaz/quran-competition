@@ -54,7 +54,7 @@
     },1000);}
     return result;
    };
-   parent.postMessage({source:"SAFWA_V4_ENGINE",type:"SAFWA_V4_ENGINE_READY"},"*");
+   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(()=>resumeDraft(),0);}\n   parent.postMessage({source:"SAFWA_V4_ENGINE",type:"SAFWA_V4_ENGINE_READY"},"*");
   })();`;
   d.body.appendChild(script);injected=true;
   status.textContent="اختبار الطالب: "+(config.studentName||"");
