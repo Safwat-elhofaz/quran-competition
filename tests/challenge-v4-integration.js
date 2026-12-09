@@ -12,13 +12,20 @@
    testType:active.test.test_type,scopeLabel:"",draftState:{}
   }},"*");
  }
+ function attemptDetails(attempt){
+  const data=attempt&&attempt.result_data;if(!data)return '';
+  const questions=Array.isArray(data.questions)?data.questions:[];
+  const rows=questions.map(q=>"<li><b>س"+esc(q.order??"")+" </b>"+esc(q.question??"")+" — الدرجة: "+esc(q.score??"—")+" — "+(q.done?"تمت الإجابة":"لم تتم الإجابة")+(q.deductions?" — الخصم: "+esc(JSON.stringify(q.deductions)):"")+"</li>").join('');
+  return "<details class='challenge-v4-result-details'><summary>تفاصيل نتيجة V4 · "+esc(data.grade||"")+"</summary><p>النطاق: "+esc(data.scope_label||"غير محدد")+" · الدرجة: "+esc(data.earned_score??"—")+"/"+esc(data.total_score??"—")+" · الأسئلة: "+esc(data.answered_count??0)+"/"+esc(data.question_count??0)+" · المدة: "+esc(data.duration_seconds??"—")+" ثانية</p>"+(rows?"<ol>"+rows+"</ol>":"<p>لا توجد تفاصيل أسئلة محفوظة.</p>")+"</details>";
+ }
  function injectLaunchButtons(test,html){
   const attempts=test.attempts||[];
   const first=attempts.find(a=>Number(a.attempt_number)===1);
   const second=attempts.find(a=>Number(a.attempt_number)===2);
   const launch=(n,exists)=>"<button type='button' class='secondary challenge-v4-launch' data-challenge-v4-test='"+test.id+"' data-challenge-v4-attempt='"+n+"'>"+(exists?"إعادة اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية"):"بدء اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية"))+"</button>";
   const controls=launch(1,!!first)+(test.extra_attempt_type?launch(2,!!second):"");
-  return html.replace("<button type='button' class='primary test-approve-btn'",controls+"<button type='button' class='primary test-approve-btn'");
+  const details=attemptDetails(first)+attemptDetails(second);const withDetails=details?html.replace('</div></details>',details+'</div></details>'):html;
+  return withDetails.replace("<button type='button' class='primary test-approve-btn'",controls+"<button type='button' class='primary test-approve-btn'");
  }
  const originalRender=window.renderAdminTestCard;
  if(typeof originalRender==="function"){
@@ -62,7 +69,7 @@
    if(Number(payload.attemptNumber)!==active.attemptNumber||payload.testId!==active.test.id)throw Error("معرّف الاختبار أو المحاولة لا يطابق الاختيار الحالي.");
    const percentage=Number(record.percentage);
    if(!Number.isFinite(percentage)||percentage<0||percentage>100)throw Error("نسبة نتيجة V4 غير صحيحة.");
-   const {data,error}=await db.rpc("admin_complete_v4_challenge_test_attempt",{
+   const {data,error}=await db.rpc("admin_complete_v4_challenge_test",{
     p_test_id:active.test.id,p_attempt_number:active.attemptNumber,p_percentage:percentage,p_result_data:record
    });
    if(error)throw error;
