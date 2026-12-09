@@ -42,7 +42,7 @@
     const t=totals(),g=gradeName(t.pct);
     const record={engine_version:"v4",student_name:student?.value||cfg.studentName||"",student_code:cfg.studentCode||"",test_type:document.getElementById("examType")?.value||"",scope_label:document.getElementById("desc")?.value||"",earned_score:Number(t.earned),total_score:Number(t.possible),percentage:Number(t.pct),grade:g,question_count:questions.length,answered_count:done.filter(Boolean).length,completed_at:new Date().toISOString(),exam_id:examId||null,exam_mode:safwaDailyMode?"الورد اليومي":(safwaComprehensiveMode?"الدوري الشامل":"الاختبار الأساسي"),ranges,pages,questions:(order||[]).map((qi,index)=>({order:index+1,question:questions[qi],done:!!done[index],deductions:deductions[qi]||null,seconds:qSecs[qi]||0,score:score(qi)})),duration_seconds:totalSecs(),audio:attachedAudioFile?{name:attachedAudioFile.name,type:attachedAudioFile.type,size:attachedAudioFile.size}:null};
     try{
-     const saved=await ask("SAFWA_V4_COMPLETE",{record,draftId:cfg.draftId,draftVersion:cfg.draftVersion,mode:cfg.mode||"independent"});
+     const saved=await ask("SAFWA_V4_COMPLETE",{record,draftId:cfg.draftId,draftVersion:cfg.draftVersion,mode:cfg.mode||"independent",testId:cfg.testId||null,attemptNumber:cfg.attemptNumber||null});
      if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;
      return originalFinish.apply(this,arguments);
     }catch(error){window.__safwaFinishing=false;toast("تعذر حفظ النتيجة على النظام. لم يتم إنهاء الاختبار أو حذف المسودة.");alert(error.message);return;}
