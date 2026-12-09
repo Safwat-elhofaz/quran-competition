@@ -65,7 +65,7 @@ function testFinalForAdmin(rows){
  const calc=test=>{const a=test.attempts||[],first=a.find(x=>Number(x.attempt_number)===1),second=a.find(x=>Number(x.attempt_number)===2),selected=test.extra_attempt_type?second:first;return {complete:!!test.approved_at&&!!first&&(!test.extra_attempt_type||!!second),value:selected?Number(selected.percentage):null}};
  const hv=hifz.map(calc),tv=tajweed.map(calc),hc=hifz.length>0&&hv.every(x=>x.complete&&x.value!==null),tc=tajweed.length>0&&tv.every(x=>x.complete&&x.value!==null);
  const hp=hc?hv.reduce((a,x)=>a+x.value,0)/hv.length:null,tp=tc?tv.reduce((a,x)=>a+x.value,0)/tv.length:null;
- const includeTajweed=tc,complete=hc&&(!required||tajweed.length===0||includeTajweed);
+ const includeTajweed=tc,complete=hc&&(!required||includeTajweed);
  const overall=complete?(includeTajweed?(hp+tp)/2:hp):null;
  const fmt=v=>v===null?"غير مكتملة":Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
  return {hifz:fmt(hp),tajweed:!tajweed.length&&!required?"غير مطلوب":fmt(tp),overall:fmt(overall),complete};
@@ -266,7 +266,7 @@ function renderArchivedStudentTests(rows){
  const hv=hifz.map(archivedTestFinal),tv=tajweed.map(archivedTestFinal);
  const hc=hifz.length>0&&hv.every(x=>x.complete&&x.value!==null),tc=tajweed.length>0&&tv.every(x=>x.complete&&x.value!==null);
  const hp=hc?hv.reduce((sum,x)=>sum+x.value,0)/hv.length:null,tp=tc?tv.reduce((sum,x)=>sum+x.value,0)/tv.length:null;
- const includeTajweed=tc,oc=hc&&(!required||tajweed.length===0||includeTajweed),op=oc?(includeTajweed?(hp+tp)/2:hp):null,fmt=v=>Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
+ const includeTajweed=tc,oc=hc&&(!required||includeTajweed),op=oc?(includeTajweed?(hp+tp)/2:hp):null,fmt=v=>Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
  const cards=rows.map(test=>{
   const name=test.test_type==="hifz"?"اختبار الحفظ "+test.test_number:"اختبار التجويد";
   const attempts=(test.attempts||[]).map(a=>"<div class='student-test-attempt'><span>"+(Number(a.attempt_number)===1?"المحاولة الأولى":"الفرصة الثانية")+"</span><b>"+fmt(a.percentage)+"</b></div>").join("");
