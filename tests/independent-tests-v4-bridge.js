@@ -42,6 +42,7 @@
       student_code: String(input.studentCode),
       test_type: String(input.testType || "غير محدد"),
       scope_label: String(input.scopeLabel || ""),
+      retest_of: input.retestOf || null,
       status: "draft",
       draft_state: input.draftState || {},
       draft_version: 1,
@@ -159,12 +160,6 @@
       scopeLabel: oldRecord.scope_label,
       draftState: initialDraftState,
       retestOf: oldRecord.id
-    }).then(async draft => {
-      // Link is set in a separate update to keep createDraft's common validation path.
-      const linked = await db.from(TABLE).update({ retest_of: oldRecord.id })
-        .eq("id", draft.id).eq("status", "draft").select("*").single();
-      if (linked.error) throw linked.error;
-      return linked.data;
     });
   }
 
