@@ -21,7 +21,7 @@
   const script=d.createElement("script");
   script.textContent=`(function(){
    const cfg=${JSON.stringify(config)};
-   // Allow library preparation before the exam; once the exam screen opens, only local content is allowed.
+   // Prefer cached Mushaf content, and fetch missing Quran data online on first use.
    const examActive=()=>{const setup=document.getElementById("setup"),exam=document.getElementById("exam");return !!(setup&&exam&&setup.classList.contains("hidden")&&!exam.classList.contains("hidden"));};
    const nativeFetch=window.fetch.bind(window);
    // V4 runs online inside the Safwa site. Missing Quran pages are fetched once and cached locally.
