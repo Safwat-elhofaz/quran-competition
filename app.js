@@ -1179,7 +1179,7 @@ $("achievementAwardAdminStudent").addEventListener("click",async e=>{
 });
 
 async function loadAdminStudentProfile(id){
- adminStudentEntriesLoading=true;adminStudentEntries=null;adminStudentCards=[];renderStudentManagement();
+ adminStudentEntriesLoading=true;adminStudentEntries=null;adminStudentCards=[];adminIndependentTests=[];renderStudentManagement();
  try{
   const r=await db.from("point_entries").select("created_at,points_delta,entry_type,previous_total,new_total,adjustment_reason,competition_id,weekly_challenge_id").eq("student_id",id).order("created_at",{ascending:true});
   if(r.error)throw r.error;
