@@ -102,7 +102,7 @@
     },1000);}
     return result;
    };
-   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(async()=>{await resumeDraft();if(cfg.mode==="challenge"&&typeField){typeField.value=cfg.testType;typeField.disabled=true;}},0);}else{localStorage.removeItem("safwa_exam_draft_v1");}
+   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(async()=>{await resumeDraft();if(cfg.draftState.audio&&!attachedAudioFile)toast("تنبيه: ملف التسجيل الصوتي غير موجود على هذا الجهاز. التسجيل الأصلي محفوظ على الجهاز الذي أُرفق منه فقط؛ أعد إرفاقه قبل إنهاء الاختبار.",7000);if(cfg.mode==="challenge"&&typeField){typeField.value=cfg.testType;typeField.disabled=true;}},0);}else{localStorage.removeItem("safwa_exam_draft_v1");}
    parent.postMessage({source:"SAFWA_V4_ENGINE",type:"SAFWA_V4_ENGINE_READY"},"*");
   })();`;
   d.body.appendChild(script);injected=true;
