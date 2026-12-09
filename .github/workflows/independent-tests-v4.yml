@@ -25,7 +25,7 @@ jobs:
             exit 0
           fi
           sudo apt-get update
-          sudo apt-get install -y poppler-utils webp
+          sudo apt-get install -y poppler-utils webp imagemagick
           git clone --depth 1 https://github.com/MushafAlMadinahVector/MushafAlMadinahVector.git /tmp/mushaf-source
           test "$(find /tmp/mushaf-source/quran-pages -maxdepth 1 -type f -name '*_Hafs39__DM.ai' | wc -l)" -eq 604
           mkdir -p dist/safwa-mushaf/pages
@@ -37,17 +37,23 @@ jobs:
             src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
             prefix="/tmp/mushaf-page-${page}-$"
             png="${prefix}.png"
+            flat="${prefix}-white.png"
             out="$MUSHAF_OUTPUT/${page}.webp"
             echo "Rendering PDF-backed Mushaf page $page"
             test -s "$src"
             timeout 60s pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 -singlefile "$src" "$prefix"
             test -s "$png"
-            cwebp -quiet -q 88 -m 4 "$png" -o "$out"
+            # PDF pages contain transparent white backgrounds; flatten them to opaque white.
+            magick "$png" -background white -alpha remove -alpha off -depth 8 "$flat"
+            test -s "$flat"
+            cwebp -quiet -q 95 -m 6 "$flat" -o "$out"
             test -s "$out"
-            rm -f "$png"
+            channels=$(identify -format "%[channels]" "$out")
+            [[ "$channels" == "srgb" ]]
+            rm -f "$png" "$flat"
             echo "Finished Mushaf page $page"
           ' _ '{}'
-          test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 604
+          test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '[0-9][0-9][0-9].webp' | wc -l)" -eq 604
           (cd dist/safwa-mushaf/pages && sha256sum *.webp > SHA256SUMS.txt)
           cat > dist/safwa-mushaf/NOTICE.txt <<'EOF'
           Copyright © King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah.
@@ -57,11 +63,11 @@ jobs:
           Digital usage rights and permitted digital uses: https://qurancomplex.gov.sa/mushaf-printing
           Vector mirror: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
           EOF
-          printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":88}\n' > dist/safwa-mushaf/manifest.json
+          printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":95,"background":"opaque-white"}\n' > dist/safwa-mushaf/manifest.json
       - name: Upload offline Mushaf pack
         uses: actions/upload-artifact@v4
         with:
           name: safwa-mushaf-hafs39-604-pages
           path: dist/safwa-mushaf/
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 30
