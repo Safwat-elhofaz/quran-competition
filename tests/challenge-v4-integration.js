@@ -9,7 +9,7 @@
   f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
    mode:"challenge",testId:active.test.id,attemptNumber:active.attemptNumber,
    studentId:active.test.student_id,studentName:active.test.student_name,studentCode:active.test.student_code,
-   testType:active.test.test_type,scopeLabel:"",draftState:{}
+   testType:active.test.test_type==="hifz"?"سرد":"تجويد",scopeLabel:"",draftState:{}
   }},"*");
  }
  function attemptDetails(attempt){
