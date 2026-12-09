@@ -638,7 +638,7 @@ let activeIndependentDraft=null;
 let independentRunnerReady=false;
 let selectedIndependentStudentId=null;
 let independentPersistenceQueue=Promise.resolve();
-function normalizeIndependentCode(value){return String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\\s+/g,"").toLowerCase();}
+function normalizeIndependentCode(value){return String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\s+/g,"").toLowerCase();}
 function renderIndependentStudentSearch(){
  const input=$("independentTestStudentSearch"),results=$("independentTestStudentResults"),chosen=$("independentTestStudentChosen");
  if(!input||!results||!chosen)return;
