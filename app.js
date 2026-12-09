@@ -637,6 +637,15 @@ function populateIndependentStudentPicker(){
  select.innerHTML='<option value="">اختَر الطالب لبدء اختبار مستقل</option>'+(dashboardStudents||[]).filter(s=>s.is_active!==false).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+' — '+esc(s.student_code)+'</option>').join("");
  if((dashboardStudents||[]).some(s=>s.id===selected))select.value=selected;
 }
+function ensureIndependentTestRunner(){
+ if($("independentTestRunner"))return;
+ const overlay=document.createElement("div");
+ overlay.id="independentTestRunner";overlay.className="independent-test-runner hidden";
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","independentTestRunnerTitle");
+ overlay.innerHTML='<header class="independent-test-runner-head"><strong id="independentTestRunnerTitle">اختبار V4</strong><button type="button" id="closeIndependentTestRunner" class="secondary">إغلاق الاختبار</button></header><iframe id="independentTestRunnerFrame" title="محرك اختبارات صفوة الحفاظ V4" src="about:blank"></iframe>';
+ document.body.append(overlay);
+}
+ensureIndependentTestRunner();
 async function openIndependentRunner(draft){
  activeIndependentDraft=draft;independentRunnerReady=false;
  $("independentTestRunnerTitle").textContent="اختبار مستقل — "+(draft.student_name||"");
