@@ -39,3 +39,10 @@ test("result edits validate the record shape and refresh its update timestamp", 
 test("search neutralizes PostgREST filter syntax characters", () => {
   assert.ok(bridge.includes('replace(/[,%()_*]/g, " ")'));
 });
+
+test("editing earned and total score recalculates the stored percentage consistently", () => {
+  assert.match(bridge, /const normalized = \{ \.\.\.resultData, earned_score: earned, total_score: total, percentage \}/);
+  assert.match(bridge, /percentage = Number\(\(earned \/ total \* 100\)\.toFixed\(2\)\)/);
+  assert.match(bridge, /earned > total/);
+  assert.match(bridge, /result_data: normalized/);
+});
