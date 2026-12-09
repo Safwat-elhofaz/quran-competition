@@ -51,8 +51,8 @@
    let syncTimer=null;
    draftSave=function(){
     const result=originalDraftSave.apply(this,arguments);
-    if(cfg.draftId){clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{
-     try{const raw=localStorage.getItem("safwa_exam_draft_v1");if(!raw)return;const saved=await ask("SAFWA_V4_DRAFT",{draftId:cfg.draftId,draftVersion:cfg.draftVersion,state:JSON.parse(raw)});if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;}
+    if(cfg.draftId||cfg.mode==="challenge"){clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{
+     try{const raw=localStorage.getItem("safwa_exam_draft_v1");if(!raw)return;const saved=await ask("SAFWA_V4_DRAFT",{draftId:cfg.draftId||null,draftVersion:cfg.draftVersion,testId:cfg.testId||null,attemptNumber:cfg.attemptNumber||null,mode:cfg.mode||"independent",state:JSON.parse(raw)});if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;}
      catch(error){toast("تعذر مزامنة المسودة مع لوحة الإدارة: "+error.message,5000);}
     },1000);}
     return result;
