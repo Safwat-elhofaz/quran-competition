@@ -25,7 +25,7 @@ jobs:
             exit 0
           fi
           sudo apt-get update
-          sudo apt-get install -y inkscape webp
+          sudo apt-get install -y poppler-utils webp
           git clone --depth 1 https://github.com/MushafAlMadinahVector/MushafAlMadinahVector.git /tmp/mushaf-source
           test "$(find /tmp/mushaf-source/quran-pages -maxdepth 1 -type f -name '*_Hafs39__DM.ai' | wc -l)" -eq 604
           mkdir -p dist/safwa-mushaf/pages
@@ -35,13 +35,14 @@ jobs:
             set -euo pipefail
             page=$(printf "%03d" "$1")
             src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
-            png="/tmp/mushaf-page-${page}-$.png"
+            prefix="/tmp/mushaf-page-${page}-$"
+            png="${prefix}.png"
             out="$MUSHAF_OUTPUT/${page}.webp"
-            echo "Rendering Mushaf page $page"
+            echo "Rendering PDF-backed Mushaf page $page"
             test -s "$src"
-            timeout 120s inkscape "$src" --export-type=png --export-width=1400 --export-filename="$png"
+            timeout 60s pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 -singlefile "$src" "$prefix"
             test -s "$png"
-            cwebp -quiet -q 88 -m 6 "$png" -o "$out"
+            cwebp -quiet -q 88 -m 4 "$png" -o "$out"
             test -s "$out"
             rm -f "$png"
             echo "Finished Mushaf page $page"
