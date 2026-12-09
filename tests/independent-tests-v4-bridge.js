@@ -175,6 +175,7 @@
       studentId: oldRecord.student_id,
       studentName: oldRecord.student_name,
       studentCode: oldRecord.student_code,
+      studentGroup: oldRecord.student_group || "غير محددة",
       testType: oldRecord.test_type,
       scopeLabel: oldRecord.scope_label,
       draftState: initialDraftState,
