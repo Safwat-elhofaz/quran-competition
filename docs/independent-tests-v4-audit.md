@@ -44,9 +44,18 @@ The supplied Library HTML file `نظام-اختبارات-صفوة-الحفاظ-
 
 - Added `supabase/migrations/20261209120000_add_independent_tests_v4.sql` on this feature branch. It creates a separate `public.independent_tests` table with draft/completed/cancelled states, V4 draft/result JSON, student name/code snapshots, admin attribution, result summary fields, indexes, RLS, and a draft version counter for optimistic concurrency.
 - The migration does not alter `student_tests`, `student_test_attempts`, challenge assignment functions, approval logic, or challenge archives.
-- Copied the supplied V4 HTML into `tests/engine-v4.original.html` on this feature branch as a preserved source snapshot. The repository copy is 335,964 Unicode characters and retains the original `finish()` and `safwa_exam_draft_v1` implementation markers.
+- Copied the supplied V4 HTML into `tests/engine-v4.original.html` on this feature branch as a preserved source snapshot. The supplied file is 362,823 bytes / 2,314 lines (335,964 Unicode characters); its SHA-256 is `1cbe3cea725899f64a0e82fdad4f560c3e98d293e6dd17e391b5bd546af2bd1a`. The repository copy retains the original `finish()` and `safwa_exam_draft_v1` implementation markers.
 - The migration has **not** been applied to the live Supabase project.
+- Added `tests/engine-v4-contract.test.mjs` with Node test-runner checks for the original engine lifecycle functions, local draft/history keys, scoring/grading entry points, and known external Quran dependencies. This is a baseline guard only; it does not claim the engine is integrated.
 - No production application behavior or deployment has been changed yet.
+
+## Current verified V4 execution path
+
+- The exam completion path computes `totals()`, obtains `gradeName()`, writes the existing local activity log, calls `saveResult(name, totals, grade)`, then renders the result view.
+- `saveResult()` writes only a compact summary into `localStorage.safwa_students`; the full question-by-question detail is already assembled in the activity log record inside `finish()`. A server bridge therefore needs the full final record, not only the three arguments passed to `saveResult()`.
+- `draftSave()` serializes the current exam state (ranges, pages, questions, deductions, order, current question, completion flags, timings, student, type, and other settings) to `safwa_exam_draft_v1`. `resumeDraft()` restores that payload. Shared drafts must preserve this exact state shape and must not replace V4's resume flow.
+- `finish()` clears the local draft before calculating/rendering the final result. The host integration must only mark a server-side draft completed after the result payload has been durably accepted; otherwise a transient network failure could lose the only resumable copy.
+- The V4 source exposes multiple external Quran paths and selectable sources. A hosted exam mode must force internal assets and block external requests at the source-selection and fetch layers, not merely hide the source button.
 
 ## Remaining integration blockers
 
