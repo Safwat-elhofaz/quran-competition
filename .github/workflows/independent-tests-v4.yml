@@ -1,5 +1,6 @@
 name: Independent V4 integration checks
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/independent-tests-v4-integration
@@ -15,3 +16,50 @@ jobs:
         with:
           node-version: 20
       - run: node --test tests/*.test.mjs
+
+  build-mushaf-pack:
+    if: contains(github.event.head_commit.message, '[build-mushaf-pack]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Install vector and image converters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y inkscape webp
+      - name: Fetch the 604-page KFGQPC Hafs39 vector mirror
+        run: |
+          git clone --depth 1 https://github.com/MushafAlMadinahVector/MushafAlMadinahVector.git /tmp/mushaf-source
+          test "$(find /tmp/mushaf-source/quran-pages -maxdepth 1 -type f -name '*_Hafs39__DM.ai' | wc -l)" -eq 604
+      - name: Render optimized pages
+        run: |
+          mkdir -p dist/safwa-mushaf/pages
+          for n in $(seq -w 1 604); do
+            page=$(printf '%03d' "$((10#$n))")
+            src="/tmp/mushaf-source/quran-pages/${page}___Hafs39__DM.ai"
+            png="/tmp/mushaf-page-${page}.png"
+            out="dist/safwa-mushaf/pages/${page}.webp"
+            test -s "$src"
+            inkscape "$src" --export-type=png --export-width=1400 --export-filename="$png"
+            test -s "$png"
+            cwebp -quiet -q 88 -m 6 "$png" -o "$out"
+            test -s "$out"
+            rm -f "$png"
+          done
+          test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 604
+          (cd dist/safwa-mushaf/pages && sha256sum *.webp > SHA256SUMS.txt)
+          cat > dist/safwa-mushaf/NOTICE.txt <<'EOF'
+Copyright © King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah.
+Edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.
+The Quran content must not be modified.
+Official source: https://dm.qurancomplex.gov.sa/
+Digital usage rights: https://dm.qurancomplex.gov.sa/rights/
+Vector mirror used for this build: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
+EOF
+          printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":88}\n' > dist/safwa-mushaf/manifest.json
+      - name: Upload offline page pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: safwa-mushaf-hafs39-604-pages
+          path: dist/safwa-mushaf/
+          if-no-files-found: error
+          retention-days: 30
