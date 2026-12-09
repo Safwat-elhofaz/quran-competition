@@ -62,6 +62,26 @@
   const f=frame();if(!f||event.source!==f.contentWindow||!window.__safwaChallengeV4Active)return;
   const message=event.data;if(!message||message.source!=="SAFWA_V4_HOST")return;
   if(message.type==="SAFWA_V4_READY"){ready=true;sendInit();return;}
+  if(message.type==="SAFWA_V4_DRAFT"){
+   try{
+    const payload=message.payload||{};
+    if(!active||payload.mode!=="challenge"||payload.testId!==active.test.id||Number(payload.attemptNumber)!==active.attemptNumber)throw Error("المسودة لا تطابق الاختبار والمحاولة المحددين.");
+    const {data,error}=await db.rpc("admin_save_v4_challenge_test_draft",{
+     p_test_id:active.test.id,p_attempt_number:active.attemptNumber,
+     p_expected_version:Number(payload.draftVersion)||1,p_draft_state:payload.state||{}
+    });
+    if(error)throw error;
+    const draftVersion=Number(data?.draftVersion);
+    if(!Number.isInteger(draftVersion))throw Error("لم يرجع النظام رقم إصدار المسودة.");
+    active.test.v4_drafts=active.test.v4_drafts||{};
+    active.test.v4_drafts[String(active.attemptNumber)]={version:draftVersion,state:payload.state||{}};
+    f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:message.requestId,ok:true,payload:{draftVersion}},"*");
+   }catch(error){
+    f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:message.requestId,ok:false,error:error.message},"*");
+    msg("testAdminMessage","تعذر حفظ مسودة الاختبار: "+error.message,true);
+   }
+   return;
+  }
   if(message.type!=="SAFWA_V4_COMPLETE")return;
   try{
    const payload=message.payload||{},record=payload.record||{};
