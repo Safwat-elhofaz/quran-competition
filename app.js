@@ -614,7 +614,8 @@ $("independentTestManagementList")?.addEventListener("click",async event=>{
  if(resume){const row=independentTestRows.find(x=>x.id===resume.dataset.independentResume);if(row)await openIndependentRunner(row);return}
  if(cancel){const row=independentTestRows.find(x=>x.id===cancel.dataset.independentCancel);if(!row)return;if(!confirm("إلغاء هذه المسودة؟ لن تدخل ضمن الاختبارات المكتملة."))return;try{await window.SafwaIndependentTests.cancelDraft(db,row.id);await loadIndependentTestManagement()}catch(error){msg("independentTestManagementMessage",error.message,true)}}
 });
-\nasync function loadIndependentTestManagement(){
+
+async function loadIndependentTestManagement(){
  const host=$("independentTestManagementList");if(!host)return;
  host.innerHTML='<p class="muted-note">جاري تحميل الاختبارات المستقلة...</p>';
  try{
@@ -708,7 +709,8 @@ window.addEventListener("message",async event=>{
  }
 });
 
-\nfunction setupAdminWorkspace(){
+
+function setupAdminWorkspace(){
  const root=$("adminView");
  if(!root||root.dataset.workspaceReady==="true")return;
  root.dataset.workspaceReady="true";
@@ -726,7 +728,8 @@ window.addEventListener("message",async event=>{
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
-  {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},\n  {key:"independentTests",title:"الاختبارات المستقلة",hint:"سجل مستقل لكل اختبارات الطلاب",match:"إدارة الاختبارات المستقلة",icon:"clipboard-list"},
+  {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
+  {key:"independentTests",title:"الاختبارات المستقلة",hint:"سجل مستقل لكل اختبارات الطلاب",match:"إدارة الاختبارات المستقلة",icon:"clipboard-list"},
   {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"},
   {key:"archive",title:"أرشيف تحدي الصفوة",hint:"الدورات والنتائج السابقة",match:"أرشيف تحدي الصفوة",icon:"archive"}
  ];
@@ -819,7 +822,8 @@ window.addEventListener("message",async event=>{
   if(key==="groups")renderAdminGroupsPage();
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
-  if(key==="tests")loadAdminTestLists();\n  if(key==="independentTests")loadIndependentTestManagement();
+  if(key==="tests")loadAdminTestLists();
+  if(key==="independentTests")loadIndependentTestManagement();
   window.scrollTo({top:0,behavior:"smooth"});
  }
  root.addEventListener("click",e=>{const b=e.target.closest("[data-go-admin-page]");if(b){e.preventDefault();activate(b.dataset.goAdminPage)}});
