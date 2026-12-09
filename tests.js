@@ -76,7 +76,7 @@ function renderAdminTestCard(test){
  else if(test.extra_attempt_type)extra="<p class='test-extra-kind'>الفرصة الإضافية: "+esc(extraType)+"</p>"+input(2,second,false);
  const ready=!!first&&(!test.extra_attempt_type||!!second),name=testTypeName(test.test_type)+(test.test_type==="hifz"?" رقم "+test.test_number:"");
  const remove="<button type='button' class='history-btn test-remove-assignment' data-test-remove='"+test.id+"' data-test-has-attempts='"+(attempts.length>0?"true":"false")+"'>إلغاء إسناد الاختبار</button>";
- return "<details class='test-admin-card test-individual-test'><summary class='test-admin-title'><b>"+name+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"بانتظار الاعتماد")+" · تفاصيل</span></summary><div class='test-admin-card-body'>"+input(1,first,!!test.extra_attempt_type)+extra+"<button type='button' class='primary test-approve-btn' data-test-approve='"+test.id+"' "+(!ready||test.approved_at?"disabled":"")+">اعتماد نتيجة الاختبار</button>"+remove+"</div></details>";
+ return "<details class='test-admin-card test-individual-test' data-test-card-id='"+esc(test.id)+"'><summary class='test-admin-title'><b>"+name+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"بانتظار الاعتماد")+" · تفاصيل</span></summary><div class='test-admin-card-body'>"+input(1,first,!!test.extra_attempt_type)+extra+"<button type='button' class='primary test-approve-btn' data-test-approve='"+test.id+"' "+(!ready||test.approved_at?"disabled":"")+">اعتماد نتيجة الاختبار</button>"+remove+"</div></details>";
 }
 function renderAdminStudentGroup(rows){
  rows.sort((a,b)=>a.test_type===b.test_type?(Number(a.test_number||0)-Number(b.test_number||0)):a.test_type==="hifz"?-1:1);
@@ -198,6 +198,15 @@ $("testFinalRankingDownload")?.addEventListener("click",()=>{
 });
 async function handleAdminTestAction(e){
  const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve]");if(!b)return;
+ const studentGroup=b.closest("[data-test-student-group]"),studentGroupId=studentGroup?.dataset.testStudentGroup||null;
+ const testCard=b.closest("[data-test-card-id]"),testCardId=testCard?.dataset.testCardId||null;
+ const preserveStudentPanel=()=>{
+  if(!studentGroupId)return;
+  const group=Array.from($("hifzTestAdminList")?.querySelectorAll("[data-test-student-group]")||[]).find(el=>el.dataset.testStudentGroup===studentGroupId);
+  if(!group)return;
+  group.open=true;
+  if(testCardId){const card=Array.from(group.querySelectorAll("[data-test-card-id]")).find(el=>el.dataset.testCardId===testCardId);if(card)card.open=true;}
+ };
  try{
   b.disabled=true;
   if(b.hasAttribute("data-test-remove")){
@@ -223,6 +232,7 @@ async function handleAdminTestAction(e){
    msg("testAdminMessage","تم اعتماد الاختبار.");
   }
   await loadAdminTestLists();
+  preserveStudentPanel();
  }catch(error){msg("testAdminMessage","تعذر تنفيذ العملية: "+error.message,true)}
  finally{b.disabled=false}
 }
