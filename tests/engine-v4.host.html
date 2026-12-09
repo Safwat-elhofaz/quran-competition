@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اختبار صفوة الحفاظ V4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#172b25;font-family:Tahoma,Arial,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#123b32;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:15px}#hostStatus{font-size:12px;color:#f4dfaa}
+iframe{display:block;width:100%;height:calc(100dvh - 48px);border:0;background:#fff}
+</style>
+</head>
+<body>
+<header><strong>اختبارات صفوة الحفاظ — V4</strong><span id="hostStatus">جاري تجهيز الاختبار…</span></header>
+<iframe id="engine" title="محرك الاختبارات V4" src="./engine-v4.original.html"></iframe>
+<script>
+(function(){
+ "use strict";
+ const frame=document.getElementById("engine"),status=document.getElementById("hostStatus");
+ let config=null,ready=false,finishPending=false,draftTimer=null,requestNo=0;
+ const pending=new Map();
+ function send(type,payload){
+  return new Promise((resolve,reject)=>{
+   const requestId="v4-"+(++requestNo);
+   const timer=setTimeout(()=>{pending.delete(requestId);reject(new Error("انتهت مهلة الاتصال بلوحة الإدارة."));},15000);
+   pending.set(requestId,{resolve,reject,timer});
+   window.parent.postMessage({source:"SAFWA_V4_HOST",type,requestId,payload},"*");
+  });
+ }
+ function answer(message){
+  const item=pending.get(message.requestId);if(!item)return;
+  clearTimeout(item.timer);pending.delete(message.requestId);
+  if(message.ok)item.resolve(message.payload);else item.reject(new Error(message.error||"تعذر حفظ بيانات الاختبار."));
+ }
+ function attachEngine(){
+  const w=frame.contentWindow;
+  if(!w||!w.document)return;
+  const student=w.document.getElementById("student");
+  if(config&&student){student.value=config.studentName||"";student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));}
+  const originalFinish=w.finish;
+  if(typeof originalFinish==="function"&&!originalFinish.__safwaWrapped){
+   const wrapped=async function(){
+    if(finishPending)return;
+    finishPending=true;status.textContent="جاري حفظ النتيجة على النظام…";
+    try{
+     const t=w.totals(),grade=w.gradeName(t.pct);
+     const record={engine_version:"v4",student_name:student?.value||config?.studentName||"",student_code:config?.studentCode||"",test_type:w.document.getElementById("examType")?.value||"",scope_label:w.document.getElementById("desc")?.value||"",earned_score:Number(t.earned),total_score:Number(t.possible),percentage:Number(t.pct),grade,question_count:Array.isArray(w.questions)?w.questions.length:0,answered_count:Array.isArray(w.done)?w.done.filter(Boolean).length:0,completed_at:new Date().toISOString(),exam_id:w.examId||null,exam_mode:w.safwaDailyMode?"الورد اليومي":(w.safwaComprehensiveMode?"الدوري الشامل":"الاختبار الأساسي"),ranges:w.ranges||[],pages:w.pages||[],questions:(w.order||[]).map((qi,index)=>({order:index+1,question:w.questions?.[qi]||null,done:!!w.done?.[index],deductions:w.deductions?.[qi]||null,seconds:w.qSecs?.[qi]||0,score:typeof w.score==="function"?w.score(qi):null})),duration_seconds:typeof w.totalSecs==="function"?w.totalSecs():null};
+     await send("SAFWA_V4_COMPLETE",{record, draftId:config.draftId,draftVersion:config.draftVersion,mode:config.mode||"independent"});
+     status.textContent="تم حفظ النتيجة — جاري عرض الشهادة…";
+     return originalFinish.apply(this,arguments);
+    }catch(error){status.textContent="تعذر حفظ النتيجة؛ الاختبار لم يُنهَ.";finishPending=false;alert(error.message+"\nلم يتم اعتماد النتيجة.");}
+   };
+   wrapped.__safwaWrapped=true;w.finish=wrapped;
+  }
+  const originalDraftSave=w.draftSave;
+  if(typeof originalDraftSave==="function"&&!originalDraftSave.__safwaWrapped){
+   const wrappedDraft=function(){
+    const result=originalDraftSave.apply(this,arguments);
+    if(config?.draftId){
+     clearTimeout(draftTimer);
+     draftTimer=setTimeout(async()=>{
+      try{
+       const raw=w.localStorage.getItem("safwa_exam_draft_v1");
+       if(raw)await send("SAFWA_V4_DRAFT",{draftId:config.draftId,draftVersion:config.draftVersion,state:JSON.parse(raw)});
+       status.textContent="تم حفظ تقدم الاختبار.";
+      }catch(error){status.textContent="تعذر مزامنة المسودة: "+error.message;}
+     },900);
+    }
+    return result;
+   };
+   wrappedDraft.__safwaWrapped=true;w.draftSave=wrappedDraft;
+  }
+  status.textContent=config?"اختبار الطالب: "+(config.studentName||""):"المحرك جاهز — في انتظار بيانات لوحة الإدارة.";
+ }
+ window.addEventListener("message",event=>{
+  const m=event.data;if(!m||typeof m!=="object")return;
+  if(m.source==="SAFWA_V4_PARENT"&&m.type==="SAFWA_V4_INIT"){config=m.payload||{};ready=true;if(frame.contentDocument?.readyState==="complete")attachEngine();return;}
+  if(m.source==="SAFWA_V4_PARENT"&&m.type==="SAFWA_V4_ACK"){answer(m);return;}
+ });
+ frame.addEventListener("load",()=>{if(ready)attachEngine();});
+ window.parent.postMessage({source:"SAFWA_V4_HOST",type:"SAFWA_V4_READY"},"*");
+})();
+</script>
+</body>
+</html>
