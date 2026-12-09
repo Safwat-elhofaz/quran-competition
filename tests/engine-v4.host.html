@@ -100,22 +100,81 @@
     });
    }
    const student=document.getElementById("student");
-   if(student){student.value=cfg.studentName||"";student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));const setup=document.getElementById("setup"),anchor=student.closest(".grid");if(cfg.mode==="independent"&&setup&&anchor&&!document.getElementById("safwaLinkedStudentCard")){const card=document.createElement("section");card.id="safwaLinkedStudentCard";card.style.cssText="margin:10px 0 14px;padding:13px 15px;border:1px solid #d8c99b;border-radius:13px;background:#fffaf0;color:#263b31";const safe=v=>String(v||"—").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));card.innerHTML="<b style='display:block;margin-bottom:7px'>بيانات الطالب المرتبط بالاختبار</b><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px'><span>الاسم: <strong>"+safe(cfg.studentName)+"</strong></span><span>الكود: <strong>"+safe(cfg.studentCode)+"</strong></span><span>المجموعة: <strong>"+safe(cfg.studentGroup||"غير محددة")+"</strong></span></div><small style='display:block;margin-top:7px;color:#68766d'>البيانات مرتبطة بسجل الاختبار المستقل وملف الطالب على الموقع.</small>";anchor.parentNode.insertBefore(card,anchor);}}
+   function applyLinkedStudent(){if(!student||cfg.mode!=="independent")return;const linkedName=cfg.studentName||cfg.linkedStudent?.name||"";if(linkedName){student.value=linkedName;student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));}}
+   if(student){
+    if(cfg.mode==="independent"){
+     const valueDescriptor=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+     if(valueDescriptor?.get&&valueDescriptor?.set){try{Object.defineProperty(student,"value",{configurable:true,get(){return valueDescriptor.get.call(this);},set(value){valueDescriptor.set.call(this,cfg.studentName||cfg.linkedStudent?.name||value||"");}});}catch(e){}}
+    }
+    applyLinkedStudent();
+    const setup=document.getElementById("setup"),anchor=student.closest(".grid");
+    if(cfg.mode==="independent"&&setup&&anchor&&!document.getElementById("safwaLinkedStudentCard")){
+     const card=document.createElement("section");card.id="safwaLinkedStudentCard";card.style.cssText="margin:10px 0 14px;padding:13px 15px;border:1px solid #d8c99b;border-radius:13px;background:#fffaf0;color:#263b31";
+     const safe=v=>String(v||"—").replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+     card.innerHTML="<b style='display:block;margin-bottom:7px'>بيانات الطالب المرتبط بالاختبار</b><div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px'><span>الاسم: <strong>"+safe(cfg.studentName||cfg.linkedStudent?.name)+"</strong></span><span>الكود: <strong>"+safe(cfg.studentCode||cfg.linkedStudent?.code)+"</strong></span><span>المجموعة: <strong>"+safe(cfg.studentGroup||cfg.linkedStudent?.group||"غير محددة")+"</strong></span></div><small style='display:block;margin-top:7px;color:#68766d'>البيانات مرتبطة بسجل الاختبار المستقل وملف الطالب على الموقع.</small>";
+     anchor.parentNode.insertBefore(card,anchor);
+    }
+    if(cfg.mode==="independent"&&typeof resumeDraft==="function"){
+     const originalResumeDraft=resumeDraft;
+     resumeDraft=async function(){const result=await originalResumeDraft.apply(this,arguments);applyLinkedStudent();return result;};
+    }
+    document.addEventListener("click",event=>{if(cfg.mode==="independent"&&event.target.closest("button"))applyLinkedStudent();},true);
+   }
    const scopeField=document.getElementById("desc"),typeField=document.getElementById("examType");
    if(scopeField&&cfg.scopeLabel)scopeField.value=cfg.scopeLabel;
    if(typeField&&cfg.testType&&cfg.testType!=="غير محدد"&&Array.from(typeField.options).some(o=>o.value===cfg.testType)){typeField.value=cfg.testType;if(cfg.mode==="challenge")typeField.disabled=true;}
    const originalFinish=finish;
+   let completionPromise=null;
+   let completionRetryCount=0;
+   function buildFinalRecord(){
+    const t=totals(),g=gradeName(t.pct);
+    return {engine_version:"v4",student_name:student?.value||cfg.studentName||cfg.linkedStudent?.name||"",student_code:cfg.studentCode||cfg.linkedStudent?.code||"",student_group:cfg.studentGroup||cfg.linkedStudent?.group||"",test_type:document.getElementById("examType")?.value||"",scope_label:document.getElementById("desc")?.value||"",earned_score:Number(t.earned),total_score:Number(t.possible),percentage:Number(t.pct),grade:g,question_count:questions.length,answered_count:done.filter(Boolean).length,completed_at:new Date().toISOString(),exam_id:examId||null,exam_mode:safwaDailyMode?"الورد اليومي":(safwaComprehensiveMode?"الدوري الشامل":"الاختبار الأساسي"),ranges,pages,questions:(order||[]).map((qi,index)=>({order:index+1,question:questions[qi],done:!!done[index],deductions:deductions[qi]||null,seconds:qSecs[qi]||0,score:score(qi)})),duration_seconds:totalSecs(),audio:attachedAudioFile?{name:attachedAudioFile.name,type:attachedAudioFile.type,size:attachedAudioFile.size}:null};
+   }
+   async function persistFinalResult(){
+    if(completionPromise)return completionPromise;
+    const record=buildFinalRecord();
+    completionPromise=(async()=>{
+     const saved=await ask("SAFWA_V4_COMPLETE",{record,draftId:cfg.draftId,draftVersion:cfg.draftVersion,mode:cfg.mode||"independent",testId:cfg.testId||null,attemptNumber:cfg.attemptNumber||null});
+     if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;
+     window.__safwaV4Completed=true;
+     return saved;
+    })();
+    try{return await completionPromise;}catch(error){completionPromise=null;throw error;}
+   }
    finish=async function(){
     if(window.__safwaFinishing)return;
     window.__safwaFinishing=true;
-    const t=totals(),g=gradeName(t.pct);
-    const record={engine_version:"v4",student_name:student?.value||cfg.studentName||"",student_code:cfg.studentCode||"",test_type:document.getElementById("examType")?.value||"",scope_label:document.getElementById("desc")?.value||"",earned_score:Number(t.earned),total_score:Number(t.possible),percentage:Number(t.pct),grade:g,question_count:questions.length,answered_count:done.filter(Boolean).length,completed_at:new Date().toISOString(),exam_id:examId||null,exam_mode:safwaDailyMode?"الورد اليومي":(safwaComprehensiveMode?"الدوري الشامل":"الاختبار الأساسي"),ranges,pages,questions:(order||[]).map((qi,index)=>({order:index+1,question:questions[qi],done:!!done[index],deductions:deductions[qi]||null,seconds:qSecs[qi]||0,score:score(qi)})),duration_seconds:totalSecs(),audio:attachedAudioFile?{name:attachedAudioFile.name,type:attachedAudioFile.type,size:attachedAudioFile.size}:null};
     try{
-     const saved=await ask("SAFWA_V4_COMPLETE",{record,draftId:cfg.draftId,draftVersion:cfg.draftVersion,mode:cfg.mode||"independent",testId:cfg.testId||null,attemptNumber:cfg.attemptNumber||null});
-     if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;
-     return originalFinish.apply(this,arguments);
-    }catch(error){window.__safwaFinishing=false;toast("تعذر حفظ النتيجة على النظام. لم يتم إنهاء الاختبار أو حذف المسودة.");alert(error.message);return;}
+     applyLinkedStudent();
+     if(cfg.mode==="challenge"){
+      await persistFinalResult();
+      return originalFinish.apply(this,arguments);
+     }
+     const output=originalFinish.apply(this,arguments);
+     await persistFinalResult();
+     return output;
+    }catch(error){
+     window.__safwaFinishing=false;
+     toast("ظهرت النتيجة لكن تعذر تأكيد حفظها في قاعدة بيانات الموقع. حاول مرة أخرى من نفس الاختبار.");
+     alert("تعذر حفظ النتيجة في سجل الموقع: "+error.message);
+     return;
+    }
    };
+   // Fallback: if V4 displays its final result without invoking the wrapped finish handler,
+   // persist the exact calculated result as soon as the final panel becomes visible.
+   if(cfg.mode==="independent"){
+    const finalPanel=document.getElementById("final");
+    if(finalPanel){
+     const ensureCompleted=()=>{
+      if(finalPanel.classList.contains("hidden")||window.__safwaV4Completed||completionPromise)return;
+      persistFinalResult().catch(error=>{
+       if(completionRetryCount++<1){setTimeout(()=>{if(!window.__safwaV4Completed){completionPromise=null;ensureCompleted();}},1200);}
+       else toast("تعذر حفظ نتيجة الاختبار في قاعدة بيانات الموقع: "+error.message,7000);
+      });
+     };
+     new MutationObserver(ensureCompleted).observe(finalPanel,{attributes:true,attributeFilter:["class"]});
+    }
+   }
    const originalDraftSave=draftSave;
    let syncTimer=null;
    draftSave=function(){
