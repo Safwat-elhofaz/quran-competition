@@ -76,3 +76,9 @@ test("host can import and validate all 604 local KFGQPC page images", () => {
   assert.match(host, /webkitdirectory/);
   assert.match(host, /اختيار مجلد صفحات المصحف/);
 });
+
+test("resuming a draft warns when its audio attachment exists only on another device", () => {
+  assert.match(host, /cfg\.draftState\.audio&&!attachedAudioFile/);
+  assert.match(host, /ملف التسجيل الصوتي غير موجود على هذا الجهاز/);
+  assert.match(host, /أعد إرفاقه قبل إنهاء الاختبار/);
+});
