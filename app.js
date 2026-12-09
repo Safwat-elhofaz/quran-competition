@@ -728,6 +728,104 @@ window.addEventListener("message",async event=>{
 });
 
 
+
+let adminHonorBoardData=null;
+function honorBoardRankRows(rows){
+ let lastPoints=null,lastRank=0;
+ return (rows||[]).map((row,index)=>{
+  const points=Number(row.points)||0;
+  if(index===0||points!==lastPoints)lastRank=Number(row.rank)||index+1;
+  lastPoints=points;
+  return {...row,points,rank:lastRank};
+ });
+}
+function honorBoardTitleText(title){
+ const value=String(title||"").trim();
+ return value.startsWith("تحدي الصفوة")?value:"تحدي الصفوة – "+(value||"التحدي الحالي");
+}
+function renderHonorBoardPreview(){
+ const data=adminHonorBoardData,host=$("honorBoardPreview");
+ if(!host)return;
+ if(!data?.competition_id){host.innerHTML="<div class='honor-board-empty'>لا يوجد تحدي صفوة نشط حاليًا، لذلك لا توجد لوحة شرف قابلة للتنزيل.</div>";return}
+ const type=$("honorBoardType")?.value||"overall",group=$("honorBoardGroup")?.value||"";
+ const rows=honorBoardRankRows(type==="overall"?data.overall:(data.groups||{})[group]||[]);
+ const title=type==="overall"?"لوحة شرف أوائل المركز":"لوحة شرف مجموعة "+group;
+ const podium=rows.slice(0,3).map((r,i)=>"<article class='honor-preview-podium rank-"+(r.rank||i+1)+"'><small>المركز "+(r.rank||i+1)+"</small><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+" نقطة</strong></article>").join("");
+ const rest=rows.slice(3).map(r=>"<div class='honor-preview-row'><span>"+(r.rank||"—")+"</span><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+"</strong></div>").join("");
+ host.innerHTML="<div class='honor-preview-heading'><div><span>معاينة اللوحة</span><h3>"+title+"</h3><small>"+esc(honorBoardTitleText(data.competition_title))+"</small></div><span class='honor-preview-mark'>۞</span></div>"+(rows.length?"<div class='honor-preview-podium-list'>"+podium+"</div><div class='honor-preview-rest'>"+rest+"</div>":"<p class='honor-board-empty'>لا توجد نتائج مسجلة في هذه اللوحة حتى الآن.</p>");
+}
+async function loadAdminHonorBoards(){
+ const host=$("honorBoardPreview"),groupSelect=$("honorBoardGroup");
+ if(host)host.innerHTML="<p class='muted-note'>جاري تحميل ترتيب التحدي الحالي...</p>";
+ try{
+  const {data,error}=await db.rpc("admin_current_challenge_honor_boards");
+  if(error)throw error;
+  adminHonorBoardData=data||null;
+  const groups=Object.keys(data?.groups||{}).sort((a,b)=>a.localeCompare(b,"ar"));
+  if(groupSelect){
+   const previous=groupSelect.value;
+   groupSelect.innerHTML=groups.map(g=>"<option value='"+esc(g)+"'>"+esc(g)+"</option>").join("");
+   if(groups.includes(previous))groupSelect.value=previous;
+   groupSelect.disabled=!groups.length;
+  }
+  const challenge=$("honorBoardChallengeTitle");
+  if(challenge)challenge.textContent=data?.competition_id?honorBoardTitleText(data.competition_title):"لا يوجد تحدي نشط";
+  const updated=$("honorBoardUpdatedAt");
+  if(updated)updated.textContent=data?.generated_at?"آخر تحديث للبيانات: "+new Date(data.generated_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
+  const overallBtn=$("honorBoardDownloadOverall"),groupBtn=$("honorBoardDownloadGroup");
+  if(overallBtn)overallBtn.disabled=!data?.competition_id||!(data.overall||[]).length;
+  if(groupBtn)groupBtn.disabled=!data?.competition_id||!groups.length;
+  renderHonorBoardPreview();
+ }catch(error){
+  adminHonorBoardData=null;
+  if(host)host.innerHTML="<p class='honor-board-empty'>تعذر تحميل بيانات لوحة الشرف. حدّث الصفحة وحاول مرة أخرى.</p>";
+  msg("honorBoardMessage","تعذر تحميل بيانات التحدي الحالي: "+(error.message||"خطأ غير معروف"),true);
+ }
+}
+function buildHonorBoardPoster(boardTitle,rows,competitionTitle){
+ const poster=document.createElement("div");
+ poster.className="honor-board-poster";
+ const ranked=honorBoardRankRows(rows);
+ const podium=ranked.slice(0,3).map((r,i)=>"<article class='honor-poster-podium rank-"+(r.rank||i+1)+"'><span class='honor-poster-medal'>"+(r.rank===1?"♛":r.rank===2?"✦":"✧")+"</span><small>المركز "+(r.rank||i+1)+"</small><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+" نقطة</strong></article>").join("");
+ const rest=ranked.slice(3).map(r=>"<div class='honor-poster-row'><span class='honor-poster-rank'>"+(r.rank||"—")+"</span><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+" نقطة</strong></div>").join("");
+ poster.innerHTML="<div class='honor-poster-frame'><div class='honor-poster-ornament honor-poster-ornament-top'>۞　✧　۞</div><header class='honor-poster-header'><img src='assets/logo-mark.svg' alt='شعار صفوة الحفاظ'><div><span>صِفوة الحُفاظ</span><small>أثر يبقى · نور لا ينطفئ</small></div></header><div class='honor-poster-kicker'>لوحات التميز والإنجاز</div><h1>"+esc(boardTitle)+"</h1><div class='honor-poster-challenge'>"+esc(honorBoardTitleText(competitionTitle))+"</div><div class='honor-poster-divider'><i></i><span>✦</span><i></i></div><section class='honor-poster-podium'>"+podium+"</section>"+(rest?"<section class='honor-poster-list'>"+rest+"</section>":"")+"<footer class='honor-poster-footer'><span>بالقرآن نرتقي</span><small>مركز صِفوة الحُفاظ</small></footer><div class='honor-poster-ornament honor-poster-ornament-bottom'>۞　✧　۞</div></div>";
+ return poster;
+}
+async function downloadHonorBoard(type,button){
+ const data=adminHonorBoardData;if(!data?.competition_id)return;
+ const group=$("honorBoardGroup")?.value||"";
+ const rows=type==="overall"?data.overall:(data.groups||{})[group]||[];
+ if(!rows.length){msg("honorBoardMessage","لا توجد نتائج كافية لإنشاء هذه اللوحة.",true);return}
+ if(typeof window.html2canvas!=="function"){msg("honorBoardMessage","أداة تجهيز الصور لم تُحمّل. حدّث الصفحة وحاول مرة أخرى.",true);return}
+ const old=button.textContent;button.disabled=true;button.textContent="جاري تجهيز الصورة...";
+ let stage;
+ try{
+  stage=document.createElement("div");stage.className="honor-board-export-stage";
+  const poster=buildHonorBoardPoster(type==="overall"?"لوحة شرف أوائل المركز":"لوحة شرف "+group,rows,data.competition_title);
+  stage.append(poster);document.body.append(stage);
+  if(document.fonts?.ready)await document.fonts.ready;
+  const logo=poster.querySelector("img");if(logo&&!logo.complete)await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve});
+  const canvas=await html2canvas(poster,{scale:2,backgroundColor:null,useCORS:true,allowTaint:false,logging:false,width:1080,windowWidth:1200});
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw Error("تعذر إنشاء ملف الصورة");
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  const safe=(type==="overall"?"أوائل-المركز":"مجموعة-"+group).replace(/\s+/g,"-");
+  a.href=url;a.download="لوحة-شرف-"+safe+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  msg("honorBoardMessage","تم تجهيز لوحة الشرف وحفظها بصيغة PNG.");
+ }catch(error){msg("honorBoardMessage","تعذر تنزيل الصورة: "+(error.message||"حاول مرة أخرى."),true)}
+ finally{stage?.remove();button.disabled=false;button.textContent=old}
+}
+function bindAdminHonorBoards(){
+ $("honorBoardType")?.addEventListener("change",()=>{
+  const group=$("honorBoardGroupWrap");if(group)group.classList.toggle("hidden",$("honorBoardType").value!=="group");
+  const groupBtn=$("honorBoardDownloadGroup");if(groupBtn)groupBtn.classList.toggle("hidden",$("honorBoardType").value!=="group");
+  const overallBtn=$("honorBoardDownloadOverall");if(overallBtn)overallBtn.classList.toggle("hidden",$("honorBoardType").value!=="overall");
+  renderHonorBoardPreview();
+ });
+ $("honorBoardGroup")?.addEventListener("change",renderHonorBoardPreview);
+ $("honorBoardDownloadOverall")?.addEventListener("click",e=>downloadHonorBoard("overall",e.currentTarget));
+ $("honorBoardDownloadGroup")?.addEventListener("click",e=>downloadHonorBoard("group",e.currentTarget));
+}
 function setupAdminWorkspace(){
  const root=$("adminView");
  if(!root||root.dataset.workspaceReady==="true")return;
@@ -745,6 +843,7 @@ function setupAdminWorkspace(){
   {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز",icon:"medal"},
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
+  {key:"honorBoards",title:"لوحات الشرف",hint:"تصميم وتنزيل لوحات أوائل التحدي الحالي",match:"__custom_honor_boards__",icon:"medal"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
   {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
   {key:"independentTests",title:"الاختبارات المستقلة",hint:"سجل مستقل لكل اختبارات الطلاب",match:"إدارة الاختبارات المستقلة",icon:"clipboard-list"},
@@ -774,6 +873,14 @@ function setupAdminWorkspace(){
  }
  nav.append(makeButton("home","الرئيسية","home"));
  pageMap.forEach(item=>{
+  if(item.key==="honorBoards"){
+   const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage="honorBoards";
+   const heading=document.createElement("div");heading.className="admin-page-heading";
+   heading.innerHTML='<div><div class="eyebrow">لوحة التحكم</div><h2>لوحات الشرف</h2><p>أنشئ صورة فخمة لأوائل المركز أو إحدى المجموعات في التحدي الحالي</p></div><button type="button" class="admin-page-home" data-go-admin-page="home">العودة للرئيسية ↑</button>';
+   const panel=document.createElement("section");panel.className="admin-honor-board-panel";
+   panel.innerHTML='<div class="honor-board-current-challenge"><span>التحدي المرتبط باللوحات</span><strong id="honorBoardChallengeTitle">جاري تحميل التحدي...</strong><small id="honorBoardUpdatedAt"></small></div><div class="honor-board-controls"><div><label for="honorBoardType">نوع لوحة الشرف</label><select id="honorBoardType"><option value="overall">أوائل المركز</option><option value="group">أوائل مجموعة محددة</option></select></div><div id="honorBoardGroupWrap" class="hidden"><label for="honorBoardGroup">اختيار المجموعة</label><select id="honorBoardGroup"></select></div><button type="button" id="honorBoardDownloadOverall" class="primary">تنزيل لوحة أوائل المركز PNG</button><button type="button" id="honorBoardDownloadGroup" class="primary hidden">تنزيل لوحة المجموعة PNG</button></div><p class="muted-note">الصورة تشمل الاسم والترتيب والنقاط فقط، وتحافظ على ترتيب التعادل نفسه في التحدي. لو التعادل عند المركز العاشر يزود عدد الأسماء، هتظهر كل الأسماء المتعادلة.</p><div id="honorBoardPreview" class="honor-board-preview"><p class="muted-note">جاري تحميل ترتيب التحدي الحالي...</p></div><p id="honorBoardMessage" class="message" aria-live="polite"></p>';
+   page.append(heading,panel);pages.honorBoards=page;pageHost.append(page);nav.append(makeButton("honorBoards",item.title,item.icon));return;
+  }
   if(item.key==="groups"){
    const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage="groups";
    const heading=document.createElement("div");heading.className="admin-page-heading";
@@ -838,6 +945,7 @@ function setupAdminWorkspace(){
   root.dataset.activeAdminPage=key;
   if(key==="students")setTimeout(()=>{$("studentAdminSearch")?.focus({preventScroll:true})},30);
   if(key==="groups")renderAdminGroupsPage();
+  if(key==="honorBoards")loadAdminHonorBoards();
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
   if(key==="tests")loadAdminTestLists();
@@ -851,6 +959,7 @@ function setupAdminWorkspace(){
  const quickResults=$("adminQuickStudentResults");quickResults?.addEventListener("click",e=>{const open=e.target.closest("[data-quick-open-student]");if(open){runQuick(open.dataset.quickOpenStudent);return}if(e.target.closest("[data-set-total],[data-add-points]"))$("studentManagementResults").onclick(e)});
  const copyStatus=()=>{const w=$("weeklyStatus"),m=$("monthlyStatus");$("adminHomeWeeklyStatus").textContent=w?.textContent||"غير متاح";$("adminHomeMonthlyStatus").textContent=m?.textContent||"غير متاح"};
  const observer=new MutationObserver(copyStatus);["weeklyStatus","monthlyStatus"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true})});copyStatus();
+ bindAdminHonorBoards();
  root._adminWorkspaceActivate=activate;activate("home");
 }
 $("adminHomeBtn").onclick=()=>{const admin=$("adminView");if(admin.dataset.workspaceReady!=="true")setupAdminWorkspace();if(admin.dataset.activeAdminPage==="home"){returnToPublicHome();return}admin._adminWorkspaceActivate?.("home")};
