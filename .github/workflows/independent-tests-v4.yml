@@ -42,13 +42,13 @@ jobs:
           test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 604
           (cd dist/safwa-mushaf/pages && sha256sum *.webp > SHA256SUMS.txt)
           cat > dist/safwa-mushaf/NOTICE.txt <<'EOF'
-Copyright © King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah.
-Edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.
-The Quran content must not be modified.
-Official source: https://dm.qurancomplex.gov.sa/
-Digital usage rights: https://dm.qurancomplex.gov.sa/rights/
-Vector mirror: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
-EOF
+          Copyright © King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah.
+          Edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.
+          The Quran content must not be modified.
+          Official source: https://dm.qurancomplex.gov.sa/
+          Digital usage rights: https://dm.qurancomplex.gov.sa/rights/
+          Vector mirror: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
+          EOF
           printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":88}\n' > dist/safwa-mushaf/manifest.json
       - name: Upload offline Mushaf pack
         uses: actions/upload-artifact@v4
