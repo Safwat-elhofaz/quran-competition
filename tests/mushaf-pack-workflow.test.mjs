@@ -16,8 +16,9 @@ test("offline Mushaf pack uses the PDF-backed KFGQPC source and diagnostic rende
   assert.match(workflow, /PAGE_RENDER_OK=/);
   assert.match(workflow, /magick .* -background white -alpha remove -alpha off/);
   assert.match(workflow, /cwebp -q 95 -m 6/);
-  assert.match(workflow, /opaque=.*identify/);
-  assert.match(workflow, /\[\[ "\$opaque" == "true" \]\]/);
+  assert.match(workflow, /Some ImageMagick\/WebP builds report opaque metadata inconsistently/);
+  assert.doesNotMatch(workflow, /opaque=.*identify/);
+  assert.doesNotMatch(workflow, /\[\[ "\$opaque" == "true" \]\]/);
 });
 
 test("offline Mushaf pack verifies numbered pages and publishes attribution and checksums", () => {
@@ -32,4 +33,4 @@ test("offline Mushaf pack verifies numbered pages and publishes attribution and 
   assert.match(workflow, /retention-days: 30/);
 });
 
-// build-mushaf-pack retry after correcting the renderer and regression test; keep this marker for CI.
+// build-mushaf-pack retry after correcting the renderer metadata regression test; keep this marker for CI.
