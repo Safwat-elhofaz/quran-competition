@@ -652,7 +652,7 @@ async function openIndependentRunner(draft){
  $("independentTestRunner").classList.remove("hidden");
  const frame=$("independentTestRunnerFrame");
  frame.onload=()=>{if(independentRunnerReady)sendIndependentRunnerInit()};
- frame.src="tests/engine-v4.host.html";
+ frame.src="tests/engine-v4.host.html?v=20261209-3";
 }
 function sendIndependentRunnerInit(){
  const frame=$("independentTestRunnerFrame");if(!frame?.contentWindow||!activeIndependentDraft)return;
