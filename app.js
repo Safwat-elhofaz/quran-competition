@@ -1218,7 +1218,8 @@ $("studentManagementResults").onclick=async e=>{
   const raw=prompt("اكتب النسبة النهائية الجديدة من 0 إلى 100:",String(old.percentage??""));if(raw===null)return;
   const percentage=Number(raw);if(!Number.isFinite(percentage)||percentage<0||percentage>100){alert("النسبة لازم تكون من 0 إلى 100.");return}
   const grade=prompt("اكتب التقدير:",String(old.grade||""));if(grade===null)return;
-  try{await window.SafwaIndependentTests.updateResult(db,old.id,{...(old.result_data||{}),percentage,grade,earned_score:old.earned_score,total_score:old.total_score,question_count:old.question_count,answered_count:old.answered_count});await loadAdminStudentProfile(old.student_id);msg("studentManagementMessage","تم تعديل النتيجة في السجل نفسه.");}catch(error){msg("studentManagementMessage",error.message,true)}
+  const totalScore=Number(old.total_score),earnedScore=Number.isFinite(totalScore)&&totalScore>0?Number((totalScore*percentage/100).toFixed(2)):null;
+  try{await window.SafwaIndependentTests.updateResult(db,old.id,{...(old.result_data||{}),percentage,grade,earned_score:earnedScore,total_score:Number.isFinite(totalScore)&&totalScore>0?totalScore:null,question_count:old.question_count,answered_count:old.answered_count});await loadAdminStudentProfile(old.student_id);msg("studentManagementMessage","تم تعديل النتيجة في السجل نفسه.");}catch(error){msg("studentManagementMessage",error.message,true)}
   return;
  }
  const independentRetest=e.target.closest("[data-independent-retest]");
