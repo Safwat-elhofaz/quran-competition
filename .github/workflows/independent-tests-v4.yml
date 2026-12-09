@@ -73,3 +73,5 @@ jobs:
           path: dist/safwa-mushaf/
           if-no-files-found: error
           retention-days: 30
+
+# Retry the licensed offline Mushaf pack build (build-mushaf-pack).
