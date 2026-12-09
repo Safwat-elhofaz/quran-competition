@@ -18,7 +18,7 @@ jobs:
       - run: node --test tests/*.test.mjs
 
   build-mushaf-pack:
-    if: contains(github.event.head_commit.message, '[build-mushaf-pack]')
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build-mushaf-pack]')
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
