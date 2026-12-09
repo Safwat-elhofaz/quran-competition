@@ -73,3 +73,23 @@ create policy "active admins manage independent tests"
   with check ((select private.is_active_admin()));
 
 grant select, insert, update, delete on public.independent_tests to authenticated;
+
+
+create or replace function public.set_independent_test_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists independent_tests_set_updated_at on public.independent_tests;
+create trigger independent_tests_set_updated_at
+before update on public.independent_tests
+for each row execute function public.set_independent_test_updated_at();
+
+comment on column public.independent_tests.draft_version is
+  'Increment on every shared draft save; clients update with the previous version to avoid overwriting another admin draft.';
