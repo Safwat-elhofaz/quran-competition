@@ -663,6 +663,7 @@ $("startIndependentTest")?.addEventListener("click",async()=>{
  }catch(error){msg("independentTestManagementMessage",error.message,true)}
 });
 $("closeIndependentTestRunner")?.addEventListener("click",()=>{
+ if(window.__safwaChallengeV4Active)return;
  $("independentTestRunner").classList.add("hidden");
  $("independentTestRunnerFrame").src="about:blank";
  activeIndependentDraft=null;independentRunnerReady=false;
@@ -672,6 +673,7 @@ window.addEventListener("message",async event=>{
  const frame=$("independentTestRunnerFrame");
  if(!frame||event.source!==frame.contentWindow)return;
  const m=event.data;if(!m||m.source!=="SAFWA_V4_HOST")return;
+ if(window.__safwaChallengeV4Active)return;
  if(m.type==="SAFWA_V4_READY"){independentRunnerReady=true;sendIndependentRunnerInit();return}
  if(m.type==="SAFWA_V4_DRAFT"){
   try{
