@@ -44,3 +44,13 @@ test("challenge V4 integration is loaded after the challenge test module", () =>
 test("challenge V4 integration file is syntactically valid JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(integration));
 });
+
+test("completed challenge attempts cannot be relaunched or overwritten", () => {
+  assert.match(integration, /const savedAttempt=\(test\.attempts\|\|\[\]\)\.find/);
+  assert.match(integration, /if\(savedAttempt&&!\(savedDraft\?\.state/);
+  assert.match(integration, /تم تسجيل نتيجة هذه المحاولة بالفعل/);
+  assert.match(migration, /v_existing\.engine_version='v4'/);
+  assert.match(migration, /and v_existing\.result_data=p_result_data/);
+  assert.match(migration, /لا يمكن فتح مسودة جديدة لها/);
+  assert.doesNotMatch(migration, /on conflict\(test_id,attempt_number\) do update/);
+});
