@@ -12,6 +12,7 @@ create table if not exists public.independent_tests (
     check (status in ('draft', 'completed', 'cancelled')),
   engine_version text not null default 'v4',
   draft_state jsonb,
+  draft_version integer not null default 1 check (draft_version >= 1),
   result_data jsonb,
   earned_score numeric(10,2),
   total_score numeric(10,2),
