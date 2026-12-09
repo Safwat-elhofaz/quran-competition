@@ -78,3 +78,12 @@ The independent-tests migration now also:
 - Records the completing administrator's display name separately from the creator.
 - Updates `updated_at` automatically on row edits.
 - Uses `draft_version` for optimistic concurrency. The client must include the previous version in its update filter and increment it on successful save; a zero-row update is a conflict, not a successful save.
+
+
+## Candidate internal Quran asset sources (research only; not imported yet)
+
+- Page images candidate: `Miftah-Fentaw/Quran-Images`, 604 compact PNG pages (~32 MB) under an MIT repository license, with upstream page-image attribution noted by its README. It also offers a larger transparent WebP rendition; PNG is the practical initial choice for web storage.
+- Quran text and structural metadata candidate: `Mushaf-Learning/quran-text`, including Uthmani text, 114-surah metadata, 604-page Madinah mapping, and structural data. The repository is MIT, while the underlying Tanzil text requires CC BY 3.0 attribution.
+- Verse-to-line overlay candidate: `GitCreativeCode/quran-ayah-coords`, which describes per-page ayah line/bounding-box coordinates for the King Fahd Complex old Madani scans under CC BY-SA 4.0. This requires a compatibility check against the chosen page images before it can be used for V4 line highlighting.
+
+These are candidates, not approved production assets. Before packaging, compare page landmarks and ayah boundaries across the chosen image/text/line datasets, record all required attribution notices, and run automated checks for exactly 604 pages, all 114 surahs, and 6,236 ayat. Do not enable exam launch if any page or metadata check fails.
