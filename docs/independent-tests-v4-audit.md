@@ -21,10 +21,10 @@ Branch: `feature/independent-tests-v4-integration`
 
 ## V4 file observations
 
-The supplied Library HTML file `نظام-اختبارات-صفوة-الحفاظ-واجهة-مرتبة.html` is 362,823 bytes and 2,314 lines. It is a single-file application with inline styles and scripts.
+The supplied Library HTML file `نظام-اختبارات-صفوة-الحفاظ-واجهة-مرتبة_2.html` is 362,823 bytes and 2,314 lines. SHA-256: `1cbe3cea725899f64a0e82fdad4f560c3e98d293e6dd17e391b5bd546af2bd1a`. It is a single-file application with inline styles and scripts.
 
 - It has a draft-resume UI and stores substantial state in browser `localStorage`. This is device/browser-local, not shared across administrators or devices.
-- It includes Quran page/ayah fetches from external endpoints (including quran.com / alim.org page views and api.quran.com verse endpoints). This does not meet the agreed requirement for an internally hosted Quran library at runtime.
+- It includes Quran page/ayah fetches from external endpoints (including quran.com / alim.org page views, jsDelivr/raw GitHub Mushaf images, and api.quran.com verse/line metadata endpoints). It also contains external Matn text downloads. This does not meet the agreed requirement for an internally hosted Quran library at runtime. The internal-library mode needs a preloaded page-image + ayah-text + page-line metadata package and must not fall back to remote URLs.
 - It also has user-selectable local/downloaded Quran sources and separate Matn downloads. These flows need review so the integrated exam can rely on the approved internal Quran assets and not unexpectedly call third-party Quran services during an exam.
 - The HTML file currently exists as a Library upload, not as a repository source file. It must be version-pinned and copied into the feature branch only after the full source is reviewed and a baseline regression test is recorded.
 
@@ -40,6 +40,14 @@ The supplied Library HTML file `نظام-اختبارات-صفوة-الحفاظ-
 8. Host Quran page images, ayah text, and surah/ayah/page metadata internally. Confirm the edition and usage rights before packaging assets.
 9. Add tests for RLS, cross-admin draft resume, duplicate submit protection, challenge/independent isolation, exact attempt mapping, and preservation of V4 scoring/timing behavior.
 
-## Not yet changed
+## Implementation progress (feature branch only)
 
-No application files or database schema have been modified. No production migration has been applied. This audit document is the only intended repository change at this stage.
+- Added `supabase/migrations/20261209120000_add_independent_tests_v4.sql` on this feature branch. It creates a separate `public.independent_tests` table with draft/completed/cancelled states, V4 draft/result JSON, student name/code snapshots, admin attribution, result summary fields, indexes, RLS, and a draft version counter for optimistic concurrency.
+- The migration does not alter `student_tests`, `student_test_attempts`, challenge assignment functions, approval logic, or challenge archives.
+- The migration has **not** been applied to the live Supabase project.
+- No application files, V4 source, or production deployment have been changed yet.
+
+## Remaining integration blockers
+
+- The exact approved Quran library edition/source and assets are not yet packaged in the repository. The integrated exam must force internal assets and fail clearly if an internal page/text asset is missing; it must not silently fall back to remote Quran endpoints.
+- The V4 source's final-result handler and all source-selection paths still need a complete baseline trace before adding the host bridge. The original V4 exam rules remain untouched until that trace and regression fixtures are ready.
