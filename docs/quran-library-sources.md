@@ -79,3 +79,11 @@ Do not add a third-party image pack to the production website until:
 ### Offline asset-pack build
 
 The feature branch CI includes an opt-in `build-mushaf-pack` step. A commit whose message contains that phrase triggers a build from the 604 KFGQPC Hafs39 vector pages, renders each page to 1400px WebP, verifies the page count, writes SHA-256 checksums and attribution, and uploads a 30-day GitHub Actions artifact named `safwa-mushaf-hafs39-604-pages`. The hosted V4 library screen can import the extracted `pages` folder into the local device's image store. No generated Quran assets are committed to the source repository.
+
+### Official KFGQPC digital edition — rights confirmed
+
+- Official publication and download page: https://qurancomplex.gov.sa/mushaf-printing
+- The Complex states that the complete digital Madinah Mushaf is released for free use in personal and individual work, government and private/nonprofit organizations, print production, desktop publishing, media, websites, and computer software, inside and outside Saudi Arabia.
+- This explicitly covers educational websites and software such as صفوة الحفاظ. Preserve the Complex attribution and do not alter Quranic content.
+- The official page also notes that commercial printing/import for sale is subject to separate Saudi regulations; this project only uses the digital pages in an educational center.
+- The vector mirror is used as a page-split source for the official edition; its README identifies the files as the Complex's official vector pages. The pack workflow verifies exactly 604 numbered pages and generates checksums.
