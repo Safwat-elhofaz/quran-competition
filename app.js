@@ -593,19 +593,23 @@ function renderIndependentTestManagement(){
  const type=$("independentTestTypeFilter")?.value||"all";
  const status=$("independentTestStatusFilter")?.value||"all";
  const rows=independentTestRows.filter(row=>{
-  const hay=[row.student_name,row.student_code,row.test_type,row.scope_label].join(" ").toLocaleLowerCase("ar");
-  return (!term||hay.includes(term))&&(type==="all"||row.test_type===type)&&(status==="all"||row.status===status);
+  const date=row.created_at?new Date(row.created_at).toLocaleString("ar-EG")+" "+String(row.created_at).slice(0,10):"";
+  const hay=[row.student_name,row.student_code,row.test_type,row.scope_label,date].join(" ").toLocaleLowerCase("ar");
+  const normalizedTerm=term.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+  return (!term||hay.includes(term)||date.includes(normalizedTerm))&&(type==="all"||row.test_type===type)&&(status==="all"||row.status===status);
  });
  if(!rows.length){host.innerHTML='<p class="muted-note">لا توجد سجلات مطابقة للبحث والفلاتر الحالية.</p>';return}
  const statusLabel={draft:"مسودة",completed:"مكتمل",cancelled:"ملغي"};
  host.innerHTML=rows.map(row=>{
   const date=row.created_at?new Date(row.created_at).toLocaleString("ar-EG"):"—";
   const result=row.status==="completed"?(Number(row.percentage).toLocaleString("ar-EG")+"٪"):"—";
-  return '<article class="independent-test-row" data-independent-record="'+esc(row.id)+'"><div class="independent-test-row-main"><strong>'+esc(row.student_name||"طالب غير معروف")+'</strong><small>الكود: '+esc(row.student_code||"—")+'</small><span>'+esc(row.test_type||"—")+' · '+esc(row.scope_label||"النطاق غير محدد")+'</span></div><div class="independent-test-row-meta"><strong>'+result+'</strong><small>'+date+'</small><span class="independent-test-status status-'+esc(row.status)+'">'+(statusLabel[row.status]||esc(row.status))+'</span><div class="independent-test-row-actions">'+(row.status==="draft"?'<button type="button" data-independent-resume="'+esc(row.id)+'">استكمال</button><button type="button" data-independent-cancel="'+esc(row.id)+'">إلغاء المسودة</button>':"")+(row.status==="completed"?'<button type="button" data-independent-view="'+esc(row.id)+'">عرض التفاصيل</button>':"")+'</div></div></article>';
+  return '<article class="independent-test-row" data-independent-record="'+esc(row.id)+'"><div class="independent-test-row-main"><strong>'+esc(row.student_name||"طالب غير معروف")+'</strong><small>الكود: '+esc(row.student_code||"—")+'</small><span>'+esc(row.test_type||"—")+' · '+esc(row.scope_label||"النطاق غير محدد")+'</span></div><div class="independent-test-row-meta"><strong>'+result+'</strong><small>'+date+'</small><span class="independent-test-status status-'+esc(row.status)+'">'+(statusLabel[row.status]||esc(row.status))+'</span><div class="independent-test-row-actions">'+(row.status==="draft"?'<button type="button" data-independent-resume="'+esc(row.id)+'">استكمال</button><button type="button" data-independent-cancel="'+esc(row.id)+'">إلغاء المسودة</button>':"")+(row.status==="completed"?'<button type="button" data-independent-view="'+esc(row.id)+'">عرض التفاصيل</button>':"")+'</div></div>'+(row.status==="completed"?'<details class="independent-result-detail" id="independent-admin-detail-'+esc(row.id)+'"><summary>بيانات النتيجة المحفوظة</summary><pre>'+esc(JSON.stringify(row.result_data||{},null,2))+'</pre></details>':"")+'</article>';
  }).join("");
 }
 
 $("independentTestManagementList")?.addEventListener("click",async event=>{
+ const view=event.target.closest("[data-independent-view]");
+ if(view){const detail=$("independent-admin-detail-"+view.dataset.independentView);if(detail)detail.open=!detail.open;return}
  const resume=event.target.closest("[data-independent-resume]"),cancel=event.target.closest("[data-independent-cancel]");
  if(resume){const row=independentTestRows.find(x=>x.id===resume.dataset.independentResume);if(row)await openIndependentRunner(row);return}
  if(cancel){const row=independentTestRows.find(x=>x.id===cancel.dataset.independentCancel);if(!row)return;if(!confirm("إلغاء هذه المسودة؟ لن تدخل ضمن الاختبارات المكتملة."))return;try{await window.SafwaIndependentTests.cancelDraft(db,row.id);await loadIndependentTestManagement()}catch(error){msg("independentTestManagementMessage",error.message,true)}}
