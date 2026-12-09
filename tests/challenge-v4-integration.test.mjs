@@ -30,6 +30,7 @@ test("challenge completion saves full V4 result through the dedicated challenge 
 test("host forwards challenge context and independent message handler is isolated", () => {
   assert.match(host, /testId:cfg\.testId/);
   assert.match(host, /attemptNumber:cfg\.attemptNumber/);
+  assert.match(host, /cfg\.mode===\"challenge\"\)typeField\.disabled=true/);
   const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
   assert.match(app, /if\(window\.__safwaChallengeV4Active\)return/);
   assert.match(app, /ensureIndependentTestRunner\(\)/);
