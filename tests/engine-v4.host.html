@@ -54,13 +54,34 @@
    renderLib=async function(){
     await originalRenderLib();
     if(!$("safwaMushafImport"))$("libStat").insertAdjacentHTML("afterend",'<div id="safwaMushafImport" style="margin:10px 0;padding:12px;border:1px solid #d8dfd9;border-radius:12px;background:#fff"><b>استيراد صور المصحف الرسمية</b><p style="font-size:12px;margin:6px 0">بعد تنزيل ملف المصحف وفك ضغطه، اختر مجلد pages الذي يحتوي على 604 صورة مرقمة من 001 إلى 604.</p><small style="display:block;color:#52645a;margin:6px 0">© مجمع الملك فهد لطباعة المصحف الشريف — رواية حفص، نسخة Hafs39. المصدر الرسمي: dm.qurancomplex.gov.sa</small><input id="safwaMushafFolder" type="file" accept=".webp,.png,.jpg" multiple webkitdirectory directory style="display:none"><button id="safwaMushafChoose" type="button">اختيار مجلد صفحات المصحف</button></div>');
-    let images=[],texts=[],lines=[];try{images=await idbKeys();}catch(e){}try{texts=await offlineKeys("text");}catch(e){}try{lines=await offlineKeys("lines");}catch(e){}$("libStat").textContent="المكتبة على هذا الجهاز: صور "+ar(images.length)+" / ٦٠٤ • نصوص وآيات "+ar(texts.length)+" / ٦٠٤ • خرائط مواضع الآيات "+ar(lines.length)+" / ٦٠٤";if(images.length<604||texts.length<604){$("libMsg").textContent="قبل بدء الاختبار: أكمل تنزيل صور الصفحات ونصوص الآيات الـ٦٠٤ على هذا الجهاز. أثناء الاختبار لن يتم تحميل أي صفحة من الإنترنت.";}else{$("libMsg").textContent="المكتبة مكتملة على هذا الجهاز. يمكن بدء الاختبار دون اتصال بمصادر قرآن خارجية.";}};
+    let images=[],texts=[],lines=[];try{images=await idbKeys();}catch(e){}try{texts=await offlineKeys("text");}catch(e){}try{lines=await offlineKeys("lines");}catch(e){}$("libStat").textContent="المكتبة على هذا الجهاز: صور "+ar(images.length)+" / ٦٠٤ • نصوص وآيات "+ar(texts.length)+" / ٦٠٤ • خرائط مواضع الآيات "+ar(lines.length)+" / ٦٠٤";if(images.length<604||texts.length<604||lines.length<604){$("libMsg").textContent="قبل بدء الاختبار: أكمل تنزيل صور الصفحات ونصوص الآيات وخرائط مواضعها للصفحات الـ٦٠٤ على هذا الجهاز. أثناء الاختبار لن يتم تحميل أي صفحة من الإنترنت.";}else{$("libMsg").textContent="المكتبة مكتملة على هذا الجهاز. يمكن بدء الاختبار دون اتصال بمصادر قرآن خارجية.";}};
    document.addEventListener("click",event=>{if(event.target.closest("#safwaMushafChoose")){$("safwaMushafFolder").click();}});
    document.addEventListener("change",event=>{if(event.target&&event.target.id==="safwaMushafFolder")importMushafFolder(event.target.files).catch(error=>{$("libMsg").textContent="تعذر استيراد صور المصحف: "+error.message;});});
    const originalPageText=pageText;
    pageText=async function(page){if(!examActive()){const result=await originalPageText(page);try{await offlineWrite("text",page,result);}catch(e){}return result;}try{const saved=await offlineRead("text",page);if(Array.isArray(saved)&&saved.length)return saved;}catch(e){}let cache={};try{cache=JSON.parse(localStorage.getItem("safwa_ptxt")||"{}");}catch(e){}const verses=cache[page];if(Array.isArray(verses)&&verses.length)return verses;throw new Error("نص صفحة "+page+" غير موجود في مكتبة القرآن المحفوظة على هذا الجهاز.");};
    const originalGetAyahLines=getAyahLines;
-   getAyahLines=async function(page){if(!examActive()){const result=await originalGetAyahLines(page);try{await offlineWrite("lines",page,result);}catch(e){}return result;}try{const saved=await offlineRead("lines",page);if(saved&&typeof saved==="object")return saved;}catch(e){}const key="safwa_ayah_lines_v1_"+page;try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object")return saved;}catch(e){}return {};};
+   getAyahLines=async function(page){if(!examActive()){const result=await originalGetAyahLines(page);if(!result||typeof result!=="object"||!Object.keys(result).length)throw new Error("تعذر تجهيز خريطة مواضع آيات الصفحة "+ar(page));try{await offlineWrite("lines",page,result);}catch(e){}return result;}try{const saved=await offlineRead("lines",page);if(saved&&typeof saved==="object"&&Object.keys(saved).length)return saved;}catch(e){}const key="safwa_ayah_lines_v1_"+page;try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object"&&Object.keys(saved).length)return saved;}catch(e){}return {};};
+   const libGoButton=$("libGo");
+   if(libGoButton&&!libGoButton.dataset.safwaLineMaps){
+    const originalLibGo=libGoButton.onclick;
+    libGoButton.onclick=async function(event){
+     if(typeof originalLibGo==="function")await originalLibGo.call(this,event);
+     if(!$("libTxt")?.checked)return;
+     const from=Math.max(1,Number($("libFrom")?.value)||1),to=Math.min(604,Number($("libTo")?.value)||604);
+     if(to<from)return;
+     const queue=[];
+     for(let page=from;page<=to;page++){let cached=null;try{cached=await offlineRead("lines",page);}catch(e){}if(cached&&typeof cached==="object"&&Object.keys(cached).length)continue;queue.push(page);}
+     if(!queue.length){await renderLib();return;}
+     libBusy=true;libStop=false;libGoButton.disabled=true;
+     const total=queue.length;let done=0,failed=0;$("libProg").max=total;$("libProg").value=0;
+     const worker=async()=>{while(queue.length&&!libStop){const page=queue.shift();try{const map=await getAyahLines(page);if(!map||typeof map!=="object"||!Object.keys(map).length)throw new Error("خريطة غير مكتملة");}catch(e){failed++;}done++;$("libProg").value=done;$("libMsg").textContent="جارٍ تجهيز خرائط مواضع الآيات: "+ar(done)+" من "+ar(total)+(failed?" • تعذّر "+ar(failed):"");}};
+     try{await Promise.all([worker(),worker(),worker()]);}
+     finally{libBusy=false;libGoButton.disabled=false;}
+     await renderLib();
+     $("libMsg").textContent=(libStop?"تم إيقاف تجهيز الخرائط. ":"اكتمل تجهيز خرائط مواضع الآيات. ")+(failed?"تعذّر تجهيز "+ar(failed)+" صفحة؛ أعد المحاولة قبل بدء الاختبار.":"تم تجهيز خرائط الآيات المحفوظة على الجهاز.");
+    };
+    libGoButton.dataset.safwaLineMaps="1";
+   }
    const originalLibShow=libShow;
    libShow=async function(page){if(!examActive())return originalLibShow(page);const wrap=$("rImgWrap"),img=$("rImg");let blob=null;try{blob=await idbGet(page);}catch(e){}if(blob){if(libURL)URL.revokeObjectURL(libURL);libURL=URL.createObjectURL(blob);$("rTextWrap").classList.add("hidden");wrap.classList.remove("hidden");img.onload=()=>{$("rImgErr").classList.add("hidden");applyAyahHighlights();};img.onerror=()=>{img.removeAttribute("src");toast("تعذر عرض صورة صفحة "+ar(page)+" من المكتبة المحلية.",5000);};img.src=libURL;return;}let cache={};try{cache=JSON.parse(localStorage.getItem("safwa_ptxt")||"{}");}catch(e){}if(Array.isArray(cache[page])&&cache[page].length){wrap.classList.add("hidden");img.removeAttribute("src");$("rTextWrap").classList.remove("hidden");renderText(page);return;}wrap.classList.add("hidden");img.removeAttribute("src");$("rTextWrap").classList.remove("hidden");$("rTextHead").textContent="صفحة "+ar(page);$("rTextBody").innerHTML='<p class="muted" style="padding:20px;text-align:center">هذه الصفحة غير محفوظة في مكتبة القرآن على هذا الجهاز. أوقف الاختبار وأكمل تنزيل المكتبة قبل البدء.</p>';};
    const originalLoadPage=loadPage;
