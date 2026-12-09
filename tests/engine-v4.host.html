@@ -62,7 +62,7 @@
  window.addEventListener("message",async event=>{
   if(event.source===window.parent){
    const m=event.data;if(!m||m.source!=="SAFWA_V4_PARENT")return;
-   if(m.type==="SAFWA_V4_INIT"){config=m.payload||{};inject();return;}
+   if(m.type==="SAFWA_V4_INIT"){config=m.payload||{};if(frame.contentDocument?.readyState==="complete")inject();else frame.addEventListener("load",inject,{once:true});return;}
    if(m.type==="SAFWA_V4_ADMIN_ACK"){const p=pending.get(m.requestId);if(!p)return;clearTimeout(p.timer);pending.delete(m.requestId);m.ok?p.resolve(m.payload):p.reject(new Error(m.error||"تعذر الحفظ."));return;}
   }
   if(event.source===frame.contentWindow){
