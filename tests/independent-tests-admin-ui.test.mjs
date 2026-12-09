@@ -44,3 +44,11 @@ test("student independent history exposes details, edit, and retest actions", ()
   assert.match(app, /SafwaIndependentTests\.updateResult/);
   assert.match(app, /SafwaIndependentTests\.createRetest/);
 });
+
+test("all-student independent test list searches by date and opens saved result details", () => {
+  assert.match(app, /row\.created_at\?new Date\(row\.created_at\)\.toLocaleString/);
+  assert.match(app, /date\.includes\(normalizedTerm\)/);
+  assert.match(app, /data-independent-view/);
+  assert.match(app, /independent-admin-detail-/);
+  assert.match(app, /detail\.open=!detail\.open/);
+});
