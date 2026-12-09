@@ -31,10 +31,9 @@ jobs:
           mkdir -p dist/safwa-mushaf/pages
           export MUSHAF_SOURCE="/tmp/mushaf-source/quran-pages"
           export MUSHAF_OUTPUT="dist/safwa-mushaf/pages"
-          seq 1 604 | xargs -P 4 -I PAGE bash -c '
+          seq 1 604 | xargs -P 2 -I PAGE bash -c '
             set -Eeuo pipefail
             page=$(printf "%03d" PAGE)
-            trap "status=\$?; echo PAGE_RENDER_FAILED=\$page exit=\$status; exit \$status" ERR
             src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
             prefix="/tmp/mushaf-page-${page}-render"
             png="${prefix}.png"
