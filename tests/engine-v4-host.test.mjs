@@ -38,6 +38,10 @@ test("completed independent results are saved through the isolated table bridge"
 test("hosted exams use the local Mushaf library and block remote Quran sources", () => {
   assert.match(host, /url\.origin!==location\.origin/);
   assert.match(host, /pageText=async function\(page\)/);
+  assert.match(host, /safwa_v4_offline/);
+  assert.match(host, /offlineWrite\("text",page,result\)/);
+  assert.match(host, /offlineRead\("text",page\)/);
+  assert.match(host, /offlineWrite\("lines",page,result\)/);
   assert.match(host, /getAyahLines=async function\(page\)/);
   assert.match(host, /libShow=async function\(page\)/);
   assert.match(host, /const examActive=\(\)=>/);
