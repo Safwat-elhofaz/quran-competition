@@ -40,6 +40,7 @@
       student_id: input.studentId,
       student_name: String(input.studentName),
       student_code: String(input.studentCode),
+      student_group: String(input.studentGroup || "غير محددة"),
       test_type: String(input.testType || "غير محدد"),
       scope_label: String(input.scopeLabel || ""),
       retest_of: input.retestOf || null,
@@ -79,6 +80,11 @@
     required(finalRecord, "النتيجة النهائية");
     if (typeof finalRecord !== "object" || Array.isArray(finalRecord)) fail("صيغة سجل النتيجة غير صحيحة.");
     if (!Number.isInteger(expectedVersion) || expectedVersion < 1) fail("إصدار المسودة غير صالح.");
+    // Read the latest server version so a delayed autosave cannot leave a finished exam stuck as a draft.
+    const current = await db.from(TABLE).select("id,status,draft_version").eq("id", id).maybeSingle();
+    if (current.error) throw current.error;
+    if (!current.data || current.data.status !== "draft") fail("هذا الاختبار لم يعد مسودة قابلة للإنهاء.");
+    const versionToComplete = Number(current.data.draft_version || expectedVersion);
     const percentage = Number(finalRecord.percentage);
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) fail("النسبة النهائية غير صحيحة.");
     const patch = {
@@ -99,7 +105,7 @@
       completed_at: new Date().toISOString()
     };
     const result = await db.from(TABLE).update(patch)
-      .eq("id", id).eq("status", "draft").eq("draft_version", expectedVersion)
+      .eq("id", id).eq("status", "draft").eq("draft_version", versionToComplete)
       .select("*").maybeSingle();
     if (result.error) throw result.error;
     if (!result.data) fail("لم تُحفظ النتيجة لأن المسودة تغيرت أو لم تعد متاحة. لم نحذف نسخة المسودة المحلية.");
@@ -169,6 +175,7 @@
       studentId: oldRecord.student_id,
       studentName: oldRecord.student_name,
       studentCode: oldRecord.student_code,
+      studentGroup: oldRecord.student_group || "غير محددة",
       testType: oldRecord.test_type,
       scopeLabel: oldRecord.scope_label,
       draftState: initialDraftState,

@@ -21,3 +21,14 @@
 .independent-student-test-row>div:first-child strong{font-size:1.1rem}
 .independent-result-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;direction:ltr;text-align:left;font-size:.75rem}
 @media(max-width:650px){.independent-student-stats{grid-template-columns:1fr}.independent-test-create{grid-template-columns:1fr}}
+
+.independent-test-create{grid-template-columns:minmax(0,1fr)}
+.independent-test-create label{grid-column:auto}
+.independent-test-create input{width:100%;min-height:44px;border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px;background:var(--surface,#fff);color:inherit;font:inherit}
+.independent-test-student-results{display:grid;gap:7px;max-height:260px;overflow:auto}
+.independent-student-result{display:grid;gap:4px;text-align:right;padding:10px 12px;border:1px solid var(--line,#e5e2d8);border-radius:11px;background:var(--surface,#fff);color:inherit;font:inherit;cursor:pointer}
+.independent-student-result small,.independent-selected-student small{color:var(--muted,#777);font-size:.82rem}
+.independent-selected-student{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #b7d7c1;border-radius:12px;background:#f1f8f2}
+.independent-selected-student>div{display:grid;gap:4px;min-width:0}
+.independent-selected-student button{flex-shrink:0}
+@media(max-width:560px){.independent-selected-student{align-items:flex-start;flex-direction:column}}

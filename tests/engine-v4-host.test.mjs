@@ -35,8 +35,8 @@ test("completed independent results are saved through the isolated table bridge"
   assert.match(app, /SAFWA_V4_ADMIN_ACK/);
 });
 
-test("hosted exams use the local Mushaf library and block remote Quran sources", () => {
-  assert.match(host, /url\.origin!==location\.origin/);
+test("hosted exams use cached Quran content and fetch missing pages online", () => {
+  assert.match(host, /window\.fetch=\(input,init\)=>nativeFetch\(input,init\)/);
   assert.match(host, /pageText=async function\(page\)/);
   assert.match(host, /safwa_v4_offline/);
   assert.match(host, /offlineWrite\("text",page,result\)/);
@@ -44,11 +44,11 @@ test("hosted exams use the local Mushaf library and block remote Quran sources",
   assert.match(host, /offlineWrite\("lines",page,result\)/);
   assert.match(host, /offlineKeys=async store/);
   assert.match(host, /images\.length<604\|\|texts\.length<604\|\|lines\.length<604/);
+  assert.match(host, /originalLoadPage\("madina"\)/);
   assert.match(host, /المكتبة مكتملة على هذا الجهاز/);
   assert.match(host, /getAyahLines=async function\(page\)/);
   assert.match(host, /libShow=async function\(page\)/);
   assert.match(host, /const examActive=\(\)=>/);
-  assert.match(host, /if\(examActive\(\)&&url\.origin!==location\.origin\)/);
   assert.match(host, /if\(!examActive\(\)\)\{const result=await originalPageText\(page\)/);
   assert.match(host, /if\(!examActive\(\)\)return originalLibShow\(page\)/);
   assert.match(host, /if\(examActive\(\)\)\{site="lib"/);
