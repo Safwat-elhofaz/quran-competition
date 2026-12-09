@@ -1215,11 +1215,20 @@ $("studentManagementResults").onclick=async e=>{
  const independentEdit=e.target.closest("[data-independent-edit]");
  if(independentEdit){
   const old=adminIndependentTests.find(r=>r.id===independentEdit.dataset.independentEdit);if(!old)return;
-  const raw=prompt("اكتب النسبة النهائية الجديدة من 0 إلى 100:",String(old.percentage??""));if(raw===null)return;
-  const percentage=Number(raw);if(!Number.isFinite(percentage)||percentage<0||percentage>100){alert("النسبة لازم تكون من 0 إلى 100.");return}
+  let earnedScore=null,totalScore=null,percentage=Number(old.percentage||0);
+  const hasScore=Number.isFinite(Number(old.total_score))&&Number(old.total_score)>0&&Number.isFinite(Number(old.earned_score));
+  if(hasScore){
+   const earnedRaw=prompt("اكتب درجة الطالب الجديدة:",String(old.earned_score));if(earnedRaw===null)return;
+   const totalRaw=prompt("اكتب الدرجة الكلية:",String(old.total_score));if(totalRaw===null)return;
+   earnedScore=Number(earnedRaw);totalScore=Number(totalRaw);
+   if(!Number.isFinite(earnedScore)||!Number.isFinite(totalScore)||totalScore<=0||earnedScore<0||earnedScore>totalScore){alert("درجة الطالب لازم تكون من صفر إلى الدرجة الكلية، والدرجة الكلية أكبر من صفر.");return}
+   percentage=Number((earnedScore/totalScore*100).toFixed(2));
+  }else{
+   const raw=prompt("اكتب النسبة النهائية الجديدة من 0 إلى 100:",String(old.percentage??""));if(raw===null)return;
+   percentage=Number(raw);if(!Number.isFinite(percentage)||percentage<0||percentage>100){alert("النسبة لازم تكون من 0 إلى 100.");return}
+  }
   const grade=prompt("اكتب التقدير:",String(old.grade||""));if(grade===null)return;
-  const totalScore=Number(old.total_score),earnedScore=Number.isFinite(totalScore)&&totalScore>0?Number((totalScore*percentage/100).toFixed(2)):null;
-  try{await window.SafwaIndependentTests.updateResult(db,old.id,{...(old.result_data||{}),percentage,grade,earned_score:earnedScore,total_score:Number.isFinite(totalScore)&&totalScore>0?totalScore:null,question_count:old.question_count,answered_count:old.answered_count});await loadAdminStudentProfile(old.student_id);msg("studentManagementMessage","تم تعديل النتيجة في السجل نفسه.");}catch(error){msg("studentManagementMessage",error.message,true)}
+  try{await window.SafwaIndependentTests.updateResult(db,old.id,{...(old.result_data||{}),percentage,grade,earned_score:earnedScore,total_score:totalScore,question_count:old.question_count,answered_count:old.answered_count});await loadAdminStudentProfile(old.student_id);msg("studentManagementMessage","تم تعديل النتيجة في السجل نفسه، مع تحديث الدرجة والنسبة معًا.");}catch(error){msg("studentManagementMessage",error.message,true)}
   return;
  }
  const independentRetest=e.target.closest("[data-independent-retest]");
