@@ -134,12 +134,21 @@
 
   async function updateResult(db, id, resultData) {
     const actor = await requireAdmin(db);
-    const percentage = Number(resultData?.percentage);
+    let earned = resultData?.earned_score == null || resultData.earned_score === "" ? null : Number(resultData.earned_score);
+    let total = resultData?.total_score == null || resultData.total_score === "" ? null : Number(resultData.total_score);
+    let percentage = Number(resultData?.percentage);
+    if (earned !== null || total !== null) {
+      if (!Number.isFinite(earned) || !Number.isFinite(total) || total <= 0 || earned < 0 || earned > total) {
+        fail("درجة الطالب والدرجة الكلية غير صحيحتين؛ تأكد أن درجة الطالب بين صفر والدرجة الكلية.");
+      }
+      percentage = Number((earned / total * 100).toFixed(2));
+    }
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) fail("النسبة النهائية غير صحيحة.");
+    const normalized = { ...resultData, earned_score: earned, total_score: total, percentage };
     const result = await db.from(TABLE).update({
-      result_data: resultData,
-      earned_score: Number.isFinite(Number(resultData.earned_score)) ? Number(resultData.earned_score) : null,
-      total_score: Number.isFinite(Number(resultData.total_score)) ? Number(resultData.total_score) : null,
+      result_data: normalized,
+      earned_score: earned,
+      total_score: total,
       percentage,
       grade: resultData.grade == null ? null : String(resultData.grade),
       question_count: Number.isInteger(resultData.question_count) ? resultData.question_count : null,
