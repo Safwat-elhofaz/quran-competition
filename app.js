@@ -622,6 +622,70 @@ async function loadIndependentTestManagement(){
 $("independentTestSearch")?.addEventListener("input",renderIndependentTestManagement);
 $("independentTestTypeFilter")?.addEventListener("change",renderIndependentTestManagement);
 $("independentTestStatusFilter")?.addEventListener("change",renderIndependentTestManagement);
+let activeIndependentDraft=null;
+let independentRunnerReady=false;
+function populateIndependentStudentPicker(){
+ const select=$("independentTestStudent");if(!select)return;
+ const selected=select.value;
+ select.innerHTML='<option value="">اختَر الطالب لبدء اختبار مستقل</option>'+(dashboardStudents||[]).filter(s=>s.is_active!==false).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+' — '+esc(s.student_code)+'</option>').join("");
+ if((dashboardStudents||[]).some(s=>s.id===selected))select.value=selected;
+}
+async function openIndependentRunner(draft){
+ activeIndependentDraft=draft;independentRunnerReady=false;
+ $("independentTestRunnerTitle").textContent="اختبار مستقل — "+(draft.student_name||"");
+ $("independentTestRunner").classList.remove("hidden");
+ const frame=$("independentTestRunnerFrame");
+ frame.onload=()=>{if(independentRunnerReady)sendIndependentRunnerInit()};
+ frame.src="tests/engine-v4.host.html";
+}
+function sendIndependentRunnerInit(){
+ const frame=$("independentTestRunnerFrame");if(!frame?.contentWindow||!activeIndependentDraft)return;
+ frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
+  mode:"independent",draftId:activeIndependentDraft.id,draftVersion:activeIndependentDraft.draft_version||1,
+  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,
+  draftState:activeIndependentDraft.draft_state||{}
+ }},"*");
+}
+$("startIndependentTest")?.addEventListener("click",async()=>{
+ const id=$("independentTestStudent")?.value;
+ const student=(dashboardStudents||[]).find(s=>s.id===id);
+ if(!student){msg("independentTestManagementMessage","اختَر الطالب الأول لبدء الاختبار.",true);return}
+ try{
+  const draft=await window.SafwaIndependentTests.createDraft(db,{studentId:student.id,studentName:student.full_name,studentCode:student.student_code,testType:"غير محدد",scopeLabel:"",draftState:{}});
+  await openIndependentRunner(draft);
+ }catch(error){msg("independentTestManagementMessage",error.message,true)}
+});
+$("closeIndependentTestRunner")?.addEventListener("click",()=>{
+ $("independentTestRunner").classList.add("hidden");
+ $("independentTestRunnerFrame").src="about:blank";
+ activeIndependentDraft=null;independentRunnerReady=false;
+ loadIndependentTestManagement();
+});
+window.addEventListener("message",async event=>{
+ const frame=$("independentTestRunnerFrame");
+ if(!frame||event.source!==frame.contentWindow)return;
+ const m=event.data;if(!m||m.source!=="SAFWA_V4_HOST")return;
+ if(m.type==="SAFWA_V4_READY"){independentRunnerReady=true;sendIndependentRunnerInit();return}
+ if(m.type==="SAFWA_V4_DRAFT"){
+  try{
+   const state=m.payload.state||{};
+   const saved=await window.SafwaIndependentTests.saveDraft(db,m.payload.draftId,m.payload.draftVersion,state,{testType:state.examType||"غير محدد",scopeLabel:state.desc||""});
+   if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
+   frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
+  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}
+  return;
+ }
+ if(m.type==="SAFWA_V4_COMPLETE"){
+  try{
+   const record=m.payload.record||{};
+   const saved=await window.SafwaIndependentTests.complete(db,m.payload.draftId,m.payload.draftVersion,record);
+   if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
+   frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
+   await loadIndependentTestManagement();
+  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}
+ }
+});
+
 \nfunction setupAdminWorkspace(){
  const root=$("adminView");
  if(!root||root.dataset.workspaceReady==="true")return;
@@ -759,7 +823,7 @@ async function loadDashboard(){
     ]);
     if(s.error)throw s.error;if(a.error)throw a.error;if(t.error)throw t.error;if(adminProfiles.error)throw adminProfiles.error;
     const ranked=[...(t.data||[])].sort((x,y)=>y.total_points-x.total_points||x.full_name.localeCompare(y.full_name,"ar"));
-    dashboardStudents=s.data||[];dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
+    dashboardStudents=s.data||[];populateIndependentStudentPicker();dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
     const sum=ranked.reduce((n,x)=>n+x.total_points,0);
     $("studentsCount").textContent=s.data.length;$("adminsCount").textContent=a.count??0;$("pointsCount").textContent=sum;
     const rankById=new Map();let currentRank=0,previousPoints=null;
