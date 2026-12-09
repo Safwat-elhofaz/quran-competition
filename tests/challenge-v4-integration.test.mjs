@@ -13,6 +13,7 @@ test("challenge test cards launch V4 against the exact assignment and attempt", 
   assert.match(integration, /testId:active\.test\.id/);
   assert.match(integration, /attemptNumber:active\.attemptNumber/);
   assert.match(integration, /payload\.testId!==active\.test\.id/);
+  assert.match(integration, /test_type===\"hifz\"/);
 });
 
 test("challenge completion saves full V4 result through the dedicated challenge RPC", () => {
@@ -31,6 +32,8 @@ test("host forwards challenge context and independent message handler is isolate
   assert.match(host, /attemptNumber:cfg\.attemptNumber/);
   const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
   assert.match(app, /if\(window\.__safwaChallengeV4Active\)return/);
+  assert.match(app, /ensureIndependentTestRunner\(\)/);
+  assert.match(app, /independentTestRunnerFrame/);
 });
 
 test("challenge V4 integration is loaded after the challenge test module", () => {
