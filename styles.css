@@ -4464,3 +4464,11 @@ body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-rank.rank-3{
 .test-tajweed-requirement button{white-space:nowrap}
 .test-tajweed-requirement small{grid-column:1/-1;color:var(--muted,#777);font-size:11px;line-height:1.5}
 @media(max-width:420px){.test-tajweed-requirement{grid-template-columns:1fr}.test-tajweed-requirement button{width:100%}}
+
+/* Search within students assigned challenge tests */
+.test-registered-student-search{position:sticky;top:0;z-index:3;margin:0 0 14px;padding:12px;border:1px solid var(--border,#e1e5e2);border-radius:13px;background:var(--surface,#fff);box-shadow:0 3px 12px rgba(0,0,0,.045)}
+.test-registered-student-search label{display:block;margin:0 0 7px;font-size:13px;font-weight:800;color:var(--text,#24332d)}
+.test-registered-student-search input{display:block;width:100%;min-width:0;box-sizing:border-box;padding:12px 13px;border:1px solid var(--border,#d7ddd9);border-radius:10px;background:var(--surface,#fff);color:var(--text,#24332d);font:inherit;font-size:14px;outline-offset:2px}
+.test-registered-student-search input:focus{border-color:var(--primary,#176047);box-shadow:0 0 0 3px rgba(23,96,71,.10)}
+.test-registered-student-search .muted-note{margin:9px 0 0}
+.test-student-group[hidden]{display:none!important}

@@ -2,7 +2,30 @@
 let selectedTestStudentId=null;
 let selectedTestStudent=null;
 let testAdminRows=[];
+
 let testArchiveInitialized=false;
+let adminTestStudentSearchValue="";
+function normalizeTestStudentCode(value){
+ return String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).trim();
+}
+function filterAdminTestStudentGroups(){
+ const input=$("testRegisteredStudentSearch"),host=$("hifzTestAdminList"),empty=$("testRegisteredStudentSearchEmpty");
+ if(!host)return;
+ const raw=(input?.value||"").trim(),nameQuery=normalizeStudentName(raw),codeQuery=normalizeTestStudentCode(raw);
+ let visible=0;
+ host.querySelectorAll("[data-test-student-group]").forEach(group=>{
+  const name=group.dataset.studentName||"",code=normalizeTestStudentCode(group.dataset.studentCode||"");
+  const match=!raw||matchesStudentName(name,nameQuery)||code.includes(codeQuery);
+  group.hidden=!match;if(match)visible++;
+ });
+ if(empty){empty.hidden=visible!==0;empty.textContent=raw?"لا يوجد طالب مسجل في قائمة الاختبارات بهذا الاسم أو الكود.":"لا توجد اختبارات مسندة للطلاب حتى الآن.";}
+}
+function bindAdminTestStudentSearch(){
+ const input=$("testRegisteredStudentSearch");if(!input)return;
+ input.value=adminTestStudentSearchValue;
+ input.addEventListener("input",()=>{adminTestStudentSearchValue=input.value;filterAdminTestStudentGroups();});
+ filterAdminTestStudentGroups();
+}
 
 function renderTestAssignmentStatus(){
  const host=$("testExistingAssignments");if(!host)return;
@@ -118,7 +141,8 @@ async function loadAdminTestLists(){
   const grouped=new Map();
   testAdminRows.forEach(test=>{if(!grouped.has(test.student_id))grouped.set(test.student_id,[]);grouped.get(test.student_id).push(test)});
   const groups=Array.from(grouped.values()).sort((a,b)=>String(a[0].student_name||"").localeCompare(String(b[0].student_name||""),"ar"));
-  host.innerHTML=groups.map(renderAdminStudentGroup).join("");
+  host.innerHTML="<div class='test-registered-student-search'><label for='testRegisteredStudentSearch'>ابحث عن طالب في الاختبارات المسجلة</label><input id='testRegisteredStudentSearch' type='search' autocomplete='off' placeholder='اكتب اسم الطالب أو الكود...'><p class='muted-note' id='testRegisteredStudentSearchEmpty' hidden></p></div>"+groups.map(rows=>renderAdminStudentGroup(rows).replace("<details class='test-student-group'","<details data-student-name='"+esc(rows[0].student_name)+"' data-student-code='"+esc(rows[0].student_code)+"' class='test-student-group'")).join("");
+  bindAdminTestStudentSearch();
   buildTestFinalRanking(testAdminRows);renderTestAssignmentStatus();await loadTestArchiveChallenges();
  }catch(error){
   testFinalRankingRows=[];renderTestFinalRanking();
