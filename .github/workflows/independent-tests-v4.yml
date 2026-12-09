@@ -74,4 +74,4 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# Retry the licensed offline Mushaf pack build (build-mushaf-pack).
+# Retry the licensed offline Mushaf pack build (build-mushaf-pack) after correcting opaque metadata check.
