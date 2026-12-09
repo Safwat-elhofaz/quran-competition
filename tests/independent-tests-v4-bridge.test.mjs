@@ -30,3 +30,12 @@ test("all operations verify the active administrator", () => {
   assert.match(bridge, /async function requireAdmin\(/);
   assert.match(bridge, /is_active/);
 });
+
+test("result edits validate the record shape and refresh its update timestamp", () => {
+  assert.match(bridge, /typeof finalRecord !== "object" \|\| Array\.isArray\(finalRecord\)/);
+  assert.match(bridge, /updated_at: new Date\(\)\.toISOString\(\)/);
+});
+
+test("search neutralizes PostgREST filter syntax characters", () => {
+  assert.match(bridge, /replace\(\/[\\x5b\\x25,()_*]\/g, " "\)/);
+});
