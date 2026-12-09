@@ -6,6 +6,7 @@ create table if not exists public.independent_tests (
   student_id uuid references public.students(id) on delete set null,
   student_name text not null,
   student_code text not null,
+  retest_of uuid references public.independent_tests(id) on delete set null,
   test_type text not null,
   scope_label text not null default '',
   status text not null default 'draft'
@@ -25,6 +26,7 @@ create table if not exists public.independent_tests (
   created_by_name text not null default '',
   updated_by uuid references auth.users(id) on delete set null,
   completed_by uuid references auth.users(id) on delete set null,
+  completed_by_name text not null default '',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   completed_at timestamptz,
@@ -53,6 +55,8 @@ create index if not exists independent_tests_student_created_idx
   on public.independent_tests (student_id, created_at desc);
 create index if not exists independent_tests_student_code_idx
   on public.independent_tests (student_code);
+create index if not exists independent_tests_retest_of_idx
+  on public.independent_tests (retest_of) where retest_of is not null;
 create index if not exists independent_tests_status_created_idx
   on public.independent_tests (status, created_at desc);
 create index if not exists independent_tests_type_created_idx
