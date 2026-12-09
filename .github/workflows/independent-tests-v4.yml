@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - feature/independent-tests-v4-integration
+      - fix/independent-v4-full-site-integration
   pull_request:
     branches:
       - main
