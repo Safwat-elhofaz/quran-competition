@@ -83,14 +83,18 @@ function renderAdminTestCard(test){
 }
 function renderAdminStudentGroup(rows){
  rows.sort((a,b)=>a.test_type===b.test_type?(Number(a.test_number||0)-Number(b.test_number||0)):a.test_type==="hifz"?-1:1);
- const final=testFinalForAdmin(rows),pending=rows.filter(t=>!t.approved_at).length,required=rows[0]?.tajweed_required!==false;
- const allReady=rows.length>0&&rows.every(t=>{const a=t.attempts||[],first=a.some(x=>Number(x.attempt_number)===1),second=a.some(x=>Number(x.attempt_number)===2);return first&&(!t.extra_attempt_type||second)});
+ const final=testFinalForAdmin(rows),required=rows[0]?.tajweed_required!==false;
+ const requiredRows=rows.filter(t=>t.test_type!=="tajweed"||required);
+ const ready=test=>{const a=test.attempts||[],first=a.some(x=>Number(x.attempt_number)===1),second=a.some(x=>Number(x.attempt_number)===2);return first&&(!test.extra_attempt_type||second)};
+ const allReady=requiredRows.length>0&&requiredRows.every(ready);
+ const pending=rows.filter(t=>!t.approved_at&&ready(t)).length;
+ const optionalPending=rows.some(t=>t.test_type==="tajweed"&&!required&&!t.approved_at&&!ready(t));
  const details=rows.map(renderAdminTestCard).join("");
- const testsLabel=rows.length.toLocaleString("ar-EG")+" اختبار"+(pending?" · "+pending.toLocaleString("ar-EG")+" بانتظار الاعتماد":" · كلها معتمدة");
+ const testsLabel=rows.length.toLocaleString("ar-EG")+" اختبار"+(pending?" · "+pending.toLocaleString("ar-EG")+" جاهز للاعتماد":optionalPending?" · التجويد الاختياري لم يكتمل":" · كلها معتمدة");
  const name=esc(rows[0].student_name),code=esc(rows[0].student_code),studentId=esc(rows[0].student_id);
  const tajweedControl="<div class='test-tajweed-requirement'><label for='test-tajweed-required-"+studentId+"'>حالة التجويد في التحدي ده</label><select id='test-tajweed-required-"+studentId+"'><option value='true' "+(required?"selected":"")+">التجويد مطلوب</option><option value='false' "+(!required?"selected":"")+">التجويد غير مطلوب</option></select><button type='button' class='secondary' data-test-set-tajweed='"+studentId+"'>حفظ الحالة</button><small>تقدر تعدّلها في أي وقت، حتى بعد اعتماد الاختبارات.</small></div>";
  const status=required?"التجويد مطلوب":"التجويد غير مطلوب";
- return "<details class='test-student-group' data-test-student-group='"+studentId+"'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+" · "+status+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div>"+tajweedControl+"<div class='test-student-test-list'>"+details+"</div><button type='button' class='primary test-approve-student-btn' data-test-approve-student='"+studentId+"' "+(!allReady||pending===0?"disabled":"")+">"+(pending===0?"تم اعتماد جميع الاختبارات":"اعتماد كل اختبارات الطالب ("+pending+")")+"</button></div></details>";
+ return "<details class='test-student-group' data-test-student-group='"+studentId+"'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+" · "+status+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div>"+tajweedControl+"<div class='test-student-test-list'>"+details+"</div><button type='button' class='primary test-approve-student-btn' data-test-approve-student='"+studentId+"' "+(!allReady||pending===0?"disabled":"")+">"+(pending===0?"تم اعتماد الاختبارات المطلوبة والمكتملة":"اعتماد الاختبارات المكتملة للطالب ("+pending+")")+"</button></div></details>";
 }
 async function loadAdminTestLists(){
  const host=$("hifzTestAdminList");if(!host)return;
