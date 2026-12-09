@@ -43,7 +43,7 @@ jobs:
             test -s "$src"
             timeout 60s pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 -singlefile "$src" "$prefix"
             test -s "$png"
-            # PDF pages contain transparent white backgrounds; flatten them to opaque white.
+            # Flatten transparent page backgrounds onto white for consistent Android rendering.
             magick "$png" -background white -alpha remove -alpha off -depth 8 "$flat"
             test -s "$flat"
             cwebp -quiet -q 95 -m 6 "$flat" -o "$out"
@@ -65,6 +65,7 @@ jobs:
           EOF
           printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":95,"background":"opaque-white"}\n' > dist/safwa-mushaf/manifest.json
       - name: Upload offline Mushaf pack
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'build-mushaf-pack')
         uses: actions/upload-artifact@v4
         with:
           name: safwa-mushaf-hafs39-604-pages
