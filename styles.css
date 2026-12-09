@@ -4455,3 +4455,12 @@ body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-rank.rank-3{
  #adminView .all-students-code{font-size:9px}
  #adminView .all-students-points{font-size:13px}
 }
+
+
+/* Challenge test tajweed requirement control */
+.test-tajweed-requirement{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:end;margin:12px 0;padding:12px;border:1px solid var(--border,#e5e7eb);border-radius:12px;background:rgba(23,96,71,.035)}
+.test-tajweed-requirement label{grid-column:1/-1;font-size:13px;font-weight:800;color:var(--text,#24332d)}
+.test-tajweed-requirement select{min-width:0;width:100%;padding:10px;border:1px solid var(--border,#d7ddd9);border-radius:9px;background:var(--surface,#fff);color:var(--text,#24332d);font:inherit}
+.test-tajweed-requirement button{white-space:nowrap}
+.test-tajweed-requirement small{grid-column:1/-1;color:var(--muted,#777);font-size:11px;line-height:1.5}
+@media(max-width:420px){.test-tajweed-requirement{grid-template-columns:1fr}.test-tajweed-requirement button{width:100%}}

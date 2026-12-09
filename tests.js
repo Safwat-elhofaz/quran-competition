@@ -61,11 +61,14 @@ $("testAssignBtn")?.addEventListener("click",async()=>{
 function testTypeName(type){return type==="hifz"?"اختبار الحفظ":"اختبار التجويد"}
 function testFinalForAdmin(rows){
  const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed");
+ const required=rows[0]?.tajweed_required!==false;
  const calc=test=>{const a=test.attempts||[],first=a.find(x=>Number(x.attempt_number)===1),second=a.find(x=>Number(x.attempt_number)===2),selected=test.extra_attempt_type?second:first;return {complete:!!test.approved_at&&!!first&&(!test.extra_attempt_type||!!second),value:selected?Number(selected.percentage):null}};
  const hv=hifz.map(calc),tv=tajweed.map(calc),hc=hifz.length>0&&hv.every(x=>x.complete&&x.value!==null),tc=tajweed.length>0&&tv.every(x=>x.complete&&x.value!==null);
- const hp=hc?hv.reduce((a,x)=>a+x.value,0)/hv.length:null,tp=tc?tv.reduce((a,x)=>a+x.value,0)/tv.length:null,overall=hc&&tc?(hp+tp)/2:null;
+ const hp=hc?hv.reduce((a,x)=>a+x.value,0)/hv.length:null,tp=tc?tv.reduce((a,x)=>a+x.value,0)/tv.length:null;
+ const includeTajweed=tc,complete=hc&&(!required||includeTajweed);
+ const overall=complete?(includeTajweed?(hp+tp)/2:hp):null;
  const fmt=v=>v===null?"غير مكتملة":Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
- return {hifz:fmt(hp),tajweed:fmt(tp),overall:fmt(overall),complete:overall!==null};
+ return {hifz:fmt(hp),tajweed:!tajweed.length&&!required?"غير مطلوب":fmt(tp),overall:fmt(overall),complete};
 }
 function renderAdminTestCard(test){
  const attempts=test.attempts||[],first=attempts.find(a=>Number(a.attempt_number)===1),second=attempts.find(a=>Number(a.attempt_number)===2);
@@ -80,12 +83,18 @@ function renderAdminTestCard(test){
 }
 function renderAdminStudentGroup(rows){
  rows.sort((a,b)=>a.test_type===b.test_type?(Number(a.test_number||0)-Number(b.test_number||0)):a.test_type==="hifz"?-1:1);
- const final=testFinalForAdmin(rows),pending=rows.filter(t=>!t.approved_at).length;
- const allReady=rows.length>0&&rows.every(t=>{const a=t.attempts||[],first=a.some(x=>Number(x.attempt_number)===1),second=a.some(x=>Number(x.attempt_number)===2);return first&&(!t.extra_attempt_type||second)});
+ const final=testFinalForAdmin(rows),required=rows[0]?.tajweed_required!==false;
+ const requiredRows=rows.filter(t=>t.test_type!=="tajweed"||required);
+ const ready=test=>{const a=test.attempts||[],first=a.some(x=>Number(x.attempt_number)===1),second=a.some(x=>Number(x.attempt_number)===2);return first&&(!test.extra_attempt_type||second)};
+ const allReady=requiredRows.length>0&&requiredRows.every(ready);
+ const pending=rows.filter(t=>!t.approved_at&&ready(t)).length;
+ const optionalPending=rows.some(t=>t.test_type==="tajweed"&&!required&&!t.approved_at&&!ready(t));
  const details=rows.map(renderAdminTestCard).join("");
- const testsLabel=rows.length.toLocaleString("ar-EG")+" اختبار"+(pending?" · "+pending.toLocaleString("ar-EG")+" بانتظار الاعتماد":" · كلها معتمدة");
- const name=esc(rows[0].student_name),code=esc(rows[0].student_code);
- return "<details class='test-student-group' data-test-student-group='"+esc(rows[0].student_id)+"'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div><div class='test-student-test-list'>"+details+"</div><button type='button' class='primary test-approve-student-btn' data-test-approve-student='"+esc(rows[0].student_id)+"' "+(!allReady||pending===0?"disabled":"")+">"+(pending===0?"تم اعتماد جميع الاختبارات":"اعتماد كل اختبارات الطالب ("+pending+")")+"</button></div></details>";
+ const testsLabel=rows.length.toLocaleString("ar-EG")+" اختبار"+(pending?" · "+pending.toLocaleString("ar-EG")+" جاهز للاعتماد":optionalPending?" · التجويد الاختياري لم يكتمل":" · كلها معتمدة");
+ const name=esc(rows[0].student_name),code=esc(rows[0].student_code),studentId=esc(rows[0].student_id);
+ const tajweedControl="<div class='test-tajweed-requirement'><label for='test-tajweed-required-"+studentId+"'>حالة التجويد في التحدي ده</label><select id='test-tajweed-required-"+studentId+"'><option value='true' "+(required?"selected":"")+">التجويد مطلوب</option><option value='false' "+(!required?"selected":"")+">التجويد غير مطلوب</option></select><button type='button' class='secondary' data-test-set-tajweed='"+studentId+"'>حفظ الحالة</button><small>تقدر تعدّلها في أي وقت، حتى بعد اعتماد الاختبارات.</small></div>";
+ const status=required?"التجويد مطلوب":"التجويد غير مطلوب";
+ return "<details class='test-student-group' data-test-student-group='"+studentId+"'><summary class='test-student-summary'><span class='test-student-identity'><b>"+name+"</b><small>الكود: "+code+" · "+testsLabel+" · "+status+"</small></span><span class='test-student-overall'><small>النسبة النهائية</small><b>"+final.overall+"</b></span></summary><div class='test-student-group-body'><div class='test-student-subtotals'><span>الحفظ: <b>"+final.hifz+"</b></span><span>التجويد: <b>"+final.tajweed+"</b></span></div>"+tajweedControl+"<div class='test-student-test-list'>"+details+"</div><button type='button' class='primary test-approve-student-btn' data-test-approve-student='"+studentId+"' "+(!allReady||pending===0?"disabled":"")+">"+(pending===0?"تم اعتماد الاختبارات المطلوبة والمكتملة":"اعتماد الاختبارات المكتملة للطالب ("+pending+")")+"</button></div></details>";
 }
 async function loadAdminTestLists(){
  const host=$("hifzTestAdminList");if(!host)return;
@@ -120,8 +129,8 @@ async function loadAdminTestLists(){
 let testFinalRankingRows=[];
 let testFinalRankingFilter="all";
 function finalTestNumericPercent(rows){
- const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed");
- if(!hifz.length||!tajweed.length)return null;
+ const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed"),required=rows[0]?.tajweed_required!==false;
+ if(!hifz.length)return null;
  const valueFor=test=>{
   const attempts=test.attempts||[],first=attempts.find(a=>Number(a.attempt_number)===1),second=attempts.find(a=>Number(a.attempt_number)===2),chosen=test.extra_attempt_type?second:first;
   if(!test.approved_at||!first||(test.extra_attempt_type&&!second)||!chosen)return null;
@@ -129,8 +138,11 @@ function finalTestNumericPercent(rows){
   return Number.isFinite(value)&&value>=0&&value<=100?value:null;
  };
  const hv=hifz.map(valueFor),tv=tajweed.map(valueFor);
- if(hv.some(v=>v===null)||tv.some(v=>v===null))return null;
- const hp=hv.reduce((sum,v)=>sum+v,0)/hv.length,tp=tv.reduce((sum,v)=>sum+v,0)/tv.length;
+ if(hv.some(v=>v===null))return null;
+ const hp=hv.reduce((sum,v)=>sum+v,0)/hv.length;
+ if(!tajweed.length)return required?null:hp;
+ if(tv.some(v=>v===null))return required?null:hp;
+ const tp=tv.reduce((sum,v)=>sum+v,0)/tv.length;
  return (hp+tp)/2;
 }
 function testFinalRankingBand(value){
@@ -198,7 +210,7 @@ $("testFinalRankingDownload")?.addEventListener("click",()=>{
  a.href=url;a.download="قائمة-النسب-المعتمدة.csv";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);
 });
 async function handleAdminTestAction(e){
- const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve-student]");if(!b)return;
+ const b=e.target.closest("[data-test-remove],[data-test-save],[data-test-open-extra],[data-test-approve-student],[data-test-set-tajweed]");if(!b)return;
  const studentGroup=b.closest("[data-test-student-group]"),studentGroupId=studentGroup?.dataset.testStudentGroup||null;
  const testCard=b.closest("[data-test-card-id]"),testCardId=testCard?.dataset.testCardId||null;
  const preserveStudentPanel=()=>{
@@ -226,6 +238,11 @@ async function handleAdminTestAction(e){
    if(!confirm("فتح فرصة إضافية واحدة لهذا الاختبار بنوع: "+(kind==="second_chance"?"فرصة ثانية":"تحسين مستوى")+"؟"))return;
    const {error}=await db.rpc("admin_open_extra_test_attempt",{p_test_id:id,p_attempt_type:kind});if(error)throw error;
    msg("testAdminMessage","تم فتح فرصة إضافية واحدة لهذا الاختبار.");
+  }else if(b.hasAttribute("data-test-set-tajweed")){
+   const studentId=b.dataset.testSetTajweed,competition=await activeMonthly();if(!competition)throw Error("لا يوجد تحدي نشط.");
+   const required=$("test-tajweed-required-"+studentId).value==="true";
+   const {error}=await db.rpc("admin_set_student_tajweed_requirement",{p_competition_id:competition.id,p_student_id:studentId,p_tajweed_required:required});if(error)throw error;
+   msg("testAdminMessage",required?"تم حفظ حالة التجويد: مطلوب.":"تم حفظ حالة التجويد: غير مطلوب. تم تحديث النسبة النهائية حسب النتائج المسجلة.");
   }else{
    const studentId=b.dataset.testApproveStudent;
    if(!confirm("اعتماد جميع اختبارات هذا الطالب المسجلة والمكتملة؟"))return;
@@ -249,18 +266,18 @@ function archivedTestFinal(test){
  return {complete:!!test.approved_at&&!!first&&(!test.extra_attempt_type||!!second),value:selected?Number(selected.percentage):null};
 }
 function renderArchivedStudentTests(rows){
- const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed");
+ const hifz=rows.filter(t=>t.test_type==="hifz"),tajweed=rows.filter(t=>t.test_type==="tajweed"),required=rows[0]?.tajweed_required!==false;
  const hv=hifz.map(archivedTestFinal),tv=tajweed.map(archivedTestFinal);
  const hc=hifz.length>0&&hv.every(x=>x.complete&&x.value!==null),tc=tajweed.length>0&&tv.every(x=>x.complete&&x.value!==null);
  const hp=hc?hv.reduce((sum,x)=>sum+x.value,0)/hv.length:null,tp=tc?tv.reduce((sum,x)=>sum+x.value,0)/tv.length:null;
- const oc=hc&&tc,op=oc?(hp+tp)/2:null,fmt=v=>Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
+ const includeTajweed=tc,oc=hc&&(!required||includeTajweed),op=oc?(includeTajweed?(hp+tp)/2:hp):null,fmt=v=>Number(v).toLocaleString("ar-EG",{maximumFractionDigits:2})+"%";
  const cards=rows.map(test=>{
   const name=test.test_type==="hifz"?"اختبار الحفظ "+test.test_number:"اختبار التجويد";
   const attempts=(test.attempts||[]).map(a=>"<div class='student-test-attempt'><span>"+(Number(a.attempt_number)===1?"المحاولة الأولى":"الفرصة الثانية")+"</span><b>"+fmt(a.percentage)+"</b></div>").join("");
   return "<article class='test-admin-card'><div class='test-admin-title'><b>"+name+"</b><span class='test-approval-state "+(test.approved_at?"is-approved":"")+"'>"+(test.approved_at?"معتمد":"غير معتمد")+"</span></div>"+(attempts||"<p class='muted-note'>لم تُسجل محاولات.</p>")+"</article>";
  }).join("");
- let summary="<div class='student-test-final-summary'><p class='muted-note'>الحفظ: "+(hc?fmt(hp):"غير مكتمل")+" · التجويد: "+(tc?fmt(tp):"غير مكتمل")+"</p>";
- summary+=oc?"<div class='student-hifz-final student-test-overall-final'><span>النسبة النهائية للاختبارات</span><strong>"+fmt(op)+"</strong><small>متوسط النسبة النهائية للحفظ والتجويد</small></div>":"<p class='muted-note'>النسبة النهائية للاختبارات لم تكتمل قبل اعتماد كل اختبارات الحفظ والتجويد.</p>";
+ let summary="<div class='student-test-final-summary'><p class='muted-note'>الحفظ: "+(hc?fmt(hp):"غير مكتمل")+" · التجويد: "+(!tajweed.length&&!required?"غير مطلوب":tc?fmt(tp):"غير مكتمل")+"</p>";
+ summary+=oc?"<div class='student-hifz-final student-test-overall-final'><span>النسبة النهائية للاختبارات</span><strong>"+fmt(op)+"</strong><small>"+(includeTajweed?"متوسط النسبة النهائية للحفظ والتجويد":"نسبة الحفظ النهائية؛ التجويد غير مطلوب")+"</small></div>":"<p class='muted-note'>النسبة النهائية للاختبارات لم تكتمل قبل اعتماد الاختبارات المطلوبة.</p>";
  summary+="</div>";
  return "<article class='test-admin-card test-archive-student'><div class='test-admin-student'><b>"+esc(rows[0].student_name)+"</b><small>الكود: "+esc(rows[0].student_code)+"</small></div>"+summary+"<div class='student-test-results'>"+cards+"</div></article>";
 }
