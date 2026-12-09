@@ -22,5 +22,6 @@ test("offline Mushaf pack verifies numbered pages and publishes attribution and 
   assert.match(workflow, /King Fahd Glorious Quran Printing Complex/);
   assert.match(workflow, /background":"opaque-white"/);
   assert.match(workflow, /if-no-files-found: error/);
+  assert.match(workflow, /if: github\.event_name == 'push' && contains\(github\.event\.head_commit\.message, 'build-mushaf-pack'\)/);
   assert.match(workflow, /retention-days: 30/);
 });
