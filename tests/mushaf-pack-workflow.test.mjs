@@ -32,4 +32,4 @@ test("offline Mushaf pack verifies numbered pages and publishes attribution and 
   assert.match(workflow, /retention-days: 30/);
 });
 
-// build-mushaf-pack retry after correcting the renderer and regression test.
+// build-mushaf-pack retry after correcting the renderer and regression test; keep this marker for CI.
