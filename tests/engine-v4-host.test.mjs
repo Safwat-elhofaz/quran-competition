@@ -1,5 +1,5 @@
 import test from "node:test";
-import assert from "node:assert/strict";
+import assert from "node:assert/strict";\nimport vm from "node:vm";
 import { readFileSync } from "node:fs";
 
 const host = readFileSync(new URL("./engine-v4.host.html", import.meta.url), "utf8");
@@ -32,4 +32,14 @@ test("completed independent results are saved through the isolated table bridge"
   assert.match(app, /SafwaIndependentTests\.complete/);
   assert.match(app, /SAFWA_V4_COMPLETE/);
   assert.match(app, /SAFWA_V4_ADMIN_ACK/);
+});
+
+test("both host shell and injected V4 hooks are valid JavaScript", () => {
+  const outer = host.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1];
+  assert.ok(outer, "host script exists");
+  assert.doesNotThrow(() => new vm.Script(outer));
+  const inner = outer.match(/script\\.textContent=\`([\\s\\S]*?)\`;/)?.[1];
+  assert.ok(inner, "engine hook script exists");
+  const hydrated = inner.replace('${JSON.stringify(config)}', "{}");
+  assert.doesNotThrow(() => new vm.Script(hydrated));
 });
