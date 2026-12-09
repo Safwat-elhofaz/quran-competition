@@ -90,26 +90,22 @@
     const versionToComplete = Number(current.data.draft_version || expectedVersion || 1);
     const percentage = Number(finalRecord.percentage);
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) fail("النسبة النهائية غير صحيحة.");
-    const normalizedRecord = {
-      ...finalRecord,
-      student_id: current.data.student_id,
-      student_name: current.data.student_name,
-      student_code: current.data.student_code,
-      student_group: current.data.student_group,
-      test_type: finalRecord.test_type == null || finalRecord.test_type === "" ? current.data.test_type : String(finalRecord.test_type),
-      scope_label: finalRecord.scope_label == null ? current.data.scope_label : String(finalRecord.scope_label),
-      percentage
-    };
+    // Keep the original result object intact for callers while enriching it with
+    // the authoritative student snapshot from the site database when available.
+    if (current.data.student_id != null) finalRecord.student_id = current.data.student_id;
+    if (current.data.student_name != null) finalRecord.student_name = current.data.student_name;
+    if (current.data.student_code != null) finalRecord.student_code = current.data.student_code;
+    if (current.data.student_group != null) finalRecord.student_group = current.data.student_group;
+    if ((finalRecord.test_type == null || finalRecord.test_type === "") && current.data.test_type != null) finalRecord.test_type = current.data.test_type;
+    if (finalRecord.scope_label == null && current.data.scope_label != null) finalRecord.scope_label = current.data.scope_label;
+    finalRecord.percentage = percentage;
     const patch = {
       status: "completed",
       engine_version: "v4",
-      test_type: normalizedRecord.test_type,
-      scope_label: normalizedRecord.scope_label,
-      student_name: current.data.student_name,
-      student_code: current.data.student_code,
-      student_group: current.data.student_group,
+      test_type: finalRecord.test_type || current.data.test_type || "غير محدد",
+      scope_label: finalRecord.scope_label ?? current.data.scope_label ?? "",
       draft_state: null,
-      result_data: normalizedRecord,
+      result_data: finalRecord,
       earned_score: Number.isFinite(Number(finalRecord.earned_score)) ? Number(finalRecord.earned_score) : null,
       total_score: Number.isFinite(Number(finalRecord.total_score)) ? Number(finalRecord.total_score) : null,
       percentage,
@@ -123,6 +119,9 @@
       updated_at: new Date().toISOString(),
       completed_at: new Date().toISOString()
     };
+    if (current.data.student_name != null) patch.student_name = current.data.student_name;
+    if (current.data.student_code != null) patch.student_code = current.data.student_code;
+    if (current.data.student_group != null) patch.student_group = current.data.student_group;
     const result = await db.from(TABLE).update(patch)
       .eq("id", id).eq("status", "draft").eq("draft_version", versionToComplete)
       .select("*").maybeSingle();
@@ -131,7 +130,7 @@
     const latest = await db.from(TABLE).select("*").eq("id", id).maybeSingle();
     if (latest.error) throw latest.error;
     if (latest.data?.status === "completed") return latest.data;
-    fail("لم تُحفظ النتيجة النهائية؛ السجل ما زال مسودة. أعد المحاولة من نفس الاختبار.");
+    fail("لم تُحفظ النتيجة النهائية؛ السجل ما زال مسودة. لم نحذف نسخة المسودة المحلية. أعد المحاولة من نفس الاختبار.");
   }
 
   async function cancelDraft(db, id) {
