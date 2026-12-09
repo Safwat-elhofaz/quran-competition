@@ -679,7 +679,7 @@ function sendIndependentRunnerInit(){
  }},"*");
 }
 $("startIndependentTest")?.addEventListener("click",async()=>{
- const student=(dashboardStudents||[]).find(s=>s.id===selectedIndependentStudentId);
+ const student=(dashboardStudents||[]).find(s=>s.id===selectedIndependentStudentId&&s.is_active!==false);
  if(!student){msg("independentTestManagementMessage","اختَر الطالب الأول لبدء الاختبار.",true);return}
  try{
   const draft=await window.SafwaIndependentTests.createDraft(db,{studentId:student.id,studentName:student.full_name,studentCode:student.student_code,studentGroup:student.group_level||"غير محددة",testType:"غير محدد",scopeLabel:"",draftState:{}});
