@@ -25,3 +25,22 @@ test("independent test UI is not inserted into challenge test management", () =>
   assert.ok(challengePanel.length > 0);
   assert.doesNotMatch(challengePanel, /independentTestManagementList/);
 });
+
+test("student profile shows an isolated independent file with exactly three statistics", () => {
+  assert.match(html, /tests\/independent-student-file\.js/);
+  assert.match(app, /SafwaIndependentStudentFile\.render\(adminIndependentTests,student\.id\)/);
+  const helper = readFileSync(new URL("./independent-student-file.js", import.meta.url), "utf8");
+  assert.match(helper, /عدد الاختبارات المكتملة/);
+  assert.match(helper, /عدد الاختبارات حسب النوع/);
+  assert.match(helper, /آخر نتيجة/);
+  assert.doesNotMatch(helper, /متوسط|المعدل العام/);
+});
+
+test("student independent history exposes details, edit, and retest actions", () => {
+  const helper = readFileSync(new URL("./independent-student-file.js", import.meta.url), "utf8");
+  assert.match(helper, /data-independent-detail/);
+  assert.match(helper, /data-independent-edit/);
+  assert.match(helper, /data-independent-retest/);
+  assert.match(app, /SafwaIndependentTests\.updateResult/);
+  assert.match(app, /SafwaIndependentTests\.createRetest/);
+});
