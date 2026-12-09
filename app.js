@@ -674,7 +674,7 @@ function sendIndependentRunnerInit(){
  const frame=$("independentTestRunnerFrame");if(!frame?.contentWindow||!activeIndependentDraft)return;
  frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
   mode:"independent",draftId:activeIndependentDraft.id,draftVersion:activeIndependentDraft.draft_version||1,
-  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,studentGroup:activeIndependentDraft.student_group||"",testType:activeIndependentDraft.test_type,scopeLabel:activeIndependentDraft.scope_label,
+  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,studentGroup:activeIndependentDraft.student_group||"",linkedStudent:{id:activeIndependentDraft.student_id,name:activeIndependentDraft.student_name,code:activeIndependentDraft.student_code,group:activeIndependentDraft.student_group||""},testType:activeIndependentDraft.test_type,scopeLabel:activeIndependentDraft.scope_label,
   draftState:activeIndependentDraft.draft_state||{}
  }},"*");
 }
@@ -713,10 +713,15 @@ window.addEventListener("message",async event=>{
  if(m.type==="SAFWA_V4_COMPLETE"){
   const persist=async()=>{try{
    const record=m.payload.record||{};
-   const saved=await window.SafwaIndependentTests.complete(db,m.payload.draftId,m.payload.draftVersion,record);
+   const draftId=m.payload.draftId||activeIndependentDraft?.id;
+   if(!draftId)throw new Error("معرّف الاختبار المستقل غير موجود؛ لم يتم اعتماد النتيجة.");
+   const linked=activeIndependentDraft?.id===draftId?activeIndependentDraft:null;
+   const finalRecord={...record,student_name:record.student_name||linked?.student_name||"",student_code:record.student_code||linked?.student_code||"",student_group:record.student_group||linked?.student_group||"",test_type:record.test_type||linked?.test_type||"غير محدد",scope_label:record.scope_label??linked?.scope_label??""};
+   const saved=await window.SafwaIndependentTests.complete(db,draftId,m.payload.draftVersion||linked?.draft_version,finalRecord);
    if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
    frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
    await loadIndependentTestManagement();
+   if(selectedAdminStudentId===saved.student_id)await loadAdminStudentProfile(saved.student_id);
   }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}};
   independentPersistenceQueue=independentPersistenceQueue.then(persist,persist);await independentPersistenceQueue;
  }
