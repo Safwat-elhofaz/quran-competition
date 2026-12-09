@@ -649,7 +649,7 @@ function sendIndependentRunnerInit(){
  const frame=$("independentTestRunnerFrame");if(!frame?.contentWindow||!activeIndependentDraft)return;
  frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
   mode:"independent",draftId:activeIndependentDraft.id,draftVersion:activeIndependentDraft.draft_version||1,
-  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,
+  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,testType:activeIndependentDraft.test_type,scopeLabel:activeIndependentDraft.scope_label,
   draftState:activeIndependentDraft.draft_state||{}
  }},"*");
 }
