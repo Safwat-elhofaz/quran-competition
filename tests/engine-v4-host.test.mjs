@@ -1,5 +1,6 @@
 import test from "node:test";
-import assert from "node:assert/strict";\nimport vm from "node:vm";
+import assert from "node:assert/strict";
+import vm from "node:vm";
 import { readFileSync } from "node:fs";
 
 const host = readFileSync(new URL("./engine-v4.host.html", import.meta.url), "utf8");
@@ -35,11 +36,15 @@ test("completed independent results are saved through the isolated table bridge"
 });
 
 test("both host shell and injected V4 hooks are valid JavaScript", () => {
-  const outer = host.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1];
-  assert.ok(outer, "host script exists");
+  const start = host.indexOf("<script>") + 8;
+  const end = host.indexOf("</script>", start);
+  assert.ok(start >= 8 && end > start, "host script exists");
+  const outer = host.slice(start, end);
   assert.doesNotThrow(() => new vm.Script(outer));
-  const inner = outer.match(/script\\.textContent=\`([\\s\\S]*?)\`;/)?.[1];
-  assert.ok(inner, "engine hook script exists");
-  const hydrated = inner.replace('${JSON.stringify(config)}', "{}");
+  const marker = "script.textContent=`";
+  const innerStart = outer.indexOf(marker) + marker.length;
+  const innerEnd = outer.indexOf("`;", innerStart);
+  assert.ok(innerStart >= marker.length && innerEnd > innerStart, "engine hook script exists");
+  const hydrated = outer.slice(innerStart, innerEnd).replace("$" + "{JSON.stringify(config)}", "{}");
   assert.doesNotThrow(() => new vm.Script(hydrated));
 });
