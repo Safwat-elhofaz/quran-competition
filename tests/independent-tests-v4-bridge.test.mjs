@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const bridge = readFileSync(new URL("./independent-tests-v4-bridge.js", import.meta.url), "utf8");
+
+test("independent persistence stays isolated from challenge test tables", () => {
+  assert.match(bridge, /const TABLE = "independent_tests"/);
+  assert.doesNotMatch(bridge, /student_test_attempts|challenge_test/i);
+});
+
+test("shared drafts use optimistic version checks", () => {
+  assert.match(bridge, /eq\("draft_version", expectedVersion\)/);
+  assert.match(bridge, /draft_version: expectedVersion \+ 1/);
+});
+
+test("a final result is persisted before the caller can clear a draft", () => {
+  assert.match(bridge, /async function complete\(/);
+  assert.match(bridge, /status: "completed"/);
+  assert.match(bridge, /result_data: finalRecord/);
+  assert.match(bridge, /لم نحذف نسخة المسودة المحلية/);
+});
+
+test("retests create a new draft linked to the completed source record", () => {
+  assert.match(bridge, /async function createRetest\(/);
+  assert.match(bridge, /retestOf: oldRecord\.id/);
+});
+
+test("all operations verify the active administrator", () => {
+  assert.match(bridge, /async function requireAdmin\(/);
+  assert.match(bridge, /is_active/);
+});
