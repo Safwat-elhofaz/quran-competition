@@ -129,3 +129,19 @@ These are candidates, not approved production assets. Before packaging, compare 
 - Added static contract tests for the host handshake and student-file behavior. GitHub Actions run 48338728987 completed the Node test step successfully; post-job cleanup was still running when last checked. This confirms the static Node suite, not browser end-to-end behavior or Supabase integration.
 
 - Added syntax-level checks that compile both the host shell script and the injected V4 hook script. The first run exposed a malformed newline in the test file; it was corrected, and GitHub Actions run 48339287211 completed successfully with all Node tests passing.
+
+## Challenge V4 integration update
+
+- Added a V4 launch action to each existing challenge assignment card. Each action is bound to the exact `student_tests.id` and attempt number; the V4 test type is mapped to the engine's existing Arabic options (`hifz` → `سرد`, `tajweed` → `تجويد`).
+- Challenge completion uses a dedicated admin-only RPC, `admin_complete_v4_challenge_test`, which writes the full V4 result payload into the matching `student_test_attempts.result_data`, records `engine_version='v4'`, and updates the existing percentage field. It deliberately clears approval so the existing review/approval workflow remains in control.
+- Added per-attempt server draft persistence on `student_tests.v4_drafts`, with optimistic version checks. First and additional attempts have separate draft slots. Reopening the same attempt restores its own saved V4 draft; finishing the attempt clears only that attempt's draft.
+- The admin-only challenge test list now returns V4 result payloads and draft state. Challenge cards expose the saved V4 question/score details without changing the existing final-percentage calculation or archive rules.
+- Added a shared V4 runner modal at runtime. Challenge and independent runner messages are isolated so one mode cannot accidentally save into the other's table.
+- Added static tests for exact test/attempt mapping, host context, dedicated persistence, draft behavior, and modal setup. Latest GitHub Actions checks are being verified for the newest commit.
+- These changes are feature-branch-only. The new migration has not been applied to Supabase, and the site has not been deployed or merged.
+
+## Remaining release blockers
+
+- Bundle and validate the internal 604-page Madinah Mushaf images, Uthmani text, surah/ayah metadata, and any line coordinates; block all remote Quran/Matn network requests in hosted exam mode.
+- Audio blobs are still browser-local; metadata alone is synchronized. Cross-device restoration of an attached recording remains unsupported until an approved storage solution is selected.
+- Browser end-to-end testing and Supabase integration testing are still required after the migration is reviewed and explicitly approved for application.
