@@ -75,8 +75,7 @@
    if(error)throw error;
    f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:message.requestId,ok:true,payload:data||{}},"*");
    msg("testAdminMessage","تم حفظ نتيجة V4 على المحاولة المحددة. النتيجة غير معتمدة حتى يراجعها المشرف.");
-   active=null;ready=false;window.__safwaChallengeV4Active=false;
-   $("independentTestRunner").classList.add("hidden");f.src="about:blank";
+   if(active)active.completed=true;
    await loadAdminTestLists();
   }catch(error){
    f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:message.requestId,ok:false,error:error.message},"*");
