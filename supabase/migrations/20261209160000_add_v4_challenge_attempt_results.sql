@@ -15,6 +15,7 @@ declare
   v_user uuid := (select auth.uid());
   v_test public.student_tests%rowtype;
   v_kind text;
+  v_existing public.student_test_attempts%rowtype;
 begin
   if v_user is null or not coalesce((select private.is_active_admin()),false) then
     raise exception 'غير مصرح بتسجيل نتيجة الاختبار';
@@ -45,16 +46,23 @@ begin
     raise exception 'تم فتح فرصة إضافية؛ لا يمكن تسجيل المحاولة الأساسية الآن';
   end if;
 
+  -- A completed/manual attempt is immutable through the V4 launch path.
+  -- An identical retry is accepted so a lost network acknowledgement is safe.
+  select * into v_existing
+  from public.student_test_attempts
+  where test_id=p_test_id and attempt_number=p_attempt_number;
+  if found then
+    if v_existing.engine_version='v4'
+       and v_existing.percentage=p_percentage
+       and v_existing.result_data=p_result_data then
+      return jsonb_build_object('test_id',p_test_id,'attempt_number',p_attempt_number,'approved',false,'already_saved',true);
+    end if;
+    raise exception 'تم تسجيل نتيجة هذه المحاولة بالفعل؛ استخدم أدوات تصحيح النتيجة بدل استبدالها باختبار جديد';
+  end if;
+
   v_kind := case when p_attempt_number=1 then 'base' else v_test.extra_attempt_type end;
   insert into public.student_test_attempts(test_id,attempt_number,attempt_kind,percentage,recorded_by,result_data,engine_version)
-  values(p_test_id,p_attempt_number,v_kind,p_percentage,v_user,p_result_data,'v4')
-  on conflict(test_id,attempt_number) do update
-    set attempt_kind=excluded.attempt_kind,
-        percentage=excluded.percentage,
-        recorded_at=now(),
-        recorded_by=v_user,
-        result_data=excluded.result_data,
-        engine_version='v4';
+  values(p_test_id,p_attempt_number,v_kind,p_percentage,v_user,p_result_data,'v4');
 
   -- Match the existing manual-record behavior: every changed attempt requires re-approval.
   update public.student_tests set approved_at=null,approved_by=null,v4_drafts=coalesce(v4_drafts,'{}'::jsonb)-p_attempt_number::text where id=p_test_id;
@@ -98,6 +106,9 @@ begin
  if not found then raise exception 'الاختبار غير موجود في التحدي النشط'; end if;
  if p_attempt_number=2 and v_test.extra_attempt_type is null then raise exception 'لا توجد فرصة إضافية مفتوحة'; end if;
  if p_attempt_number=1 and v_test.extra_attempt_type is not null then raise exception 'المحاولة الأساسية غير متاحة بعد فتح الفرصة الإضافية'; end if;
+ if exists(select 1 from public.student_test_attempts a where a.test_id=p_test_id and a.attempt_number=p_attempt_number) then
+  raise exception 'تم تسجيل نتيجة هذه المحاولة بالفعل؛ لا يمكن فتح مسودة جديدة لها';
+ end if;
  v_current:=coalesce(v_test.v4_drafts->p_attempt_number::text,'{}'::jsonb);
  v_version:=coalesce((v_current->>'version')::integer,1);
  if v_version<>p_expected_version then raise exception 'المسودة اتحدثت من جهاز أو مشرف آخر؛ حدّث الاختبار قبل الاستكمال'; end if;
