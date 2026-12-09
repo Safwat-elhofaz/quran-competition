@@ -57,7 +57,7 @@ begin
         engine_version='v4';
 
   -- Match the existing manual-record behavior: every changed attempt requires re-approval.
-  update public.student_tests set approved_at=null,approved_by=null where id=p_test_id;
+  update public.student_tests set approved_at=null,approved_by=null,v4_drafts=coalesce(v4_drafts,'{}'::jsonb)-p_attempt_number::text where id=p_test_id;
   return jsonb_build_object('test_id',p_test_id,'attempt_number',p_attempt_number,'approved',false);
 end;
 $function$;
@@ -75,7 +75,7 @@ begin
  select jsonb_build_object('competition_id',c.id,'competition_title',c.title,
   'tests',coalesce((select jsonb_agg(jsonb_build_object(
    'id',t.id,'student_id',t.student_id,'student_name',s.full_name,'student_code',s.student_code,
-   'test_type',t.test_type,'test_number',t.test_number,'extra_attempt_type',t.extra_attempt_type,'approved_at',t.approved_at,
+   'test_type',t.test_type,'test_number',t.test_number,'extra_attempt_type',t.extra_attempt_type,'approved_at',t.approved_at,'v4_drafts',t.v4_drafts,
    'attempts',coalesce((select jsonb_agg(jsonb_build_object('attempt_number',a.attempt_number,'attempt_kind',a.attempt_kind,'percentage',a.percentage,'recorded_at',a.recorded_at,'engine_version',a.engine_version,'result_data',a.result_data) order by a.attempt_number) from public.student_test_attempts a where a.test_id=t.id),'[]'::jsonb)
   ) order by s.full_name,t.test_type,t.test_number) from public.student_tests t join public.students s on s.id=t.student_id where t.competition_id=c.id and (p_student_id is null or t.student_id=p_student_id)),'[]'::jsonb)
  ) into v_result from public.competitions c where c.id=p_competition_id;
