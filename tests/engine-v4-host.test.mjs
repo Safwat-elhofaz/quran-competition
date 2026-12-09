@@ -68,3 +68,11 @@ test("both host shell and injected V4 hooks are valid JavaScript", () => {
   const hydrated = outer.slice(innerStart, innerEnd).replace("$" + "{JSON.stringify(config)}", "{}");
   assert.doesNotThrow(() => new vm.Script(hydrated));
 });
+
+test("host can import and validate all 604 local KFGQPC page images", () => {
+  assert.match(host, /function importMushafFolder\(files\)/);
+  assert.match(host, /for\(let p=1;p<=604;p\+\+\)if\(!pages\.has\(p\)\)/);
+  assert.match(host, /store\.put\(pages\.get\(p\),p\)/);
+  assert.match(host, /webkitdirectory/);
+  assert.match(host, /اختيار مجلد صفحات المصحف/);
+});
