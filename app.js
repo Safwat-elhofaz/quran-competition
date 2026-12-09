@@ -703,7 +703,8 @@ window.addEventListener("message",async event=>{
   const persist=async()=>{try{
    if(activeIndependentDraft?.status==="completed"){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:activeIndependentDraft.draft_version}},"*");return;}
    const state=m.payload.state||{};
-   const saved=await window.SafwaIndependentTests.saveDraft(db,m.payload.draftId,m.payload.draftVersion,state,{testType:state.examType||"غير محدد",scopeLabel:state.desc||""});
+   const expectedVersion=activeIndependentDraft?.id===m.payload.draftId?activeIndependentDraft.draft_version:m.payload.draftVersion;
+   const saved=await window.SafwaIndependentTests.saveDraft(db,m.payload.draftId,expectedVersion,state,{testType:state.examType||"غير محدد",scopeLabel:state.desc||""});
    if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
    frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
   }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}};
