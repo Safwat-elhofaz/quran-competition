@@ -22,6 +22,8 @@ test("challenge completion saves full V4 result through the dedicated challenge 
   assert.match(migration, /engine_version text not null default 'manual'/);
   assert.match(migration, /approved_at=null,approved_by=null/);
   assert.match(migration, /admin_list_student_tests/);
+  assert.match(migration, /admin_save_v4_challenge_test_draft/);
+  assert.match(integration, /SAFWA_V4_DRAFT/);
 });
 
 test("host forwards challenge context and independent message handler is isolated", () => {
