@@ -94,3 +94,7 @@ The feature branch CI includes an opt-in `build-mushaf-pack` step. A commit whos
 # Build validation note — 2026-12-09
 
 The image pack was visually reviewed on an Android device by the project owner; all page images and Quran text were confirmed clear and readable. The first transparency-preserving output appeared dark in Android's image viewer, so the pack build now flattens every page onto opaque white and checks that the WebP output has no alpha channel. Regression tests were updated to match the corrected numbered-page validation and quality setting.
+
+# Build pipeline rerun
+
+The pack-build workflow now emits per-page success/failure markers and checks image opacity with ImageMagick's `%[opaque]` property rather than relying on a color-channel label. This rerun is intended to validate the full 604-page render and artifact upload from the corrected pipeline.
