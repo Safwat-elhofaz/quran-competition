@@ -32,6 +32,7 @@ let selectedAdminStudentId=null;
 let adminStudentProfileOpenId=null;
 let adminStudentEntries=null;
 let adminStudentCards=[];
+let adminIndependentTests=[];
 let adminStudentEntriesLoading=false;
 let dashboardAdminProfiles=[];
 let selectedAchievementAdminStudentId=null;
@@ -583,6 +584,132 @@ $("changePasswordForm").onsubmit=async e=>{
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();pendingAdmin=null;show("homeView")};
 
+
+let independentTestRows=[];
+let independentTestTypes=[];
+function renderIndependentTestManagement(){
+ const host=$("independentTestManagementList");if(!host)return;
+ const term=($("independentTestSearch")?.value||"").trim().toLocaleLowerCase("ar");
+ const type=$("independentTestTypeFilter")?.value||"all";
+ const status=$("independentTestStatusFilter")?.value||"all";
+ const rows=independentTestRows.filter(row=>{
+  const date=row.created_at?new Date(row.created_at).toLocaleString("ar-EG")+" "+String(row.created_at).slice(0,10):"";
+  const hay=[row.student_name,row.student_code,row.test_type,row.scope_label,date].join(" ").toLocaleLowerCase("ar");
+  const normalizedTerm=term.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+  return (!term||hay.includes(term)||date.includes(normalizedTerm))&&(type==="all"||row.test_type===type)&&(status==="all"||row.status===status);
+ });
+ if(!rows.length){host.innerHTML='<p class="muted-note">لا توجد سجلات مطابقة للبحث والفلاتر الحالية.</p>';return}
+ const statusLabel={draft:"مسودة",completed:"مكتمل",cancelled:"ملغي"};
+ host.innerHTML=rows.map(row=>{
+  const date=row.created_at?new Date(row.created_at).toLocaleString("ar-EG"):"—";
+  const result=row.status==="completed"?(Number(row.percentage).toLocaleString("ar-EG")+"٪"):"—";
+  return '<article class="independent-test-row" data-independent-record="'+esc(row.id)+'"><div class="independent-test-row-main"><strong>'+esc(row.student_name||"طالب غير معروف")+'</strong><small>الكود: '+esc(row.student_code||"—")+'</small><span>'+esc(row.test_type||"—")+' · '+esc(row.scope_label||"النطاق غير محدد")+'</span></div><div class="independent-test-row-meta"><strong>'+result+'</strong><small>'+date+'</small><span class="independent-test-status status-'+esc(row.status)+'">'+(statusLabel[row.status]||esc(row.status))+'</span><div class="independent-test-row-actions">'+(row.status==="draft"?'<button type="button" data-independent-resume="'+esc(row.id)+'">استكمال</button><button type="button" data-independent-cancel="'+esc(row.id)+'">إلغاء المسودة</button>':"")+(row.status==="completed"?'<button type="button" data-independent-view="'+esc(row.id)+'">عرض التفاصيل</button>':"")+'</div></div>'+(row.status==="completed"?'<details class="independent-result-detail" id="independent-admin-detail-'+esc(row.id)+'"><summary>بيانات النتيجة المحفوظة</summary><pre>'+esc(JSON.stringify(row.result_data||{},null,2))+'</pre></details>':"")+'</article>';
+ }).join("");
+}
+
+$("independentTestManagementList")?.addEventListener("click",async event=>{
+ const view=event.target.closest("[data-independent-view]");
+ if(view){const detail=$("independent-admin-detail-"+view.dataset.independentView);if(detail)detail.open=!detail.open;return}
+ const resume=event.target.closest("[data-independent-resume]"),cancel=event.target.closest("[data-independent-cancel]");
+ if(resume){const row=independentTestRows.find(x=>x.id===resume.dataset.independentResume);if(row)await openIndependentRunner(row);return}
+ if(cancel){const row=independentTestRows.find(x=>x.id===cancel.dataset.independentCancel);if(!row)return;if(!confirm("إلغاء هذه المسودة؟ لن تدخل ضمن الاختبارات المكتملة."))return;try{await window.SafwaIndependentTests.cancelDraft(db,row.id);await loadIndependentTestManagement()}catch(error){msg("independentTestManagementMessage",error.message,true)}}
+});
+
+async function loadIndependentTestManagement(){
+ const host=$("independentTestManagementList");if(!host)return;
+ host.innerHTML='<p class="muted-note">جاري تحميل الاختبارات المستقلة...</p>';
+ try{
+  if(!window.SafwaIndependentTests)throw Error("طبقة الاختبارات المستقلة لم تُحمّل.");
+  independentTestRows=await window.SafwaIndependentTests.list(db,{status:"all"});
+  independentTestTypes=[...new Set(independentTestRows.map(x=>x.test_type).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const select=$("independentTestTypeFilter");
+  if(select){const selected=select.value||"all";select.innerHTML='<option value="all">كل الأنواع</option>'+independentTestTypes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");select.value=independentTestTypes.includes(selected)?selected:"all"}
+  renderIndependentTestManagement();
+  msg("independentTestManagementMessage","تم تحميل "+independentTestRows.length.toLocaleString("ar-EG")+" سجل مستقل.");
+ }catch(error){
+  host.innerHTML='<p class="muted-note">تعذر تحميل الاختبارات المستقلة. '+esc(error.message)+'</p>';
+  msg("independentTestManagementMessage",error.message,true);
+ }
+}
+$("independentTestSearch")?.addEventListener("input",renderIndependentTestManagement);
+$("independentTestTypeFilter")?.addEventListener("change",renderIndependentTestManagement);
+$("independentTestStatusFilter")?.addEventListener("change",renderIndependentTestManagement);
+let activeIndependentDraft=null;
+let independentRunnerReady=false;
+function populateIndependentStudentPicker(){
+ const select=$("independentTestStudent");if(!select)return;
+ const selected=select.value;
+ select.innerHTML='<option value="">اختَر الطالب لبدء اختبار مستقل</option>'+(dashboardStudents||[]).filter(s=>s.is_active!==false).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+' — '+esc(s.student_code)+'</option>').join("");
+ if((dashboardStudents||[]).some(s=>s.id===selected))select.value=selected;
+}
+function ensureIndependentTestRunner(){
+ if($("independentTestRunner"))return;
+ const overlay=document.createElement("div");
+ overlay.id="independentTestRunner";overlay.className="independent-test-runner hidden";
+ overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","independentTestRunnerTitle");
+ overlay.innerHTML='<header class="independent-test-runner-head"><strong id="independentTestRunnerTitle">اختبار V4</strong><button type="button" id="closeIndependentTestRunner" class="secondary">إغلاق الاختبار</button></header><iframe id="independentTestRunnerFrame" title="محرك اختبارات صفوة الحفاظ V4" src="about:blank"></iframe>';
+ document.body.append(overlay);
+}
+ensureIndependentTestRunner();
+async function openIndependentRunner(draft){
+ activeIndependentDraft=draft;independentRunnerReady=false;
+ $("independentTestRunnerTitle").textContent="اختبار مستقل — "+(draft.student_name||"");
+ $("independentTestRunner").classList.remove("hidden");
+ const frame=$("independentTestRunnerFrame");
+ frame.onload=()=>{if(independentRunnerReady)sendIndependentRunnerInit()};
+ frame.src="tests/engine-v4.host.html?v=20261209-10";
+}
+function sendIndependentRunnerInit(){
+ const frame=$("independentTestRunnerFrame");if(!frame?.contentWindow||!activeIndependentDraft)return;
+ frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
+  mode:"independent",draftId:activeIndependentDraft.id,draftVersion:activeIndependentDraft.draft_version||1,
+  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,testType:activeIndependentDraft.test_type,scopeLabel:activeIndependentDraft.scope_label,
+  draftState:activeIndependentDraft.draft_state||{}
+ }},"*");
+}
+$("startIndependentTest")?.addEventListener("click",async()=>{
+ const id=$("independentTestStudent")?.value;
+ const student=(dashboardStudents||[]).find(s=>s.id===id);
+ if(!student){msg("independentTestManagementMessage","اختَر الطالب الأول لبدء الاختبار.",true);return}
+ try{
+  const draft=await window.SafwaIndependentTests.createDraft(db,{studentId:student.id,studentName:student.full_name,studentCode:student.student_code,testType:"غير محدد",scopeLabel:"",draftState:{}});
+  await openIndependentRunner(draft);
+ }catch(error){msg("independentTestManagementMessage",error.message,true)}
+});
+$("closeIndependentTestRunner")?.addEventListener("click",()=>{
+ if(window.__safwaChallengeV4Active)return;
+ $("independentTestRunner").classList.add("hidden");
+ $("independentTestRunnerFrame").src="about:blank";
+ activeIndependentDraft=null;independentRunnerReady=false;
+ loadIndependentTestManagement();
+});
+window.addEventListener("message",async event=>{
+ const frame=$("independentTestRunnerFrame");
+ if(!frame||event.source!==frame.contentWindow)return;
+ const m=event.data;if(!m||m.source!=="SAFWA_V4_HOST")return;
+ if(window.__safwaChallengeV4Active)return;
+ if(m.type==="SAFWA_V4_READY"){independentRunnerReady=true;sendIndependentRunnerInit();return}
+ if(m.type==="SAFWA_V4_DRAFT"){
+  try{
+   const state=m.payload.state||{};
+   const saved=await window.SafwaIndependentTests.saveDraft(db,m.payload.draftId,m.payload.draftVersion,state,{testType:state.examType||"غير محدد",scopeLabel:state.desc||""});
+   if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
+   frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
+  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}
+  return;
+ }
+ if(m.type==="SAFWA_V4_COMPLETE"){
+  try{
+   const record=m.payload.record||{};
+   const saved=await window.SafwaIndependentTests.complete(db,m.payload.draftId,m.payload.draftVersion,record);
+   if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
+   frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
+   await loadIndependentTestManagement();
+  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}
+ }
+});
+
+
 function setupAdminWorkspace(){
  const root=$("adminView");
  if(!root||root.dataset.workspaceReady==="true")return;
@@ -602,6 +729,7 @@ function setupAdminWorkspace(){
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
   {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
+  {key:"independentTests",title:"الاختبارات المستقلة",hint:"سجل مستقل لكل اختبارات الطلاب",match:"إدارة الاختبارات المستقلة",icon:"clipboard-list"},
   {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"},
   {key:"archive",title:"أرشيف تحدي الصفوة",hint:"الدورات والنتائج السابقة",match:"أرشيف تحدي الصفوة",icon:"archive"}
  ];
@@ -695,6 +823,7 @@ function setupAdminWorkspace(){
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
   if(key==="tests")loadAdminTestLists();
+  if(key==="independentTests")loadIndependentTestManagement();
   window.scrollTo({top:0,behavior:"smooth"});
  }
  root.addEventListener("click",e=>{const b=e.target.closest("[data-go-admin-page]");if(b){e.preventDefault();activate(b.dataset.goAdminPage)}});
@@ -720,7 +849,7 @@ async function loadDashboard(){
     ]);
     if(s.error)throw s.error;if(a.error)throw a.error;if(t.error)throw t.error;if(adminProfiles.error)throw adminProfiles.error;
     const ranked=[...(t.data||[])].sort((x,y)=>y.total_points-x.total_points||x.full_name.localeCompare(y.full_name,"ar"));
-    dashboardStudents=s.data||[];dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
+    dashboardStudents=s.data||[];populateIndependentStudentPicker();dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
     const sum=ranked.reduce((n,x)=>n+x.total_points,0);
     $("studentsCount").textContent=s.data.length;$("adminsCount").textContent=a.count??0;$("pointsCount").textContent=sum;
     const rankById=new Map();let currentRank=0,previousPoints=null;
@@ -887,7 +1016,7 @@ function renderAdminStudentProfile(student){
   "<form id='editStudentForm' class='stack student-editor hidden'><h4>تعديل اسم الطالب</h4><input id='editStudentId' type='hidden'><label for='editStudentName'>الاسم الجديد</label><input id='editStudentName' maxlength='150' required><div class='actions'><button class='primary'>حفظ الاسم</button><button type='button' id='cancelStudentEdit' class='secondary'>إلغاء</button></div></form>"+
   "<form id='editStudentGroupForm' class='stack student-editor hidden'><h4>تعديل المجموعة المستهدفة</h4><input id='editStudentGroupId' type='hidden'><label for='editStudentGroup'>المجموعة المستهدفة الجديدة</label><select id='editStudentGroup' required><option value=''>اختر المجموعة</option><option value='السلطاني'>السلطاني</option><option value='الملكي'>الملكي</option><option value='الماسي'>الماسي</option><option value='الذهبي'>الذهبي</option><option value='الفضي'>الفضي</option><option value='البرونزي'>البرونزي</option><option value='الساعي'>الساعي</option></select><div class='actions'><button class='primary'>حفظ المجموعة</button><button type='button' id='cancelStudentGroupEdit' class='secondary'>إلغاء</button></div></form>"+
   "</div><div class='admin-student-points-control'><label for='studentPoints-"+student.id+"'>عدد النقاط</label><input id='studentPoints-"+student.id+"' data-points-value type='number' min='0' step='1' placeholder='اكتب العدد' "+disabled+"><div class='student-points-actions'><button type='button' class='primary' data-set-total='"+student.id+"' "+disabled+">تعديل الإجمالي</button><button type='button' class='secondary' data-add-points='"+student.id+"' "+disabled+">إضافة نقاط</button></div></div><div class='student-search-card-actions admin-profile-actions'><button type='button' class='history-btn' data-edit-student='"+student.id+"'>تعديل الاسم</button><button type='button' class='history-btn' data-edit-student-group='"+student.id+"'>تعديل المجموعة</button><button type='button' class='danger-btn' data-delete-student='"+student.id+"'>حذف الطالب</button></div></section>"+
-  "<section class='admin-performance-section'><h3>مؤشرات الأداء</h3><p class='muted-note'>المؤشرات محسوبة من سجل عمليات النقاط الفعلي المتاح للطالب.</p><div class='admin-performance-kpis'><article><small>نقاط آخر 7 أيام</small><strong>"+last7.toLocaleString("en-US")+"</strong></article><article><small>نقاط الشهر الحالي</small><strong>"+monthPoints.toLocaleString("en-US")+"</strong></article><article><small>متوسط اليوم خلال أسبوع</small><strong>"+(last7/7).toFixed(1)+"</strong></article><article><small>عمليات إضافة النقاط</small><strong>"+positiveEntries.toLocaleString("en-US")+"</strong></article><article><small>إجمالي المضاف</small><strong>"+earned.toLocaleString("en-US")+"</strong></article><article><small>إجمالي المخصوم</small><strong>"+deducted.toLocaleString("en-US")+"</strong></article></div><p class='admin-performance-trend'>"+esc(trendText)+"</p></section>"+
+  window.SafwaIndependentStudentFile.render(adminIndependentTests,student.id)+"<section class='admin-performance-section'><h3>مؤشرات الأداء</h3><p class='muted-note'>المؤشرات محسوبة من سجل عمليات النقاط الفعلي المتاح للطالب.</p><div class='admin-performance-kpis'><article><small>نقاط آخر 7 أيام</small><strong>"+last7.toLocaleString("en-US")+"</strong></article><article><small>نقاط الشهر الحالي</small><strong>"+monthPoints.toLocaleString("en-US")+"</strong></article><article><small>متوسط اليوم خلال أسبوع</small><strong>"+(last7/7).toFixed(1)+"</strong></article><article><small>عمليات إضافة النقاط</small><strong>"+positiveEntries.toLocaleString("en-US")+"</strong></article><article><small>إجمالي المضاف</small><strong>"+earned.toLocaleString("en-US")+"</strong></article><article><small>إجمالي المخصوم</small><strong>"+deducted.toLocaleString("en-US")+"</strong></article></div><p class='admin-performance-trend'>"+esc(trendText)+"</p></section>"+
   "<section class='admin-performance-section admin-journey-section'><h3>رحلة إنجاز الطالب</h3><p class='muted-note'>تسلسل زمني لعمليات النقاط والمستويات التي وصل إليها الطالب، دون تغيير أي رصيد.</p><div class='student-journey-timeline'>"+journeyHtml+"</div></section>"+
   "<section class='admin-performance-section admin-card-history-section'><h3>سجل كروت الإنجاز</h3><p class='muted-note'>كل إصدار محفوظ برقم مستقل وتاريخ وحالة اعتماد، والإصدارات السابقة لا تُلغى تلقائيًا.</p><div class='achievement-history-list'>"+cardsHtml+"</div></section>"+
   "<section class='admin-performance-section'><h3>تطور النقاط اليومي</h3><p class='muted-note'>صافي النقاط المسجلة يوميًا خلال آخر 14 يومًا.</p><div class='admin-performance-chart'>"+dailyBars+"</div></section>"+
@@ -1069,7 +1198,7 @@ $("achievementAwardAdminStudent").addEventListener("click",async e=>{
 });
 
 async function loadAdminStudentProfile(id){
- adminStudentEntriesLoading=true;adminStudentEntries=null;adminStudentCards=[];renderStudentManagement();
+ adminStudentEntriesLoading=true;adminStudentEntries=null;adminStudentCards=[];adminIndependentTests=[];renderStudentManagement();
  try{
   const r=await db.from("point_entries").select("created_at,points_delta,entry_type,previous_total,new_total,adjustment_reason,competition_id,weekly_challenge_id").eq("student_id",id).order("created_at",{ascending:true});
   if(r.error)throw r.error;
@@ -1077,6 +1206,7 @@ async function loadAdminStudentProfile(id){
   const cardsResult=await db.from("achievement_cards").select("card_number,student_name,status,issued_at,revoked_at,revoke_reason").eq("student_id",id).order("issued_at",{ascending:true});
   if(cardsResult.error)throw cardsResult.error;
   adminStudentCards=cardsResult.data||[];
+  try{adminIndependentTests=await window.SafwaIndependentTests.list(db,{studentId:id,status:"all"});}catch(independentError){adminIndependentTests=[];msg("studentManagementMessage","تعذر تحميل ملف الاختبارات المستقلة: "+independentError.message,true)}
  }catch(error){
   if(adminStudentEntries===null)adminStudentEntries=[];
   adminStudentCards=[];
@@ -1088,6 +1218,34 @@ async function loadAdminStudentProfile(id){
 }
 $("studentAdminSearch").oninput=()=>{selectedAdminStudentId=null;adminStudentProfileOpenId=null;adminStudentEntries=null;adminStudentEntriesLoading=false;renderStudentManagement()};
 $("studentManagementResults").onclick=async e=>{
+ const independentDetail=e.target.closest("[data-independent-detail]");
+ if(independentDetail){const detail=$("independent-detail-"+independentDetail.dataset.independentDetail);if(detail)detail.open=!detail.open;return}
+ const independentEdit=e.target.closest("[data-independent-edit]");
+ if(independentEdit){
+  const old=adminIndependentTests.find(r=>r.id===independentEdit.dataset.independentEdit);if(!old)return;
+  let earnedScore=null,totalScore=null,percentage=Number(old.percentage||0);
+  const hasScore=Number.isFinite(Number(old.total_score))&&Number(old.total_score)>0&&Number.isFinite(Number(old.earned_score));
+  if(hasScore){
+   const earnedRaw=prompt("اكتب درجة الطالب الجديدة:",String(old.earned_score));if(earnedRaw===null)return;
+   const totalRaw=prompt("اكتب الدرجة الكلية:",String(old.total_score));if(totalRaw===null)return;
+   earnedScore=Number(earnedRaw);totalScore=Number(totalRaw);
+   if(!Number.isFinite(earnedScore)||!Number.isFinite(totalScore)||totalScore<=0||earnedScore<0||earnedScore>totalScore){alert("درجة الطالب لازم تكون من صفر إلى الدرجة الكلية، والدرجة الكلية أكبر من صفر.");return}
+   percentage=Number((earnedScore/totalScore*100).toFixed(2));
+  }else{
+   const raw=prompt("اكتب النسبة النهائية الجديدة من 0 إلى 100:",String(old.percentage??""));if(raw===null)return;
+   percentage=Number(raw);if(!Number.isFinite(percentage)||percentage<0||percentage>100){alert("النسبة لازم تكون من 0 إلى 100.");return}
+  }
+  const grade=prompt("اكتب التقدير:",String(old.grade||""));if(grade===null)return;
+  try{await window.SafwaIndependentTests.updateResult(db,old.id,{...(old.result_data||{}),percentage,grade,earned_score:earnedScore,total_score:totalScore,question_count:old.question_count,answered_count:old.answered_count});await loadAdminStudentProfile(old.student_id);msg("studentManagementMessage","تم تعديل النتيجة في السجل نفسه، مع تحديث الدرجة والنسبة معًا.");}catch(error){msg("studentManagementMessage",error.message,true)}
+  return;
+ }
+ const independentRetest=e.target.closest("[data-independent-retest]");
+ if(independentRetest){
+  const old=adminIndependentTests.find(r=>r.id===independentRetest.dataset.independentRetest);if(!old)return;
+  try{const draft=await window.SafwaIndependentTests.createRetest(db,old,{});await openIndependentRunner(draft);}catch(error){msg("studentManagementMessage",error.message,true)}
+  return;
+ }
+
  const adminImage=e.target.closest("[data-admin-card-image]");
  if(adminImage){await exportAdminStudentAchievementCard(adminImage.dataset.adminCardImage,"image",adminImage);return}
  const adminPdf=e.target.closest("[data-admin-card-pdf]");

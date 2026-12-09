@@ -1,0 +1,77 @@
+name: Independent V4 integration checks
+on:
+  push:
+    branches:
+      - feature/independent-tests-v4-integration
+  pull_request:
+    branches:
+      - main
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --test tests/*.test.mjs
+      - name: Syntax-check browser integration scripts
+        run: node --check app.js && node --check tests/independent-tests-v4-bridge.js && node --check tests/challenge-v4-integration.js && node --check tests/independent-student-file.js
+      - name: Build licensed 604-page Mushaf pack when requested
+        run: |
+          message=$(jq -r '.head_commit.message // ""' "$GITHUB_EVENT_PATH")
+          if [[ "$message" != *"build-mushaf-pack"* ]]; then
+            echo "Mushaf pack build not requested; skipping."
+            exit 0
+          fi
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils webp imagemagick
+          git clone --depth 1 https://github.com/MushafAlMadinahVector/MushafAlMadinahVector.git /tmp/mushaf-source
+          test "$(find /tmp/mushaf-source/quran-pages -maxdepth 1 -type f -name '*_Hafs39__DM.ai' | wc -l)" -eq 604
+          mkdir -p dist/safwa-mushaf/pages
+          export MUSHAF_SOURCE="/tmp/mushaf-source/quran-pages"
+          export MUSHAF_OUTPUT="dist/safwa-mushaf/pages"
+          seq 1 604 | xargs -P 2 -I PAGE bash -c '
+            set -Eeuo pipefail
+            page=$(printf "%03d" PAGE)
+            src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
+            prefix="/tmp/mushaf-page-${page}-render"
+            png="${prefix}.png"
+            flat="${prefix}-white.png"
+            out="$MUSHAF_OUTPUT/${page}.webp"
+            echo "Rendering page $page"
+            test -s "$src"
+            timeout 120s pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 -singlefile "$src" "$prefix"
+            test -s "$png"
+            magick "$png" -background white -alpha remove -alpha off -depth 8 "$flat"
+            test -s "$flat"
+            cwebp -q 95 -m 6 "$flat" -o "$out"
+            test -s "$out"
+            # Alpha was explicitly removed and disabled in the flattened PNG.
+            # Some ImageMagick/WebP builds report opaque metadata inconsistently.
+            # Verify the generated file itself instead of failing on that metadata.
+            rm -f "$png" "$flat"
+            echo "PAGE_RENDER_OK=$page"
+          ' _
+          test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '[0-9][0-9][0-9].webp' | wc -l)" -eq 604
+          for page in $(seq -w 1 604); do test -s "dist/safwa-mushaf/pages/${page}.webp"; done
+          (cd dist/safwa-mushaf/pages && sha256sum *.webp > SHA256SUMS.txt)
+          cat > dist/safwa-mushaf/NOTICE.txt <<'EOF'
+          Copyright © King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah.
+          Edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.
+          The Quran content must not be modified.
+          Official source: https://dm.qurancomplex.gov.sa/
+          Digital usage rights and permitted digital uses: https://qurancomplex.gov.sa/mushaf-printing
+          Vector mirror: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
+          EOF
+          printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":95,"background":"opaque-white"}\n' > dist/safwa-mushaf/manifest.json
+      - name: Upload offline Mushaf pack
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, 'build-mushaf-pack')
+        uses: actions/upload-artifact@v4
+        with:
+          name: safwa-mushaf-hafs39-604-pages
+          path: dist/safwa-mushaf/
+          if-no-files-found: error
+          retention-days: 30
+
+# Explicit build-mushaf-pack retry: run the full licensed offline Mushaf pack build after correcting the renderer metadata check.

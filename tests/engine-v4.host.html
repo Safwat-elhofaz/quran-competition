@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اختبار صفوة الحفاظ V4</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f6f3;color:#172b25;font-family:Tahoma,Arial,sans-serif}header{position:sticky;top:0;z-index:2;background:#123b32;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{font-size:15px}#hostStatus{font-size:12px;color:#f4dfaa}iframe{display:block;width:100%;height:calc(100dvh - 48px);border:0;background:#fff}</style></head>
+<body><header><strong>اختبارات صفوة الحفاظ — V4</strong><span id="hostStatus">جاري تجهيز الاختبار…</span></header>
+<iframe id="engine" title="محرك الاختبارات V4" src="./engine-v4.original.html"></iframe>
+<script>
+(function(){
+ "use strict";
+ const frame=document.getElementById("engine"),status=document.getElementById("hostStatus"),pending=new Map();
+ let config=null,seq=0,injected=false;
+ function requestAdmin(type,payload){
+  return new Promise((resolve,reject)=>{
+   const requestId="v4-"+(++seq),timer=setTimeout(()=>{pending.delete(requestId);reject(new Error("انتهت مهلة الاتصال بلوحة الإدارة."));},20000);
+   pending.set(requestId,{resolve,reject,timer});
+   window.parent.postMessage({source:"SAFWA_V4_HOST",type,requestId,payload},"*");
+  });
+ }
+ function inject(){
+  if(injected||!config||!frame.contentDocument)return;
+  const w=frame.contentWindow,d=frame.contentDocument;
+  const script=d.createElement("script");
+  script.textContent=`(function(){
+   const cfg=${JSON.stringify(config)};
+   // Allow library preparation before the exam; once the exam screen opens, only local content is allowed.
+   const examActive=()=>{const setup=document.getElementById("setup"),exam=document.getElementById("exam");return !!(setup&&exam&&setup.classList.contains("hidden")&&!exam.classList.contains("hidden"));};
+   const nativeFetch=window.fetch.bind(window);
+   window.fetch=(input,init)=>{const raw=input instanceof Request?input.url:input;const url=new URL(raw,location.href);if(examActive()&&url.origin!==location.origin)return Promise.reject(new Error("المصادر الخارجية متوقفة أثناء الاختبار. استخدم مكتبة القرآن المحفوظة على هذا الجهاز."));return nativeFetch(input,init);};
+   const openOfflineDb=()=>new Promise((resolve,reject)=>{const req=indexedDB.open("safwa_v4_offline",1);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains("text"))db.createObjectStore("text");if(!db.objectStoreNames.contains("lines"))db.createObjectStore("lines");};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+   const offlineRead=async(store,key)=>{const db=await openOfflineDb();return new Promise((resolve,reject)=>{const req=db.transaction(store,"readonly").objectStore(store).get(String(key));req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});};
+   const offlineWrite=async(store,key,value)=>{const db=await openOfflineDb();return new Promise((resolve,reject)=>{const req=db.transaction(store,"readwrite").objectStore(store).put(value,String(key));req.onsuccess=()=>resolve(true);req.onerror=()=>reject(req.error);});};
+   const offlineKeys=async store=>{const db=await openOfflineDb();return new Promise((resolve,reject)=>{const req=db.transaction(store,"readonly").objectStore(store).getAllKeys();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});};
+   async function importMushafFolder(files){
+    const pages=new Map();
+    for(const file of Array.from(files||[])){
+     const match=file.name.match(/^(\\d{3})\\.(?:webp|png|jpg)$/i);
+     if(!match)continue;
+     const page=Number(match[1]);
+     if(page>=1&&page<=604&&file.size>2000)pages.set(page,file);
+    }
+    const missing=[];for(let p=1;p<=604;p++)if(!pages.has(p))missing.push(p);
+    if(missing.length){$("libMsg").textContent="ملف المصحف غير مكتمل: تم العثور على "+ar(pages.size)+" صفحة من ٦٠٤. أول صفحة ناقصة: "+ar(missing[0])+".";return;}
+    $("libMsg").textContent="جاري استيراد صفحات المصحف الـ٦٠٤ إلى ذاكرة هذا الجهاز…";
+    const db=await idbOpen();
+    await new Promise((resolve,reject)=>{
+     const tx=db.transaction("img","readwrite"),store=tx.objectStore("img");
+     for(let p=1;p<=604;p++)store.put(pages.get(p),p);
+     tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("أُلغي استيراد المكتبة"));
+    });
+    db.close();
+    $("libMsg").textContent="تم استيراد صفحات المصحف الـ٦٠٤ بنجاح. أكمل تنزيل نصوص الآيات من نفس شاشة المكتبة.";
+    await renderLib();
+   }
+   const originalRenderLib=renderLib;
+   renderLib=async function(){
+    await originalRenderLib();
+    if(!$("safwaMushafImport"))$("libStat").insertAdjacentHTML("afterend",'<div id="safwaMushafImport" style="margin:10px 0;padding:12px;border:1px solid #d8dfd9;border-radius:12px;background:#fff"><b>استيراد صور المصحف الرسمية</b><p style="font-size:12px;margin:6px 0">بعد تنزيل ملف المصحف وفك ضغطه، اختر مجلد pages الذي يحتوي على 604 صورة مرقمة من 001 إلى 604.</p><small style="display:block;color:#52645a;margin:6px 0">© مجمع الملك فهد لطباعة المصحف الشريف — رواية حفص، نسخة Hafs39. المصدر الرسمي: dm.qurancomplex.gov.sa</small><input id="safwaMushafFolder" type="file" accept=".webp,.png,.jpg" multiple webkitdirectory directory style="display:none"><button id="safwaMushafChoose" type="button">اختيار مجلد صفحات المصحف</button></div>');
+    let images=[],texts=[],lines=[];try{images=await idbKeys();}catch(e){}try{texts=await offlineKeys("text");}catch(e){}try{lines=await offlineKeys("lines");}catch(e){}$("libStat").textContent="المكتبة على هذا الجهاز: صور "+ar(images.length)+" / ٦٠٤ • نصوص وآيات "+ar(texts.length)+" / ٦٠٤ • خرائط مواضع الآيات "+ar(lines.length)+" / ٦٠٤";if(images.length<604||texts.length<604||lines.length<604){$("libMsg").textContent="قبل بدء الاختبار: أكمل تنزيل صور الصفحات ونصوص الآيات وخرائط مواضعها للصفحات الـ٦٠٤ على هذا الجهاز. أثناء الاختبار لن يتم تحميل أي صفحة من الإنترنت.";}else{$("libMsg").textContent="المكتبة مكتملة على هذا الجهاز. يمكن بدء الاختبار دون اتصال بمصادر قرآن خارجية.";}};
+   document.addEventListener("click",event=>{if(event.target.closest("#safwaMushafChoose")){$("safwaMushafFolder").click();}});
+   document.addEventListener("change",event=>{if(event.target&&event.target.id==="safwaMushafFolder")importMushafFolder(event.target.files).catch(error=>{$("libMsg").textContent="تعذر استيراد صور المصحف: "+error.message;});});
+   const originalPageText=pageText;
+   pageText=async function(page){if(!examActive()){const result=await originalPageText(page);try{await offlineWrite("text",page,result);}catch(e){}return result;}try{const saved=await offlineRead("text",page);if(Array.isArray(saved)&&saved.length)return saved;}catch(e){}let cache={};try{cache=JSON.parse(localStorage.getItem("safwa_ptxt")||"{}");}catch(e){}const verses=cache[page];if(Array.isArray(verses)&&verses.length)return verses;throw new Error("نص صفحة "+page+" غير موجود في مكتبة القرآن المحفوظة على هذا الجهاز.");};
+   const originalGetAyahLines=getAyahLines;
+   getAyahLines=async function(page){if(!examActive()){const result=await originalGetAyahLines(page);if(!result||typeof result!=="object"||!Object.keys(result).length)throw new Error("تعذر تجهيز خريطة مواضع آيات الصفحة "+ar(page));try{await offlineWrite("lines",page,result);}catch(e){}return result;}try{const saved=await offlineRead("lines",page);if(saved&&typeof saved==="object"&&Object.keys(saved).length)return saved;}catch(e){}const key="safwa_ayah_lines_v1_"+page;try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object"&&Object.keys(saved).length)return saved;}catch(e){}return {};};
+   const libGoButton=$("libGo");
+   if(libGoButton&&!libGoButton.dataset.safwaLineMaps){
+    const originalLibGo=libGoButton.onclick;
+    libGoButton.onclick=async function(event){
+     if(libBusy)return;
+     if(typeof originalLibGo==="function")await originalLibGo.call(this,event);
+     if(libStop||!$("libTxt")?.checked)return;
+     const from=Math.max(1,Number($("libFrom")?.value)||1),to=Math.min(604,Number($("libTo")?.value)||604);
+     if(to<from)return;
+     const queue=[];
+     for(let page=from;page<=to;page++){let cached=null;try{cached=await offlineRead("lines",page);}catch(e){}if(cached&&typeof cached==="object"&&Object.keys(cached).length)continue;queue.push(page);}
+     if(!queue.length){await renderLib();return;}
+     libBusy=true;libStop=false;libGoButton.disabled=true;
+     const total=queue.length;let done=0,failed=0;$("libProg").max=total;$("libProg").value=0;
+     const worker=async()=>{while(queue.length&&!libStop){const page=queue.shift();try{const map=await getAyahLines(page);if(!map||typeof map!=="object"||!Object.keys(map).length)throw new Error("خريطة غير مكتملة");}catch(e){failed++;}done++;$("libProg").value=done;$("libMsg").textContent="جارٍ تجهيز خرائط مواضع الآيات: "+ar(done)+" من "+ar(total)+(failed?" • تعذّر "+ar(failed):"");}};
+     try{await Promise.all([worker(),worker(),worker()]);}
+     finally{libBusy=false;libGoButton.disabled=false;}
+     await renderLib();
+     $("libMsg").textContent=(libStop?"تم إيقاف تجهيز الخرائط. ":"اكتمل تجهيز خرائط مواضع الآيات. ")+(failed?"تعذّر تجهيز "+ar(failed)+" صفحة؛ أعد المحاولة قبل بدء الاختبار.":"تم تجهيز خرائط الآيات المحفوظة على الجهاز.");
+    };
+    libGoButton.dataset.safwaLineMaps="1";
+   }
+   const originalLibShow=libShow;
+   libShow=async function(page){if(!examActive())return originalLibShow(page);const wrap=$("rImgWrap"),img=$("rImg");let blob=null;try{blob=await idbGet(page);}catch(e){}if(blob){if(libURL)URL.revokeObjectURL(libURL);libURL=URL.createObjectURL(blob);$("rTextWrap").classList.add("hidden");wrap.classList.remove("hidden");img.onload=()=>{$("rImgErr").classList.add("hidden");applyAyahHighlights();};img.onerror=()=>{img.removeAttribute("src");toast("تعذر عرض صورة صفحة "+ar(page)+" من المكتبة المحلية.",5000);};img.src=libURL;return;}let cache={};try{cache=JSON.parse(localStorage.getItem("safwa_ptxt")||"{}");}catch(e){}if(Array.isArray(cache[page])&&cache[page].length){wrap.classList.add("hidden");img.removeAttribute("src");$("rTextWrap").classList.remove("hidden");renderText(page);return;}wrap.classList.add("hidden");img.removeAttribute("src");$("rTextWrap").classList.remove("hidden");$("rTextHead").textContent="صفحة "+ar(page);$("rTextBody").innerHTML='<p class="muted" style="padding:20px;text-align:center">هذه الصفحة غير محفوظة في مكتبة القرآن على هذا الجهاز. أوقف الاختبار وأكمل تنزيل المكتبة قبل البدء.</p>';};
+   const originalLoadPage=loadPage;
+   loadPage=function(forced){if(examActive()){site="lib";try{localStorage.setItem("safwa_quran_source","lib");}catch(e){}return originalLoadPage("lib");}return originalLoadPage(forced);};
+   document.addEventListener("click",event=>{const source=event.target.closest("[data-qsource]");if(source&&examActive()){event.preventDefault();event.stopImmediatePropagation();site="lib";loadPage("lib");toast("أثناء الاختبار يُستخدم محتوى مكتبة الجهاز فقط.",3500);}},true);
+   function ask(type,payload){
+    return new Promise((resolve,reject)=>{
+     const requestId="engine-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+     const timer=setTimeout(()=>{window.removeEventListener("message",onMessage);reject(new Error("لم يصل تأكيد الحفظ من لوحة الإدارة."));},20000);
+     function onMessage(event){const m=event.data;if(m&&m.source==="SAFWA_V4_HOST"&&m.type==="SAFWA_V4_ENGINE_ACK"&&m.requestId===requestId){clearTimeout(timer);window.removeEventListener("message",onMessage);m.ok?resolve(m.payload):reject(new Error(m.error||"تعذر الحفظ."));}}
+     window.addEventListener("message",onMessage);
+     parent.postMessage({source:"SAFWA_V4_ENGINE",type,requestId,payload},"*");
+    });
+   }
+   const student=document.getElementById("student");
+   if(student){student.value=cfg.studentName||"";student.readOnly=true;student.dispatchEvent(new Event("input",{bubbles:true}));}
+   const scopeField=document.getElementById("desc"),typeField=document.getElementById("examType");
+   if(scopeField&&cfg.scopeLabel)scopeField.value=cfg.scopeLabel;
+   if(typeField&&cfg.testType&&cfg.testType!=="غير محدد"&&Array.from(typeField.options).some(o=>o.value===cfg.testType)){typeField.value=cfg.testType;if(cfg.mode==="challenge")typeField.disabled=true;}
+   const originalFinish=finish;
+   finish=async function(){
+    if(window.__safwaFinishing)return;
+    window.__safwaFinishing=true;
+    const t=totals(),g=gradeName(t.pct);
+    const record={engine_version:"v4",student_name:student?.value||cfg.studentName||"",student_code:cfg.studentCode||"",test_type:document.getElementById("examType")?.value||"",scope_label:document.getElementById("desc")?.value||"",earned_score:Number(t.earned),total_score:Number(t.possible),percentage:Number(t.pct),grade:g,question_count:questions.length,answered_count:done.filter(Boolean).length,completed_at:new Date().toISOString(),exam_id:examId||null,exam_mode:safwaDailyMode?"الورد اليومي":(safwaComprehensiveMode?"الدوري الشامل":"الاختبار الأساسي"),ranges,pages,questions:(order||[]).map((qi,index)=>({order:index+1,question:questions[qi],done:!!done[index],deductions:deductions[qi]||null,seconds:qSecs[qi]||0,score:score(qi)})),duration_seconds:totalSecs(),audio:attachedAudioFile?{name:attachedAudioFile.name,type:attachedAudioFile.type,size:attachedAudioFile.size}:null};
+    try{
+     const saved=await ask("SAFWA_V4_COMPLETE",{record,draftId:cfg.draftId,draftVersion:cfg.draftVersion,mode:cfg.mode||"independent",testId:cfg.testId||null,attemptNumber:cfg.attemptNumber||null});
+     if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;
+     return originalFinish.apply(this,arguments);
+    }catch(error){window.__safwaFinishing=false;toast("تعذر حفظ النتيجة على النظام. لم يتم إنهاء الاختبار أو حذف المسودة.");alert(error.message);return;}
+   };
+   const originalDraftSave=draftSave;
+   let syncTimer=null;
+   draftSave=function(){
+    const result=originalDraftSave.apply(this,arguments);
+    if(cfg.draftId||cfg.mode==="challenge"){clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{
+     try{const raw=localStorage.getItem("safwa_exam_draft_v1");if(!raw)return;const saved=await ask("SAFWA_V4_DRAFT",{draftId:cfg.draftId||null,draftVersion:cfg.draftVersion,testId:cfg.testId||null,attemptNumber:cfg.attemptNumber||null,mode:cfg.mode||"independent",state:JSON.parse(raw)});if(saved&&Number.isInteger(saved.draftVersion))cfg.draftVersion=saved.draftVersion;}
+     catch(error){toast("تعذر مزامنة المسودة مع لوحة الإدارة: "+error.message,5000);}
+    },1000);}
+    return result;
+   };
+   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(async()=>{await resumeDraft();if(cfg.draftState.audio&&!attachedAudioFile)toast("تنبيه: ملف التسجيل الصوتي غير موجود على هذا الجهاز. التسجيل الأصلي محفوظ على الجهاز الذي أُرفق منه فقط؛ أعد إرفاقه قبل إنهاء الاختبار.",7000);if(cfg.mode==="challenge"&&typeField){typeField.value=cfg.testType;typeField.disabled=true;}},0);}else{localStorage.removeItem("safwa_exam_draft_v1");}
+   parent.postMessage({source:"SAFWA_V4_ENGINE",type:"SAFWA_V4_ENGINE_READY"},"*");
+  })();`;
+  d.body.appendChild(script);injected=true;
+  status.textContent="اختبار الطالب: "+(config.studentName||"");
+ }
+ window.addEventListener("message",async event=>{
+  if(event.source===window.parent){
+   const m=event.data;if(!m||m.source!=="SAFWA_V4_PARENT")return;
+   if(m.type==="SAFWA_V4_INIT"){config=m.payload||{};if(frame.contentDocument?.readyState==="complete")inject();else frame.addEventListener("load",inject,{once:true});return;}
+   if(m.type==="SAFWA_V4_ADMIN_ACK"){const p=pending.get(m.requestId);if(!p)return;clearTimeout(p.timer);pending.delete(m.requestId);m.ok?p.resolve(m.payload):p.reject(new Error(m.error||"تعذر الحفظ."));return;}
+  }
+  if(event.source===frame.contentWindow){
+   const m=event.data;if(!m||m.source!=="SAFWA_V4_ENGINE")return;
+   if(m.type==="SAFWA_V4_ENGINE_READY"){status.textContent="المحرك جاهز — تم ربط بيانات الطالب.";return;}
+   try{const result=await requestAdmin(m.type,m.payload);frame.contentWindow.postMessage({source:"SAFWA_V4_HOST",type:"SAFWA_V4_ENGINE_ACK",requestId:m.requestId,ok:true,payload:result},"*");}
+   catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_HOST",type:"SAFWA_V4_ENGINE_ACK",requestId:m.requestId,ok:false,error:error.message},"*");}
+  }
+ });
+ window.parent.postMessage({source:"SAFWA_V4_HOST",type:"SAFWA_V4_READY"},"*");
+})();
+</script></body></html>
