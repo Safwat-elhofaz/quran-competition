@@ -1,0 +1,79 @@
+// ربط محرك V4 باختبارات التحدي الحالية دون تغيير دورة الاعتماد أو احتساب النسب.
+(function(){
+ "use strict";
+ let active=null,ready=false;
+ const $=id=>document.getElementById(id);
+ const frame=()=>$("independentTestRunnerFrame");
+ function sendInit(){
+  const f=frame();if(!f?.contentWindow||!active||!ready)return;
+  f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
+   mode:"challenge",testId:active.test.id,attemptNumber:active.attemptNumber,
+   studentId:active.test.student_id,studentName:active.test.student_name,studentCode:active.test.student_code,
+   testType:active.test.test_type,scopeLabel:"",draftState:{}
+  }},"*");
+ }
+ function injectLaunchButtons(test,html){
+  const attempts=test.attempts||[];
+  const first=attempts.find(a=>Number(a.attempt_number)===1);
+  const second=attempts.find(a=>Number(a.attempt_number)===2);
+  const launch=(n,exists)=>"<button type='button' class='secondary challenge-v4-launch' data-challenge-v4-test='"+test.id+"' data-challenge-v4-attempt='"+n+"'>"+(exists?"إعادة اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية"):"بدء اختبار V4 — المحاولة "+(n===1?"الأولى":"الإضافية"))+"</button>";
+  const controls=launch(1,!!first)+(test.extra_attempt_type?launch(2,!!second):"");
+  return html.replace("<button type='button' class='primary test-approve-btn'",controls+"<button type='button' class='primary test-approve-btn'");
+ }
+ const originalRender=window.renderAdminTestCard;
+ if(typeof originalRender==="function"){
+  window.renderAdminTestCard=function(test){return injectLaunchButtons(test,originalRender(test));};
+ }
+ $("hifzTestAdminList")?.addEventListener("click",async event=>{
+  const button=event.target.closest("[data-challenge-v4-test]");if(!button)return;
+  const test=(window.testAdminRows||[]).find(row=>String(row.id)===button.dataset.challengeV4Test);
+  const attemptNumber=Number(button.dataset.challengeV4Attempt);
+  if(!test||![1,2].includes(attemptNumber)){msg("testAdminMessage","تعذر تحديد الاختبار المطلوب. حدّث القائمة وحاول مرة أخرى.",true);return;}
+  if(attemptNumber===2&&!test.extra_attempt_type){msg("testAdminMessage","افتح الفرصة الإضافية أولًا من أدوات الاختبار.",true);return;}
+  try{
+   button.disabled=true;
+   const competition=await activeMonthly();
+   if(!competition||!test.student_id){throw Error("لا يوجد تحدي نشط أو بيانات الطالب غير مكتملة.");}
+   active={test,attemptNumber,competitionId:competition.id};ready=false;
+   window.__safwaChallengeV4Active=true;
+   $("independentTestRunnerTitle").textContent="اختبار التحدي — "+test.student_name+" — "+(test.test_type==="hifz"?"الحفظ":"التجويد");
+   $("independentTestRunner").classList.remove("hidden");
+   const f=frame();f.onload=()=>{if(ready)sendInit();};
+   f.src="tests/engine-v4.host.html";
+   msg("testAdminMessage","تم فتح محرك الاختبار للطالب. النتيجة هتتسجل على الاختبار المحدد وتفضل بانتظار اعتماد المشرف.");
+  }catch(error){active=null;window.__safwaChallengeV4Active=false;msg("testAdminMessage",error.message,true);}
+  finally{button.disabled=false;}
+ });
+ $("closeIndependentTestRunner")?.addEventListener("click",()=>{
+  if(!window.__safwaChallengeV4Active)return;
+  active=null;ready=false;window.__safwaChallengeV4Active=false;
+  $("independentTestRunner").classList.add("hidden");
+  const f=frame();if(f)f.src="about:blank";
+  if(typeof loadAdminTestLists==="function")loadAdminTestLists();
+ });
+ window.addEventListener("message",async event=>{
+  const f=frame();if(!f||event.source!==f.contentWindow||!window.__safwaChallengeV4Active)return;
+  const message=event.data;if(!message||message.source!=="SAFWA_V4_HOST")return;
+  if(message.type==="SAFWA_V4_READY"){ready=true;sendInit();return;}
+  if(message.type!=="SAFWA_V4_COMPLETE")return;
+  try{
+   const payload=message.payload||{},record=payload.record||{};
+   if(!active||payload.mode!=="challenge")throw Error("سياق اختبار التحدي غير مطابق.");
+   if(Number(payload.attemptNumber)!==active.attemptNumber||payload.testId!==active.test.id)throw Error("معرّف الاختبار أو المحاولة لا يطابق الاختيار الحالي.");
+   const percentage=Number(record.percentage);
+   if(!Number.isFinite(percentage)||percentage<0||percentage>100)throw Error("نسبة نتيجة V4 غير صحيحة.");
+   const {data,error}=await db.rpc("admin_complete_v4_challenge_test_attempt",{
+    p_test_id:active.test.id,p_attempt_number:active.attemptNumber,p_percentage:percentage,p_result_data:record
+   });
+   if(error)throw error;
+   f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:message.requestId,ok:true,payload:data||{}},"*");
+   msg("testAdminMessage","تم حفظ نتيجة V4 على المحاولة المحددة. النتيجة غير معتمدة حتى يراجعها المشرف.");
+   active=null;ready=false;window.__safwaChallengeV4Active=false;
+   $("independentTestRunner").classList.add("hidden");f.src="about:blank";
+   await loadAdminTestLists();
+  }catch(error){
+   f.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:message.requestId,ok:false,error:error.message},"*");
+   msg("testAdminMessage","تعذر حفظ نتيجة الاختبار: "+error.message,true);
+  }
+ });
+})();
