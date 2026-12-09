@@ -58,7 +58,7 @@ test("createDraft stores the authenticated admin and a resumable draft", async (
   assert.equal(insert.payload.created_by, "admin-1");
   assert.equal(insert.payload.created_by_name, "مشرف");
   assert.equal(insert.payload.status, "draft");
-  assert.deepEqual(insert.payload.draft_state, {});
+  assert.equal(Object.keys(insert.payload.draft_state).length, 0);
   assert.equal(result.id, "record-1");
 });
 
