@@ -26,7 +26,7 @@
  }
  $("hifzTestAdminList")?.addEventListener("click",async event=>{
   const button=event.target.closest("[data-challenge-v4-test]");if(!button)return;
-  const test=(window.testAdminRows||[]).find(row=>String(row.id)===button.dataset.challengeV4Test);
+  const test=(testAdminRows).find(row=>String(row.id)===button.dataset.challengeV4Test);
   const attemptNumber=Number(button.dataset.challengeV4Attempt);
   if(!test||![1,2].includes(attemptNumber)){msg("testAdminMessage","تعذر تحديد الاختبار المطلوب. حدّث القائمة وحاول مرة أخرى.",true);return;}
   if(attemptNumber===2&&!test.extra_attempt_type){msg("testAdminMessage","افتح الفرصة الإضافية أولًا من أدوات الاختبار.",true);return;}
