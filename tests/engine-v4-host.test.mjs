@@ -43,7 +43,7 @@ test("hosted exams use the local Mushaf library and block remote Quran sources",
   assert.match(host, /offlineRead\("text",page\)/);
   assert.match(host, /offlineWrite\("lines",page,result\)/);
   assert.match(host, /offlineKeys=async store/);
-  assert.match(host, /images\.length<604\|\|texts\.length<604/);
+  assert.match(host, /images\.length<604\|\|texts\.length<604\|\|lines\.length<604/);
   assert.match(host, /المكتبة مكتملة على هذا الجهاز/);
   assert.match(host, /getAyahLines=async function\(page\)/);
   assert.match(host, /libShow=async function\(page\)/);
@@ -67,6 +67,14 @@ test("both host shell and injected V4 hooks are valid JavaScript", () => {
   assert.ok(innerStart >= marker.length && innerEnd > innerStart, "engine hook script exists");
   const hydrated = outer.slice(innerStart, innerEnd).replace("$" + "{JSON.stringify(config)}", "{}");
   assert.doesNotThrow(() => new vm.Script(hydrated));
+});
+
+test("library preparation caches all ayah-position maps before offline exams", () => {
+  assert.match(host, /libGoButton\.onclick=async function\(event\)/);
+  assert.match(host, /await getAyahLines\(page\)/);
+  assert.match(host, /offlineWrite\("lines",page,result\)/);
+  assert.match(host, /lines\.length<604/);
+  assert.match(host, /خرائط مواضع الآيات/);
 });
 
 test("host can import and validate all 604 local KFGQPC page images", () => {
