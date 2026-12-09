@@ -145,3 +145,14 @@ These are candidates, not approved production assets. Before packaging, compare 
 - Bundle and validate the internal 604-page Madinah Mushaf images, Uthmani text, surah/ayah metadata, and any line coordinates; block all remote Quran/Matn network requests in hosted exam mode.
 - Audio blobs are still browser-local; metadata alone is synchronized. Cross-device restoration of an attached recording remains unsupported until an approved storage solution is selected.
 - Browser end-to-end testing and Supabase integration testing are still required after the migration is reviewed and explicitly approved for application.
+
+## Local-library protection update
+
+- The V4 host now allows the supervisor to prepare/download Quran library content before starting the exam. Once the engine's exam screen is active, external-origin `fetch()` requests are rejected; page navigation is forced to the device library, and missing pages show an explicit local-library error instead of falling back to Quran.com, Alim, or CDN images.
+- Quran page text and ayah-line maps fetched during library preparation are additionally cached in a dedicated IndexedDB database (`safwa_v4_offline`) so the exam does not depend on the browser's small localStorage quota. Existing localStorage caches remain readable as a fallback.
+- The image pages continue to use the engine's existing device IndexedDB library (`safwa_lib`). The original uploaded V4 file remains preserved unchanged as `tests/engine-v4.original.html`; the host injects the restrictions at runtime.
+- This is an offline-on-the-prepared-device safeguard, **not yet a repository-bundled 604-page Mushaf asset pack**. The supervisor must download and verify the required pages on the same device before an exam. A fully bundled same-origin asset pack, license/attribution audit, page completeness verification, and browser end-to-end test remain release blockers.
+- Matn files that are not already available locally must be prepared before the exam; external Matn fetches are blocked after the exam begins.
+- GitHub Actions run 48343866377 completed successfully with all 28 Node tests passing, including syntax compilation of the host shell and injected script plus checks for local-only exam behavior. This is still static/contract testing, not a live browser or Supabase test.
+- The host and admin script cache versions were bumped after the local-library changes. Changes remain on the feature branch only; no merge, deploy, or live migration.
+
