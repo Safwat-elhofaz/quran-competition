@@ -54,7 +54,7 @@ jobs:
           Edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.
           The Quran content must not be modified.
           Official source: https://dm.qurancomplex.gov.sa/
-          Digital usage rights: https://dm.qurancomplex.gov.sa/rights/
+          Digital usage rights and permitted digital uses: https://qurancomplex.gov.sa/mushaf-printing
           Vector mirror: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
           EOF
           printf '{"edition":"Madinah Mushaf Hafs39 DM","pages":604,"format":"webp","width":1400,"quality":88}\n' > dist/safwa-mushaf/manifest.json
