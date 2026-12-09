@@ -89,3 +89,8 @@ The feature branch CI includes an opt-in `build-mushaf-pack` step. A commit whos
 - This explicitly covers educational websites and software such as صفوة الحفاظ. Preserve the Complex attribution and do not alter Quranic content.
 - The official page also notes that commercial printing/import for sale is subject to separate Saudi regulations; this project only uses the digital pages in an educational center.
 - The vector mirror is used as a page-split source for the official edition; its README identifies the files as the Complex's official vector pages. The pack workflow verifies exactly 604 numbered pages and generates checksums.
+
+
+# Build validation note — 2026-12-09
+
+The image pack was visually reviewed on an Android device by the project owner; all page images and Quran text were confirmed clear and readable. The first transparency-preserving output appeared dark in Android's image viewer, so the pack build now flattens every page onto opaque white and checks that the WebP output has no alpha channel. Regression tests were updated to match the corrected numbered-page validation and quality setting.
