@@ -46,7 +46,7 @@
    $("independentTestRunnerTitle").textContent="اختبار التحدي — "+test.student_name+" — "+(test.test_type==="hifz"?"الحفظ":"التجويد");
    $("independentTestRunner").classList.remove("hidden");
    const f=frame();f.onload=()=>{if(ready)sendInit();};
-   f.src="tests/engine-v4.host.html?v=20261209-3";
+   f.src="tests/engine-v4.host.html?v=20261209-4";
    msg("testAdminMessage","تم فتح محرك الاختبار للطالب. النتيجة هتتسجل على الاختبار المحدد وتفضل بانتظار اعتماد المشرف.");
   }catch(error){active=null;window.__safwaChallengeV4Active=false;msg("testAdminMessage",error.message,true);}
   finally{button.disabled=false;}
