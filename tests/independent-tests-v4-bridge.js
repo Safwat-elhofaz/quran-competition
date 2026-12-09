@@ -79,37 +79,59 @@
     const actor = await requireAdmin(db);
     required(finalRecord, "النتيجة النهائية");
     if (typeof finalRecord !== "object" || Array.isArray(finalRecord)) fail("صيغة سجل النتيجة غير صحيحة.");
-    if (!Number.isInteger(expectedVersion) || expectedVersion < 1) fail("إصدار المسودة غير صالح.");
-    // Read the latest server version so a delayed autosave cannot leave a finished exam stuck as a draft.
-    const current = await db.from(TABLE).select("id,status,draft_version").eq("id", id).maybeSingle();
+    const current = await db.from(TABLE)
+      .select("id,status,draft_version,student_id,student_name,student_code,student_group,test_type,scope_label")
+      .eq("id", id).maybeSingle();
     if (current.error) throw current.error;
-    if (!current.data || current.data.status !== "draft") fail("هذا الاختبار لم يعد مسودة قابلة للإنهاء.");
-    const versionToComplete = Number(current.data.draft_version || expectedVersion);
+    if (!current.data) fail("سجل الاختبار غير موجود في قاعدة بيانات الموقع.");
+    // A repeated completion request is safe: return the already completed row.
+    if (current.data.status === "completed") return current.data;
+    if (current.data.status !== "draft") fail("هذا الاختبار لم يعد مسودة قابلة للإنهاء.");
+    const versionToComplete = Number(current.data.draft_version || expectedVersion || 1);
     const percentage = Number(finalRecord.percentage);
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) fail("النسبة النهائية غير صحيحة.");
+    const normalizedRecord = {
+      ...finalRecord,
+      student_id: current.data.student_id,
+      student_name: current.data.student_name,
+      student_code: current.data.student_code,
+      student_group: current.data.student_group,
+      test_type: finalRecord.test_type == null || finalRecord.test_type === "" ? current.data.test_type : String(finalRecord.test_type),
+      scope_label: finalRecord.scope_label == null ? current.data.scope_label : String(finalRecord.scope_label),
+      percentage
+    };
     const patch = {
       status: "completed",
-      test_type: finalRecord.test_type == null ? "غير محدد" : String(finalRecord.test_type),
-      scope_label: finalRecord.scope_label == null ? "" : String(finalRecord.scope_label),
+      engine_version: "v4",
+      test_type: normalizedRecord.test_type,
+      scope_label: normalizedRecord.scope_label,
+      student_name: current.data.student_name,
+      student_code: current.data.student_code,
+      student_group: current.data.student_group,
       draft_state: null,
-      result_data: finalRecord,
+      result_data: normalizedRecord,
       earned_score: Number.isFinite(Number(finalRecord.earned_score)) ? Number(finalRecord.earned_score) : null,
       total_score: Number.isFinite(Number(finalRecord.total_score)) ? Number(finalRecord.total_score) : null,
       percentage,
       grade: finalRecord.grade == null ? null : String(finalRecord.grade),
       question_count: Number.isInteger(finalRecord.question_count) ? finalRecord.question_count : null,
       answered_count: Number.isInteger(finalRecord.answered_count) ? finalRecord.answered_count : null,
+      draft_version: versionToComplete + 1,
       completed_by: actor.id,
       completed_by_name: actor.name,
       updated_by: actor.id,
+      updated_at: new Date().toISOString(),
       completed_at: new Date().toISOString()
     };
     const result = await db.from(TABLE).update(patch)
       .eq("id", id).eq("status", "draft").eq("draft_version", versionToComplete)
       .select("*").maybeSingle();
     if (result.error) throw result.error;
-    if (!result.data) fail("لم تُحفظ النتيجة لأن المسودة تغيرت أو لم تعد متاحة. لم نحذف نسخة المسودة المحلية.");
-    return result.data;
+    if (result.data) return result.data;
+    const latest = await db.from(TABLE).select("*").eq("id", id).maybeSingle();
+    if (latest.error) throw latest.error;
+    if (latest.data?.status === "completed") return latest.data;
+    fail("لم تُحفظ النتيجة النهائية؛ السجل ما زال مسودة. أعد المحاولة من نفس الاختبار.");
   }
 
   async function cancelDraft(db, id) {
