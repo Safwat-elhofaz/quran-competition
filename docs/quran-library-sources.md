@@ -63,3 +63,15 @@ Do not add a third-party image pack to the production website until:
 - Official KFGQPC product page: https://qurancomplex.gov.sa/mushaf-computer-publishing
 - This establishes that the Complex's own digital Mushaf is intended for reuse in websites/software. It does **not** grant rights to third-party renderings, modified page artwork, or unrelated datasets. The implementation must obtain the page assets from the official Complex distribution (or a byte-identical mirror whose file provenance/checksums can be verified), keep the Quran content unchanged, and include KFGQPC attribution.
 - The KFGQPC digital copy is therefore an acceptable rights path for صفوة الحفاظ; the remaining work is sourcing the exact official 604-page Hafs edition, verifying its files and page order, and packaging it with its attribution. Do not use the SakinaDevGroup or other third-party rendered images as a substitute for the official files without checking their provenance.
+
+### Verified official-vector mirror inventory (candidate for conversion)
+
+- Repository: https://github.com/MushafAlMadinahVector/MushafAlMadinahVector
+- Its README states that the repository republishes KFGQPC official vector pages unchanged and identifies the edition as Hafs `Hafs39` (DM).
+- Git tree inventory checked on 2026-12-09: exactly 604 files named `001___Hafs39__DM.ai` through `604___Hafs39__DM.ai`, total source size 768,981,578 bytes (about 733 MiB).
+- The repository's LICENSE reproduces KFGQPC's published digital-use terms: free use/distribution for websites and computer programs, with the original Quran content unmodified and KFGQPC retained as rights holder.
+- This is the best currently identified source for the exact 604-page artwork. It is a third-party mirror, not the official host; before using it for a public asset build, compare representative file hashes against the official Complex download if available. The 733 MiB vector source is too large to place directly in the application repository; convert to optimized page images and verify all 604 outputs before packaging.
+- Attribution to ship beside any converted output:
+  - `© King Fahd Glorious Quran Printing Complex (KFGQPC)`
+  - `Source edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.`
+  - `Official source: https://dm.qurancomplex.gov.sa/`
