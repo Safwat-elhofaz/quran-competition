@@ -55,3 +55,11 @@ Do not add a third-party image pack to the production website until:
   - مجمع الملك فهد لطباعة المصحف الشريف · https://qurancomplex.gov.sa/
   - Layout SQLite via QUL · https://qul.tarteel.ai/
 - The renderer/asset conversion workflow has not been built, and no fonts, per-page JSON, or rendered images from this repository have been copied into صفوة الحفاظ.
+
+### Official KFGQPC publication rights evidence
+
+- Official Complex technical guide: https://qurancomplex.gov.sa/wp-content/uploads/isdarat/booklets/complextechguide.pdf (see the section “إتاحة نسخة رقمية من المصحف للاستخدام العام”, printed page 22 / PDF page 26).
+- The guide identifies the official Madinah Mushaf digital copy in Hafs and Warsh and lists PDF, Illustrator, high-quality images, and TrueType font formats. It states that the digital copy may be used in personal and commercial/individual work, government and private institutions, paper publishing, desktop/media publishing, websites, and computer programs, inside and outside Saudi Arabia.
+- Official KFGQPC product page: https://qurancomplex.gov.sa/mushaf-computer-publishing
+- This establishes that the Complex's own digital Mushaf is intended for reuse in websites/software. It does **not** grant rights to third-party renderings, modified page artwork, or unrelated datasets. The implementation must obtain the page assets from the official Complex distribution (or a byte-identical mirror whose file provenance/checksums can be verified), keep the Quran content unchanged, and include KFGQPC attribution.
+- The KFGQPC digital copy is therefore an acceptable rights path for صفوة الحفاظ; the remaining work is sourcing the exact official 604-page Hafs edition, verifying its files and page order, and packaging it with its attribution. Do not use the SakinaDevGroup or other third-party rendered images as a substitute for the official files without checking their provenance.
