@@ -728,6 +728,104 @@ window.addEventListener("message",async event=>{
 });
 
 
+
+let adminHonorBoardData=null;
+function honorBoardRankRows(rows){
+ let lastPoints=null,lastRank=0;
+ return (rows||[]).map((row,index)=>{
+  const points=Number(row.points)||0;
+  if(index===0||points!==lastPoints)lastRank=Number(row.rank)||index+1;
+  lastPoints=points;
+  return {...row,points,rank:lastRank};
+ });
+}
+function honorBoardTitleText(title){
+ const value=String(title||"").trim();
+ return value.startsWith("تحدي الصفوة")?value:"تحدي الصفوة – "+(value||"التحدي الحالي");
+}
+function renderHonorBoardPreview(){
+ const data=adminHonorBoardData,host=$("honorBoardPreview");
+ if(!host)return;
+ if(!data?.competition_id){host.innerHTML="<div class='honor-board-empty'>لا يوجد تحدي صفوة نشط حاليًا، لذلك لا توجد لوحة شرف قابلة للتنزيل.</div>";return}
+ const type=$("honorBoardType")?.value||"overall",group=$("honorBoardGroup")?.value||"";
+ const rows=honorBoardRankRows(type==="overall"?data.overall:(data.groups||{})[group]||[]);
+ const title=type==="overall"?"لوحة شرف أوائل المركز":"لوحة شرف مجموعة "+group;
+ const podium=rows.slice(0,3).map((r,i)=>"<article class='honor-preview-podium rank-"+(r.rank||i+1)+"'><small>المركز "+(r.rank||i+1)+"</small><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+" نقطة</strong></article>").join("");
+ const rest=rows.slice(3).map(r=>"<div class='honor-preview-row'><span>"+(r.rank||"—")+"</span><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+"</strong></div>").join("");
+ host.innerHTML="<div class='honor-preview-heading'><div><span>معاينة اللوحة</span><h3>"+title+"</h3><small>"+esc(honorBoardTitleText(data.competition_title))+"</small></div><span class='honor-preview-mark'>۞</span></div>"+(rows.length?"<div class='honor-preview-podium-list'>"+podium+"</div><div class='honor-preview-rest'>"+rest+"</div>":"<p class='honor-board-empty'>لا توجد نتائج مسجلة في هذه اللوحة حتى الآن.</p>");
+}
+async function loadAdminHonorBoards(){
+ const host=$("honorBoardPreview"),groupSelect=$("honorBoardGroup");
+ if(host)host.innerHTML="<p class='muted-note'>جاري تحميل ترتيب التحدي الحالي...</p>";
+ try{
+  const {data,error}=await db.rpc("admin_current_challenge_honor_boards");
+  if(error)throw error;
+  adminHonorBoardData=data||null;
+  const groups=Object.keys(data?.groups||{}).sort((a,b)=>a.localeCompare(b,"ar"));
+  if(groupSelect){
+   const previous=groupSelect.value;
+   groupSelect.innerHTML=groups.map(g=>"<option value='"+esc(g)+"'>"+esc(g)+"</option>").join("");
+   if(groups.includes(previous))groupSelect.value=previous;
+   groupSelect.disabled=!groups.length;
+  }
+  const challenge=$("honorBoardChallengeTitle");
+  if(challenge)challenge.textContent=data?.competition_id?honorBoardTitleText(data.competition_title):"لا يوجد تحدي نشط";
+  const updated=$("honorBoardUpdatedAt");
+  if(updated)updated.textContent=data?.generated_at?"آخر تحديث للبيانات: "+new Date(data.generated_at).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"}):"";
+  const overallBtn=$("honorBoardDownloadOverall"),groupBtn=$("honorBoardDownloadGroup");
+  if(overallBtn)overallBtn.disabled=!data?.competition_id||!(data.overall||[]).length;
+  if(groupBtn)groupBtn.disabled=!data?.competition_id||!groups.length;
+  renderHonorBoardPreview();
+ }catch(error){
+  adminHonorBoardData=null;
+  if(host)host.innerHTML="<p class='honor-board-empty'>تعذر تحميل بيانات لوحة الشرف. حدّث الصفحة وحاول مرة أخرى.</p>";
+  msg("honorBoardMessage","تعذر تحميل بيانات التحدي الحالي: "+(error.message||"خطأ غير معروف"),true);
+ }
+}
+function buildHonorBoardPoster(boardTitle,rows,competitionTitle){
+ const poster=document.createElement("div");
+ poster.className="honor-board-poster";
+ const ranked=honorBoardRankRows(rows);
+ const podium=ranked.slice(0,3).map((r,i)=>"<article class='honor-poster-podium rank-"+(r.rank||i+1)+"'><span class='honor-poster-medal'>"+(r.rank===1?"♛":r.rank===2?"✦":"✧")+"</span><small>المركز "+(r.rank||i+1)+"</small><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+" نقطة</strong></article>").join("");
+ const rest=ranked.slice(3).map(r=>"<div class='honor-poster-row'><span class='honor-poster-rank'>"+(r.rank||"—")+"</span><b>"+esc(r.name)+"</b><strong>"+r.points.toLocaleString("en-US")+" نقطة</strong></div>").join("");
+ poster.innerHTML="<div class='honor-poster-frame'><div class='honor-poster-ornament honor-poster-ornament-top'>۞　✧　۞</div><header class='honor-poster-header'><img src='assets/logo-mark.svg' alt='شعار صفوة الحفاظ'><div><span>صِفوة الحُفاظ</span><small>أثر يبقى · نور لا ينطفئ</small></div></header><div class='honor-poster-kicker'>لوحات التميز والإنجاز</div><h1>"+esc(boardTitle)+"</h1><div class='honor-poster-challenge'>"+esc(honorBoardTitleText(competitionTitle))+"</div><div class='honor-poster-divider'><i></i><span>✦</span><i></i></div><section class='honor-poster-podium'>"+podium+"</section>"+(rest?"<section class='honor-poster-list'>"+rest+"</section>":"")+"<footer class='honor-poster-footer'><span>بالقرآن نرتقي</span><small>مركز صِفوة الحُفاظ</small></footer><div class='honor-poster-ornament honor-poster-ornament-bottom'>۞　✧　۞</div></div>";
+ return poster;
+}
+async function downloadHonorBoard(type,button){
+ const data=adminHonorBoardData;if(!data?.competition_id)return;
+ const group=$("honorBoardGroup")?.value||"";
+ const rows=type==="overall"?data.overall:(data.groups||{})[group]||[];
+ if(!rows.length){msg("honorBoardMessage","لا توجد نتائج كافية لإنشاء هذه اللوحة.",true);return}
+ if(typeof window.html2canvas!=="function"){msg("honorBoardMessage","أداة تجهيز الصور لم تُحمّل. حدّث الصفحة وحاول مرة أخرى.",true);return}
+ const old=button.textContent;button.disabled=true;button.textContent="جاري تجهيز الصورة...";
+ let stage;
+ try{
+  stage=document.createElement("div");stage.className="honor-board-export-stage";
+  const poster=buildHonorBoardPoster(type==="overall"?"لوحة شرف أوائل المركز":"لوحة شرف "+group,rows,data.competition_title);
+  stage.append(poster);document.body.append(stage);
+  if(document.fonts?.ready)await document.fonts.ready;
+  const logo=poster.querySelector("img");if(logo&&!logo.complete)await new Promise(resolve=>{logo.onload=resolve;logo.onerror=resolve});
+  const canvas=await html2canvas(poster,{scale:2,backgroundColor:null,useCORS:true,allowTaint:false,logging:false,width:1080,windowWidth:1200});
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw Error("تعذر إنشاء ملف الصورة");
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  const safe=(type==="overall"?"أوائل-المركز":"مجموعة-"+group).replace(/\s+/g,"-");
+  a.href=url;a.download="لوحة-شرف-"+safe+".png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  msg("honorBoardMessage","تم تجهيز لوحة الشرف وحفظها بصيغة PNG.");
+ }catch(error){msg("honorBoardMessage","تعذر تنزيل الصورة: "+(error.message||"حاول مرة أخرى."),true)}
+ finally{stage?.remove();button.disabled=false;button.textContent=old}
+}
+function bindAdminHonorBoards(){
+ $("honorBoardType")?.addEventListener("change",()=>{
+  const group=$("honorBoardGroupWrap");if(group)group.classList.toggle("hidden",$("honorBoardType").value!=="group");
+  const groupBtn=$("honorBoardDownloadGroup");if(groupBtn)groupBtn.classList.toggle("hidden",$("honorBoardType").value!=="group");
+  const overallBtn=$("honorBoardDownloadOverall");if(overallBtn)overallBtn.classList.toggle("hidden",$("honorBoardType").value!=="overall");
+  renderHonorBoardPreview();
+ });
+ $("honorBoardGroup")?.addEventListener("change",renderHonorBoardPreview);
+ $("honorBoardDownloadOverall")?.addEventListener("click",e=>downloadHonorBoard("overall",e.currentTarget));
+ $("honorBoardDownloadGroup")?.addEventListener("click",e=>downloadHonorBoard("group",e.currentTarget));
+}
 function setupAdminWorkspace(){
  const root=$("adminView");
  if(!root||root.dataset.workspaceReady==="true")return;
