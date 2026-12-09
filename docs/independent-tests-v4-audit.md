@@ -159,3 +159,8 @@ These are candidates, not approved production assets. Before packaging, compare 
 
 - The V4 library screen now reports local image, verse-text, and ayah-line-map counts against 604 pages and warns the supervisor when image or text coverage is incomplete. It only shows the “library complete” message after all 604 images and all 604 page-text records are present on that device.
 - Text and line-map records are written to IndexedDB during pre-exam preparation, avoiding reliance on localStorage capacity for the complete text corpus. The existing image store remains the source for page scans.
+
+## Latest verification
+
+- GitHub Actions run 48344399518 completed successfully: 28 tests passed, 0 failed.
+- The source/license review is recorded in `docs/quran-library-sources.md`. The available candidate image repositories do not currently provide sufficient clear permission for redistribution of the underlying page artwork, so no third-party image files were copied into the project.
