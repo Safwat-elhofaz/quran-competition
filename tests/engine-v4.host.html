@@ -57,7 +57,7 @@
     },1000);}
     return result;
    };
-   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(()=>resumeDraft(),0);}
+   if(cfg.draftState&&cfg.draftState.questions&&typeof resumeDraft==="function"){localStorage.setItem("safwa_exam_draft_v1",JSON.stringify(cfg.draftState));setTimeout(()=>resumeDraft(),0);}else{localStorage.removeItem("safwa_exam_draft_v1");}
    parent.postMessage({source:"SAFWA_V4_ENGINE",type:"SAFWA_V4_ENGINE_READY"},"*");
   })();`;
   d.body.appendChild(script);injected=true;
