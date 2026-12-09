@@ -75,3 +75,7 @@ Do not add a third-party image pack to the production website until:
   - `© King Fahd Glorious Quran Printing Complex (KFGQPC)`
   - `Source edition: Madinah Mushaf, Hafs 'an Asim, Hafs39 (DM), 604 pages.`
   - `Official source: https://dm.qurancomplex.gov.sa/`
+
+### Offline asset-pack build
+
+The feature branch CI includes an opt-in `build-mushaf-pack` step. A commit whose message contains that phrase triggers a build from the 604 KFGQPC Hafs39 vector pages, renders each page to 1400px WebP, verifies the page count, writes SHA-256 checksums and attribution, and uploads a 30-day GitHub Actions artifact named `safwa-mushaf-hafs39-604-pages`. The hosted V4 library screen can import the extracted `pages` folder into the local device's image store. No generated Quran assets are committed to the source repository.
