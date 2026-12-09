@@ -636,12 +636,23 @@ $("independentTestTypeFilter")?.addEventListener("change",renderIndependentTestM
 $("independentTestStatusFilter")?.addEventListener("change",renderIndependentTestManagement);
 let activeIndependentDraft=null;
 let independentRunnerReady=false;
-function populateIndependentStudentPicker(){
- const select=$("independentTestStudent");if(!select)return;
- const selected=select.value;
- select.innerHTML='<option value="">اختَر الطالب لبدء اختبار مستقل</option>'+(dashboardStudents||[]).filter(s=>s.is_active!==false).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+' — '+esc(s.student_code)+'</option>').join("");
- if((dashboardStudents||[]).some(s=>s.id===selected))select.value=selected;
+let selectedIndependentStudentId=null;
+let independentPersistenceQueue=Promise.resolve();
+function normalizeIndependentCode(value){return String(value||"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\\s+/g,"").toLowerCase();}
+function renderIndependentStudentSearch(){
+ const input=$("independentTestStudentSearch"),results=$("independentTestStudentResults"),chosen=$("independentTestStudentChosen");
+ if(!input||!results||!chosen)return;
+ const selected=(dashboardStudents||[]).find(s=>s.id===selectedIndependentStudentId&&s.is_active!==false);
+ chosen.innerHTML=selected?'<div class="independent-selected-student"><div><strong>'+esc(selected.full_name)+'</strong><small>الكود: '+esc(selected.student_code)+' · المجموعة: '+esc(selected.group_level||"غير محددة")+'</small></div><button type="button" class="secondary" data-independent-clear-student>تغيير الطالب</button></div>':'<p class="muted-note">لم يتم اختيار طالب بعد.</p>';
+ const term=input.value.trim(),normalized=normalizeStudentName(term),code=normalizeIndependentCode(term);
+ if(selected){results.innerHTML="";return;}
+ if(!term){results.innerHTML='<p class="muted-note">ابدأ بكتابة اسم الطالب أو كوده للبحث.</p>';return;}
+ const rows=(dashboardStudents||[]).filter(s=>s.is_active!==false&&(matchesStudentName(s.full_name,normalized)||normalizeIndependentCode(s.student_code).includes(code))).slice(0,30);
+ results.innerHTML=rows.length?rows.map(s=>'<button type="button" class="independent-student-result" data-independent-select-student="'+esc(s.id)+'"><strong>'+esc(s.full_name)+'</strong><small>الكود: '+esc(s.student_code)+' · المجموعة: '+esc(s.group_level||"غير محددة")+'</small></button>').join(""):'<p class="muted-note">لا توجد نتائج مطابقة لاسم الطالب أو الكود.</p>';
 }
+$("independentTestStudentSearch")?.addEventListener("input",()=>{selectedIndependentStudentId=null;renderIndependentStudentSearch()});
+$("independentTestStudentResults")?.addEventListener("click",event=>{const button=event.target.closest("[data-independent-select-student]");if(!button)return;selectedIndependentStudentId=button.dataset.independentSelectStudent;renderIndependentStudentSearch();});
+$("independentTestStudentChosen")?.addEventListener("click",event=>{if(event.target.closest("[data-independent-clear-student]")){selectedIndependentStudentId=null;$("independentTestStudentSearch").focus();renderIndependentStudentSearch();}});
 function ensureIndependentTestRunner(){
  if($("independentTestRunner"))return;
  const overlay=document.createElement("div");
@@ -663,16 +674,15 @@ function sendIndependentRunnerInit(){
  const frame=$("independentTestRunnerFrame");if(!frame?.contentWindow||!activeIndependentDraft)return;
  frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_INIT",payload:{
   mode:"independent",draftId:activeIndependentDraft.id,draftVersion:activeIndependentDraft.draft_version||1,
-  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,testType:activeIndependentDraft.test_type,scopeLabel:activeIndependentDraft.scope_label,
+  studentId:activeIndependentDraft.student_id,studentName:activeIndependentDraft.student_name,studentCode:activeIndependentDraft.student_code,studentGroup:activeIndependentDraft.student_group||"",testType:activeIndependentDraft.test_type,scopeLabel:activeIndependentDraft.scope_label,
   draftState:activeIndependentDraft.draft_state||{}
  }},"*");
 }
 $("startIndependentTest")?.addEventListener("click",async()=>{
- const id=$("independentTestStudent")?.value;
- const student=(dashboardStudents||[]).find(s=>s.id===id);
+ const student=(dashboardStudents||[]).find(s=>s.id===selectedIndependentStudentId);
  if(!student){msg("independentTestManagementMessage","اختَر الطالب الأول لبدء الاختبار.",true);return}
  try{
-  const draft=await window.SafwaIndependentTests.createDraft(db,{studentId:student.id,studentName:student.full_name,studentCode:student.student_code,testType:"غير محدد",scopeLabel:"",draftState:{}});
+  const draft=await window.SafwaIndependentTests.createDraft(db,{studentId:student.id,studentName:student.full_name,studentCode:student.student_code,studentGroup:student.group_level||"غير محددة",testType:"غير محدد",scopeLabel:"",draftState:{}});
   await openIndependentRunner(draft);
  }catch(error){msg("independentTestManagementMessage",error.message,true)}
 });
@@ -690,22 +700,24 @@ window.addEventListener("message",async event=>{
  if(window.__safwaChallengeV4Active)return;
  if(m.type==="SAFWA_V4_READY"){independentRunnerReady=true;sendIndependentRunnerInit();return}
  if(m.type==="SAFWA_V4_DRAFT"){
-  try{
+  const persist=async()=>{try{
+   if(activeIndependentDraft?.status==="completed"){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:activeIndependentDraft.draft_version}},"*");return;}
    const state=m.payload.state||{};
    const saved=await window.SafwaIndependentTests.saveDraft(db,m.payload.draftId,m.payload.draftVersion,state,{testType:state.examType||"غير محدد",scopeLabel:state.desc||""});
    if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
    frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
-  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}
-  return;
+  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}};
+  independentPersistenceQueue=independentPersistenceQueue.then(persist,persist);await independentPersistenceQueue;return;
  }
  if(m.type==="SAFWA_V4_COMPLETE"){
-  try{
+  const persist=async()=>{try{
    const record=m.payload.record||{};
    const saved=await window.SafwaIndependentTests.complete(db,m.payload.draftId,m.payload.draftVersion,record);
    if(activeIndependentDraft?.id===saved.id)activeIndependentDraft=saved;
    frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:true,payload:{draftVersion:saved.draft_version}},"*");
    await loadIndependentTestManagement();
-  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}
+  }catch(error){frame.contentWindow.postMessage({source:"SAFWA_V4_PARENT",type:"SAFWA_V4_ADMIN_ACK",requestId:m.requestId,ok:false,error:error.message},"*")}};
+  independentPersistenceQueue=independentPersistenceQueue.then(persist,persist);await independentPersistenceQueue;
  }
 });
 
@@ -849,7 +861,7 @@ async function loadDashboard(){
     ]);
     if(s.error)throw s.error;if(a.error)throw a.error;if(t.error)throw t.error;if(adminProfiles.error)throw adminProfiles.error;
     const ranked=[...(t.data||[])].sort((x,y)=>y.total_points-x.total_points||x.full_name.localeCompare(y.full_name,"ar"));
-    dashboardStudents=s.data||[];populateIndependentStudentPicker();dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
+    dashboardStudents=s.data||[];renderIndependentStudentSearch();dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
     const sum=ranked.reduce((n,x)=>n+x.total_points,0);
     $("studentsCount").textContent=s.data.length;$("adminsCount").textContent=a.count??0;$("pointsCount").textContent=sum;
     const rankById=new Map();let currentRank=0,previousPoints=null;
