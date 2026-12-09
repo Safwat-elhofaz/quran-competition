@@ -26,7 +26,7 @@ function fakeDb({ profile = { user_id: "admin-1", display_name: "مشرف", is_a
         insert(value) { call.operation = "insert"; call.payload = value; return this; },
         update(value) { call.operation = "update"; call.payload = value; return this; },
         maybeSingle: async () => ({
-          data: table === "admin_profiles" ? profile : (response ?? { ...call.payload, id: "record-1" }),
+          data: table === "admin_profiles" ? profile : (call.operation === null ? { id: "record-1", status: "draft", draft_version: 3 } : (response ?? { ...call.payload, id: "record-1" })),
           error: null
         }),
         single: async () => ({
@@ -50,6 +50,7 @@ test("createDraft stores the authenticated admin and a resumable draft", async (
     studentId: "student-1",
     studentName: "طالب",
     studentCode: "12345",
+    studentGroup: "الذهبي",
     testType: "سرد",
     scopeLabel: "البقرة"
   });
@@ -57,6 +58,7 @@ test("createDraft stores the authenticated admin and a resumable draft", async (
   assert.ok(insert);
   assert.equal(insert.payload.created_by, "admin-1");
   assert.equal(insert.payload.created_by_name, "مشرف");
+  assert.equal(insert.payload.student_group, "الذهبي");
   assert.equal(insert.payload.status, "draft");
   assert.equal(Object.keys(insert.payload.draft_state).length, 0);
   assert.equal(result.id, "record-1");
