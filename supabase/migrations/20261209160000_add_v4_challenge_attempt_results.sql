@@ -82,3 +82,30 @@ begin
  return coalesce(v_result,jsonb_build_object('competition_id',p_competition_id,'tests','[]'::jsonb));
 end;
 $function$;
+
+alter table public.student_tests add column if not exists v4_drafts jsonb not null default '{}'::jsonb;
+
+create or replace function public.admin_save_v4_challenge_test_draft(
+ p_test_id uuid,p_attempt_number integer,p_expected_version integer,p_draft_state jsonb
+) returns jsonb language plpgsql security definer set search_path=''
+as $function$
+declare v_user uuid:=(select auth.uid()); v_test public.student_tests%rowtype; v_current jsonb; v_version integer;
+begin
+ if v_user is null or not coalesce((select private.is_active_admin()),false) then raise exception 'غير مصرح بحفظ مسودة الاختبار'; end if;
+ if p_attempt_number not in (1,2) or p_expected_version is null or p_expected_version<1 or jsonb_typeof(p_draft_state)<>'object' then raise exception 'بيانات المسودة غير صحيحة'; end if;
+ if pg_column_size(p_draft_state)>2000000 then raise exception 'حجم المسودة أكبر من المسموح'; end if;
+ select t.* into v_test from public.student_tests t join public.competitions c on c.id=t.competition_id and c.status='active' where t.id=p_test_id for update of t;
+ if not found then raise exception 'الاختبار غير موجود في التحدي النشط'; end if;
+ if p_attempt_number=2 and v_test.extra_attempt_type is null then raise exception 'لا توجد فرصة إضافية مفتوحة'; end if;
+ if p_attempt_number=1 and v_test.extra_attempt_type is not null then raise exception 'المحاولة الأساسية غير متاحة بعد فتح الفرصة الإضافية'; end if;
+ v_current:=coalesce(v_test.v4_drafts->p_attempt_number::text,'{}'::jsonb);
+ v_version:=coalesce((v_current->>'version')::integer,1);
+ if v_version<>p_expected_version then raise exception 'المسودة اتحدثت من جهاز أو مشرف آخر؛ حدّث الاختبار قبل الاستكمال'; end if;
+ v_version:=v_version+1;
+ update public.student_tests set v4_drafts=jsonb_set(coalesce(v4_drafts,'{}'::jsonb),array[p_attempt_number::text],jsonb_build_object('version',v_version,'state',p_draft_state,'saved_at',now()),true) where id=p_test_id;
+ return jsonb_build_object('draftVersion',v_version);
+end;
+$function$;
+
+revoke all on function public.admin_save_v4_challenge_test_draft(uuid,integer,integer,jsonb) from public,anon;
+grant execute on function public.admin_save_v4_challenge_test_draft(uuid,integer,integer,jsonb) to authenticated;
