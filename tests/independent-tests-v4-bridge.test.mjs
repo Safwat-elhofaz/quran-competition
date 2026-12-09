@@ -37,5 +37,5 @@ test("result edits validate the record shape and refresh its update timestamp", 
 });
 
 test("search neutralizes PostgREST filter syntax characters", () => {
-  assert.match(bridge, /replace\(\/[\\x5b\\x25,()_*]\/g, " "\)/);
+  assert.ok(bridge.includes('replace(/[,%()_*]/g, " ")'));
 });
