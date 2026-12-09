@@ -35,6 +35,15 @@ test("completed independent results are saved through the isolated table bridge"
   assert.match(app, /SAFWA_V4_ADMIN_ACK/);
 });
 
+test("hosted exams use the local Mushaf library and block remote Quran sources", () => {
+  assert.match(host, /url\.origin!==location\.origin/);
+  assert.match(host, /pageText=async function\(page\)/);
+  assert.match(host, /getAyahLines=async function\(page\)/);
+  assert.match(host, /libShow=async function\(page\)/);
+  assert.match(host, /loadPage=function\(\)\{site="lib"/);
+  assert.match(host, /data-qsource/);
+});
+
 test("both host shell and injected V4 hooks are valid JavaScript", () => {
   const start = host.indexOf("<script>") + 8;
   const end = host.indexOf("</script>", start);
