@@ -600,10 +600,16 @@ function renderIndependentTestManagement(){
  host.innerHTML=rows.map(row=>{
   const date=row.created_at?new Date(row.created_at).toLocaleString("ar-EG"):"—";
   const result=row.status==="completed"?(Number(row.percentage).toLocaleString("ar-EG")+"٪"):"—";
-  return '<article class="independent-test-row"><div class="independent-test-row-main"><strong>'+esc(row.student_name||"طالب غير معروف")+'</strong><small>الكود: '+esc(row.student_code||"—")+'</small><span>'+esc(row.test_type||"—")+' · '+esc(row.scope_label||"النطاق غير محدد")+'</span></div><div class="independent-test-row-meta"><strong>'+result+'</strong><small>'+date+'</small><span class="independent-test-status status-'+esc(row.status)+'">'+(statusLabel[row.status]||esc(row.status))+'</span></div></article>';
+  return '<article class="independent-test-row" data-independent-record="'+esc(row.id)+'"><div class="independent-test-row-main"><strong>'+esc(row.student_name||"طالب غير معروف")+'</strong><small>الكود: '+esc(row.student_code||"—")+'</small><span>'+esc(row.test_type||"—")+' · '+esc(row.scope_label||"النطاق غير محدد")+'</span></div><div class="independent-test-row-meta"><strong>'+result+'</strong><small>'+date+'</small><span class="independent-test-status status-'+esc(row.status)+'">'+(statusLabel[row.status]||esc(row.status))+'</span><div class="independent-test-row-actions">'+(row.status==="draft"?'<button type="button" data-independent-resume="'+esc(row.id)+'">استكمال</button><button type="button" data-independent-cancel="'+esc(row.id)+'">إلغاء المسودة</button>':"")+(row.status==="completed"?'<button type="button" data-independent-view="'+esc(row.id)+'">عرض التفاصيل</button>':"")+'</div></div></article>';
  }).join("");
 }
-async function loadIndependentTestManagement(){
+
+$("independentTestManagementList")?.addEventListener("click",async event=>{
+ const resume=event.target.closest("[data-independent-resume]"),cancel=event.target.closest("[data-independent-cancel]");
+ if(resume){const row=independentTestRows.find(x=>x.id===resume.dataset.independentResume);if(row)await openIndependentRunner(row);return}
+ if(cancel){const row=independentTestRows.find(x=>x.id===cancel.dataset.independentCancel);if(!row)return;if(!confirm("إلغاء هذه المسودة؟ لن تدخل ضمن الاختبارات المكتملة."))return;try{await window.SafwaIndependentTests.cancelDraft(db,row.id);await loadIndependentTestManagement()}catch(error){msg("independentTestManagementMessage",error.message,true)}}
+});
+\nasync function loadIndependentTestManagement(){
  const host=$("independentTestManagementList");if(!host)return;
  host.innerHTML='<p class="muted-note">جاري تحميل الاختبارات المستقلة...</p>';
  try{
