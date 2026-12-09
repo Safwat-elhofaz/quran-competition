@@ -65,8 +65,9 @@
    if(libGoButton&&!libGoButton.dataset.safwaLineMaps){
     const originalLibGo=libGoButton.onclick;
     libGoButton.onclick=async function(event){
+     if(libBusy)return;
      if(typeof originalLibGo==="function")await originalLibGo.call(this,event);
-     if(!$("libTxt")?.checked)return;
+     if(libStop||!$("libTxt")?.checked)return;
      const from=Math.max(1,Number($("libFrom")?.value)||1),to=Math.min(604,Number($("libTo")?.value)||604);
      if(to<from)return;
      const queue=[];
