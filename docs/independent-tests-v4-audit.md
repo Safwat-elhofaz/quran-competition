@@ -52,3 +52,29 @@ The supplied Library HTML file `نظام-اختبارات-صفوة-الحفاظ-
 
 - The exact approved Quran library edition/source and assets are not yet packaged in the repository. The integrated exam must force internal assets and fail clearly if an internal page/text asset is missing; it must not silently fall back to remote Quran endpoints.
 - The V4 source's final-result handler and all source-selection paths still need a complete baseline trace before adding the host bridge. The original V4 exam rules remain untouched until that trace and regression fixtures are ready.
+
+
+## Detailed V4 host-bridge findings
+
+The preserved source has a single finalization path:
+- `finish()` calculates the final totals and grade, writes a local history row, calls `saveResult(name, totals, grade)`, then displays the result screen.
+- `saveResult()` currently writes only to `localStorage.safwa_students`; it does not persist to Supabase.
+- Drafts use `localStorage` key `safwa_exam_draft_v1`. This is device/browser-local and cannot satisfy shared administrator resume by itself.
+- The least invasive result bridge point is the existing `saveResult(name, totals, grade)` boundary. A host wrapper can receive the full finalized record there without rewriting scoring or question generation.
+- Draft synchronization must capture the existing draft payload and use `draft_version` compare-and-swap updates; do not replace V4's draft object or exam state machine.
+
+## External Quran dependencies found in V4
+
+The source contains external fallbacks for page images (Quran.com, Alim, jsDelivr/raw GitHub), external verse text from `api.quran.com`, and external verse-line metadata from `api.quran.com`. It also supports external Matn downloads and arbitrary Matn URLs. The exam-hosted mode must remove/disable those remote options and resolve all exam content from a preloaded internal asset package. The library manager's existing online download controls must not be exposed in the exam runtime.
+
+## Repository asset check
+
+The current repository tree has no Mushaf image files or Quran-library asset directory. The existing app therefore cannot satisfy the no-external-Quran-calls requirement by simply switching a URL. An internal asset package and its source/edition metadata must be added before enabling the exam launch.
+
+## Storage safeguards
+
+The independent-tests migration now also:
+- Records `retest_of` so retesting creates a new row while preserving the original.
+- Records the completing administrator's display name separately from the creator.
+- Updates `updated_at` automatically on row edits.
+- Uses `draft_version` for optimistic concurrency. The client must include the previous version in its update filter and increment it on successful save; a zero-row update is a conflict, not a successful save.
