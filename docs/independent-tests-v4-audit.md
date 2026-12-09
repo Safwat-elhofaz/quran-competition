@@ -127,3 +127,5 @@ These are candidates, not approved production assets. Before packaging, compare 
 - The independent management list now supports resuming and cancelling drafts. Starting a new test requires selecting an existing active student; the selected student's name is prefilled and locked in V4.
 - The final record also stores the test type and scope from the V4 result payload, even if the most recent autosave has not yet synchronized.
 - Added static contract tests for the host handshake and student-file behavior. GitHub Actions run 48338728987 completed the Node test step successfully; post-job cleanup was still running when last checked. This confirms the static Node suite, not browser end-to-end behavior or Supabase integration.
+
+- Added syntax-level checks that compile both the host shell script and the injected V4 hook script. The first run exposed a malformed newline in the test file; it was corrected, and GitHub Actions run 48339287211 completed successfully with all Node tests passing.
