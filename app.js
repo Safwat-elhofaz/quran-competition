@@ -583,7 +583,46 @@ $("changePasswordForm").onsubmit=async e=>{
 };
 $("logoutBtn").onclick=async()=>{await db.auth.signOut();pendingAdmin=null;show("homeView")};
 
-function setupAdminWorkspace(){
+
+let independentTestRows=[];
+let independentTestTypes=[];
+function renderIndependentTestManagement(){
+ const host=$("independentTestManagementList");if(!host)return;
+ const term=($("independentTestSearch")?.value||"").trim().toLocaleLowerCase("ar");
+ const type=$("independentTestTypeFilter")?.value||"all";
+ const status=$("independentTestStatusFilter")?.value||"all";
+ const rows=independentTestRows.filter(row=>{
+  const hay=[row.student_name,row.student_code,row.test_type,row.scope_label].join(" ").toLocaleLowerCase("ar");
+  return (!term||hay.includes(term))&&(type==="all"||row.test_type===type)&&(status==="all"||row.status===status);
+ });
+ if(!rows.length){host.innerHTML='<p class="muted-note">لا توجد سجلات مطابقة للبحث والفلاتر الحالية.</p>';return}
+ const statusLabel={draft:"مسودة",completed:"مكتمل",cancelled:"ملغي"};
+ host.innerHTML=rows.map(row=>{
+  const date=row.created_at?new Date(row.created_at).toLocaleString("ar-EG"):"—";
+  const result=row.status==="completed"?(Number(row.percentage).toLocaleString("ar-EG")+"٪"):"—";
+  return '<article class="independent-test-row"><div class="independent-test-row-main"><strong>'+esc(row.student_name||"طالب غير معروف")+'</strong><small>الكود: '+esc(row.student_code||"—")+'</small><span>'+esc(row.test_type||"—")+' · '+esc(row.scope_label||"النطاق غير محدد")+'</span></div><div class="independent-test-row-meta"><strong>'+result+'</strong><small>'+date+'</small><span class="independent-test-status status-'+esc(row.status)+'">'+(statusLabel[row.status]||esc(row.status))+'</span></div></article>';
+ }).join("");
+}
+async function loadIndependentTestManagement(){
+ const host=$("independentTestManagementList");if(!host)return;
+ host.innerHTML='<p class="muted-note">جاري تحميل الاختبارات المستقلة...</p>';
+ try{
+  if(!window.SafwaIndependentTests)throw Error("طبقة الاختبارات المستقلة لم تُحمّل.");
+  independentTestRows=await window.SafwaIndependentTests.list(db,{status:"all"});
+  independentTestTypes=[...new Set(independentTestRows.map(x=>x.test_type).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ar"));
+  const select=$("independentTestTypeFilter");
+  if(select){const selected=select.value||"all";select.innerHTML='<option value="all">كل الأنواع</option>'+independentTestTypes.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join("");select.value=independentTestTypes.includes(selected)?selected:"all"}
+  renderIndependentTestManagement();
+  msg("independentTestManagementMessage","تم تحميل "+independentTestRows.length.toLocaleString("ar-EG")+" سجل مستقل.");
+ }catch(error){
+  host.innerHTML='<p class="muted-note">تعذر تحميل الاختبارات المستقلة. '+esc(error.message)+'</p>';
+  msg("independentTestManagementMessage",error.message,true);
+ }
+}
+$("independentTestSearch")?.addEventListener("input",renderIndependentTestManagement);
+$("independentTestTypeFilter")?.addEventListener("change",renderIndependentTestManagement);
+$("independentTestStatusFilter")?.addEventListener("change",renderIndependentTestManagement);
+\nfunction setupAdminWorkspace(){
  const root=$("adminView");
  if(!root||root.dataset.workspaceReady==="true")return;
  root.dataset.workspaceReady="true";
@@ -601,7 +640,7 @@ function setupAdminWorkspace(){
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
-  {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
+  {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},\n  {key:"independentTests",title:"الاختبارات المستقلة",hint:"سجل مستقل لكل اختبارات الطلاب",match:"إدارة الاختبارات المستقلة",icon:"clipboard-list"},
   {key:"logs",title:"سجل العمليات",hint:"مراجعة التعديلات اليدوية",match:"سجل العمليات",icon:"clipboard-list"},
   {key:"archive",title:"أرشيف تحدي الصفوة",hint:"الدورات والنتائج السابقة",match:"أرشيف تحدي الصفوة",icon:"archive"}
  ];
@@ -694,7 +733,7 @@ function setupAdminWorkspace(){
   if(key==="groups")renderAdminGroupsPage();
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
-  if(key==="tests")loadAdminTestLists();
+  if(key==="tests")loadAdminTestLists();\n  if(key==="independentTests")loadIndependentTestManagement();
   window.scrollTo({top:0,behavior:"smooth"});
  }
  root.addEventListener("click",e=>{const b=e.target.closest("[data-go-admin-page]");if(b){e.preventDefault();activate(b.dataset.goAdminPage)}});
