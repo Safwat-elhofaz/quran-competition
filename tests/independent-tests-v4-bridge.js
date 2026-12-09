@@ -82,7 +82,9 @@
     const percentage = Number(finalRecord.percentage);
     if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) fail("النسبة النهائية غير صحيحة.");
     const patch = {
-      status: "completed",\n      test_type: finalRecord.test_type == null ? "غير محدد" : String(finalRecord.test_type),\n      scope_label: finalRecord.scope_label == null ? "" : String(finalRecord.scope_label),
+      status: "completed",
+      test_type: finalRecord.test_type == null ? "غير محدد" : String(finalRecord.test_type),
+      scope_label: finalRecord.scope_label == null ? "" : String(finalRecord.scope_label),
       draft_state: null,
       result_data: finalRecord,
       earned_score: Number.isFinite(Number(finalRecord.earned_score)) ? Number(finalRecord.earned_score) : null,
