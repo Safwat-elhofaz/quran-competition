@@ -29,18 +29,23 @@ jobs:
           git clone --depth 1 https://github.com/MushafAlMadinahVector/MushafAlMadinahVector.git /tmp/mushaf-source
           test "$(find /tmp/mushaf-source/quran-pages -maxdepth 1 -type f -name '*_Hafs39__DM.ai' | wc -l)" -eq 604
           mkdir -p dist/safwa-mushaf/pages
-          for n in $(seq -w 1 604); do
-            page=$(printf '%03d' "$((10#$n))")
-            src="/tmp/mushaf-source/quran-pages/${page}___Hafs39__DM.ai"
-            png="/tmp/mushaf-page-${page}.png"
-            out="dist/safwa-mushaf/pages/${page}.webp"
+          export MUSHAF_SOURCE="/tmp/mushaf-source/quran-pages"
+          export MUSHAF_OUTPUT="dist/safwa-mushaf/pages"
+          seq 1 604 | xargs -P 4 -I '{}' bash -c '
+            set -euo pipefail
+            page=$(printf "%03d" "$1")
+            src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
+            png="/tmp/mushaf-page-${page}-$.png"
+            out="$MUSHAF_OUTPUT/${page}.webp"
+            echo "Rendering Mushaf page $page"
             test -s "$src"
-            inkscape "$src" --export-type=png --export-width=1400 --export-filename="$png"
+            timeout 120s inkscape "$src" --export-type=png --export-width=1400 --export-filename="$png"
             test -s "$png"
             cwebp -quiet -q 88 -m 6 "$png" -o "$out"
             test -s "$out"
             rm -f "$png"
-          done
+            echo "Finished Mushaf page $page"
+          ' _ '{}'
           test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '*.webp' | wc -l)" -eq 604
           (cd dist/safwa-mushaf/pages && sha256sum *.webp > SHA256SUMS.txt)
           cat > dist/safwa-mushaf/NOTICE.txt <<'EOF'
