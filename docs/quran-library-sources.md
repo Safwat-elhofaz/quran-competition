@@ -98,3 +98,5 @@ The image pack was visually reviewed on an Android device by the project owner; 
 # Build pipeline rerun
 
 The pack-build workflow now emits per-page success/failure markers and checks image opacity with ImageMagick's `%[opaque]` property rather than relying on a color-channel label. This rerun is intended to validate the full 604-page render and artifact upload from the corrected pipeline.
+
+The parallel renderer passes each page number through an explicit xargs replacement token (`PAGE`); this avoids a missing positional parameter under `bash -u`. Rebuild the complete 604-page pack after this correction.
