@@ -103,3 +103,18 @@ The independent-tests migration now also:
 - Verse-to-line overlay candidate: `GitCreativeCode/quran-ayah-coords`, which describes per-page ayah line/bounding-box coordinates for the King Fahd Complex old Madani scans under CC BY-SA 4.0. This requires a compatibility check against the chosen page images before it can be used for V4 line highlighting.
 
 These are candidates, not approved production assets. Before packaging, compare page landmarks and ayah boundaries across the chosen image/text/line datasets, record all required attribution notices, and run automated checks for exactly 604 pages, all 114 surahs, and 6,236 ayat. Do not enable exam launch if any page or metadata check fails.
+
+
+## V4 host implementation update (feature branch)
+
+- Added `tests/engine-v4.host.html` as a same-origin host shell around the preserved V4 source. The original source file remains unchanged.
+- The host waits for the original engine document to finish loading before installing a small wrapper. The wrapper injects the selected student's name/code context and keeps the student name locked in the engine UI.
+- The wrapper intercepts only the existing final `finish()` entry point. It collects the already-computed V4 totals, grade, question order, answers/completion flags, deductions, question timings, ranges, and pages, then waits for the admin page to confirm the server save. Only after successful confirmation does it call the original V4 `finish()`, which then performs its normal local history/result display. If the server save fails, the original finish function is not called and the local draft remains available.
+- The wrapper also observes the existing `draftSave()` boundary, leaves V4's local draft behavior intact, and synchronizes the same draft payload to the independent record using optimistic version checks.
+- The independent-test admin page now has a student picker and a new-test launch button, an embedded V4 runner, and draft resume/cancel actions. Completion is routed only through `SafwaIndependentTests.complete()`; draft synchronization uses `saveDraft()`. This does not yet implement the challenge-test launch path.
+- Added a Node CI workflow at `.github/workflows/independent-tests-v4.yml` and static host-contract tests at `tests/engine-v4-host.test.mjs`. The workflow/test suite has not yet been confirmed green; do not describe it as passing until a GitHub Actions run is observed.
+- The host runner currently depends on the additive migration being applied before an administrator can create or save records. The migration remains unapplied to live Supabase.
+- Audio remains browser-local in V4 IndexedDB; shared draft synchronization carries only its metadata. A draft resumed on another device/admin cannot restore the attached audio blob yet.
+- The hosted runner still loads the original V4 content and has not yet been converted to the required internal-only Quran library. It may still request remote Quran/Matn resources. Do not use it for a real exam until the internal library and remote-request blocking are completed.
+- The student profile's independent file and its three agreed statistics, completed-record detail/edit, retest action, and challenge result mapping are still pending.
+- No production deployment, merge, or live database migration was performed.
