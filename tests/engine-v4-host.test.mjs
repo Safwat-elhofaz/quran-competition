@@ -40,7 +40,11 @@ test("hosted exams use the local Mushaf library and block remote Quran sources",
   assert.match(host, /pageText=async function\(page\)/);
   assert.match(host, /getAyahLines=async function\(page\)/);
   assert.match(host, /libShow=async function\(page\)/);
-  assert.match(host, /loadPage=function\(\)\{site="lib"/);
+  assert.match(host, /const examActive=\(\)=>/);
+  assert.match(host, /if\(examActive\(\)&&url\.origin!==location\.origin\)/);
+  assert.match(host, /if\(!examActive\(\)\)return originalPageText\(page\)/);
+  assert.match(host, /if\(!examActive\(\)\)return originalLibShow\(page\)/);
+  assert.match(host, /if\(examActive\(\)\)\{site="lib"/);
   assert.match(host, /data-qsource/);
 });
 
