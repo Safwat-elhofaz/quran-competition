@@ -84,6 +84,7 @@ test("complete persists the final V4 result and clears only the draft payload", 
   assert.equal(update.payload.result_data, record);
   assert.equal(update.payload.percentage, 92.5);
   assert.equal(update.payload.completed_by, "admin-1");
+  assert.deepEqual(update.filters, [["id", "record-1"], ["status", "draft"], ["draft_version", 3]]);
 });
 
 test("inactive administrators cannot create independent tests", async () => {
