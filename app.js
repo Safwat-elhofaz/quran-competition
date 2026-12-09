@@ -843,6 +843,7 @@ function setupAdminWorkspace(){
   {key:"awards",title:"أوسمة الإنجاز",hint:"مراجعة الأوسمة وإدارتها",match:"إدارة أوسمة الإنجاز",icon:"medal"},
   {key:"cards",title:"كروت الإنجاز",hint:"التحقق والاعتماد",match:"إدارة كروت الإنجاز",icon:"badge-check"},
   {key:"ranking",title:"الترتيب العام",hint:"قائمة طلاب المركز",match:"قائمة طلاب المركز",icon:"trophy"},
+  {key:"honorBoards",title:"لوحات الشرف",hint:"تصميم وتنزيل لوحات أوائل التحدي الحالي",match:"__custom_honor_boards__",icon:"medal"},
   {key:"challenges",title:"إدارة التحديات",hint:"الأسبوعي وتحدي الصفوة والنتائج",match:"إدارة التحديات",icon:"calendar-days"},
   {key:"tests",title:"إدارة الاختبارات",hint:"اختبارات الحفظ والتجويد",match:"إدارة الاختبارات",icon:"clipboard-check"},
   {key:"independentTests",title:"الاختبارات المستقلة",hint:"سجل مستقل لكل اختبارات الطلاب",match:"إدارة الاختبارات المستقلة",icon:"clipboard-list"},
@@ -872,6 +873,14 @@ function setupAdminWorkspace(){
  }
  nav.append(makeButton("home","الرئيسية","home"));
  pageMap.forEach(item=>{
+  if(item.key==="honorBoards"){
+   const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage="honorBoards";
+   const heading=document.createElement("div");heading.className="admin-page-heading";
+   heading.innerHTML='<div><div class="eyebrow">لوحة التحكم</div><h2>لوحات الشرف</h2><p>أنشئ صورة فخمة لأوائل المركز أو إحدى المجموعات في التحدي الحالي</p></div><button type="button" class="admin-page-home" data-go-admin-page="home">العودة للرئيسية ↑</button>';
+   const panel=document.createElement("section");panel.className="admin-honor-board-panel";
+   panel.innerHTML='<div class="honor-board-current-challenge"><span>التحدي المرتبط باللوحات</span><strong id="honorBoardChallengeTitle">جاري تحميل التحدي...</strong><small id="honorBoardUpdatedAt"></small></div><div class="honor-board-controls"><div><label for="honorBoardType">نوع لوحة الشرف</label><select id="honorBoardType"><option value="overall">أوائل المركز</option><option value="group">أوائل مجموعة محددة</option></select></div><div id="honorBoardGroupWrap" class="hidden"><label for="honorBoardGroup">اختيار المجموعة</label><select id="honorBoardGroup"></select></div><button type="button" id="honorBoardDownloadOverall" class="primary">تنزيل لوحة أوائل المركز PNG</button><button type="button" id="honorBoardDownloadGroup" class="primary hidden">تنزيل لوحة المجموعة PNG</button></div><p class="muted-note">الصورة تشمل الاسم والترتيب والنقاط فقط، وتحافظ على ترتيب التعادل نفسه في التحدي. لو التعادل عند المركز العاشر يزود عدد الأسماء، هتظهر كل الأسماء المتعادلة.</p><div id="honorBoardPreview" class="honor-board-preview"><p class="muted-note">جاري تحميل ترتيب التحدي الحالي...</p></div><p id="honorBoardMessage" class="message" aria-live="polite"></p>';
+   page.append(heading,panel);pages.honorBoards=page;pageHost.append(page);nav.append(makeButton("honorBoards",item.title,item.icon));return;
+  }
   if(item.key==="groups"){
    const page=document.createElement("section");page.className="admin-workspace-page";page.dataset.adminPage="groups";
    const heading=document.createElement("div");heading.className="admin-page-heading";
@@ -936,6 +945,7 @@ function setupAdminWorkspace(){
   root.dataset.activeAdminPage=key;
   if(key==="students")setTimeout(()=>{$("studentAdminSearch")?.focus({preventScroll:true})},30);
   if(key==="groups")renderAdminGroupsPage();
+  if(key==="honorBoards")loadAdminHonorBoards();
   if(key==="ranking"){const list=$("allStudentsAccordion");if(list)list.open=true}
   if(key==="challenges"&&results&&!results.classList.contains("hidden"))results.scrollIntoView({block:"nearest"});
   if(key==="tests")loadAdminTestLists();
@@ -949,6 +959,7 @@ function setupAdminWorkspace(){
  const quickResults=$("adminQuickStudentResults");quickResults?.addEventListener("click",e=>{const open=e.target.closest("[data-quick-open-student]");if(open){runQuick(open.dataset.quickOpenStudent);return}if(e.target.closest("[data-set-total],[data-add-points]"))$("studentManagementResults").onclick(e)});
  const copyStatus=()=>{const w=$("weeklyStatus"),m=$("monthlyStatus");$("adminHomeWeeklyStatus").textContent=w?.textContent||"غير متاح";$("adminHomeMonthlyStatus").textContent=m?.textContent||"غير متاح"};
  const observer=new MutationObserver(copyStatus);["weeklyStatus","monthlyStatus"].forEach(id=>{const el=$(id);if(el)observer.observe(el,{childList:true,subtree:true,characterData:true})});copyStatus();
+ bindAdminHonorBoards();
  root._adminWorkspaceActivate=activate;activate("home");
 }
 $("adminHomeBtn").onclick=()=>{const admin=$("adminView");if(admin.dataset.workspaceReady!=="true")setupAdminWorkspace();if(admin.dataset.activeAdminPage==="home"){returnToPublicHome();return}admin._adminWorkspaceActivate?.("home")};
