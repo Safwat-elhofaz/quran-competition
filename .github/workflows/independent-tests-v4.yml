@@ -4,6 +4,7 @@ on:
     branches:
       - feature/independent-tests-v4-integration
       - fix/independent-v4-full-site-integration
+      - main
   pull_request:
     branches:
       - main
