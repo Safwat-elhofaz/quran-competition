@@ -10,7 +10,7 @@ test("offline Mushaf pack uses the PDF-backed KFGQPC source and diagnostic rende
   assert.match(workflow, /pdftoppm -f 1 -l 1/);
   assert.match(workflow, /timeout 120s pdftoppm/);
   assert.match(workflow, /PAGE_RENDER_FAILED=/);
-  assert.match(workflow, /xargs -P 4 -I PAGE/);
+  assert.match(workflow, /xargs -P 2 -I PAGE/);\n  assert.doesNotMatch(workflow, /trap /);
   assert.match(workflow, /page=\$\(printf "%03d" PAGE\)/);
   assert.doesNotMatch(workflow, /printf "%03d" "\$1"/);
   assert.match(workflow, /PAGE_RENDER_OK=/);
