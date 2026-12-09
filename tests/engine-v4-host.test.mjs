@@ -82,3 +82,8 @@ test("resuming a draft warns when its audio attachment exists only on another de
   assert.match(host, /ملف التسجيل الصوتي غير موجود على هذا الجهاز/);
   assert.match(host, /أعد إرفاقه قبل إنهاء الاختبار/);
 });
+
+test("offline Mushaf import UI retains KFGQPC attribution", () => {
+  assert.match(host, /مجمع الملك فهد لطباعة المصحف الشريف/);
+  assert.match(host, /dm\.qurancomplex\.gov\.sa/);
+});
