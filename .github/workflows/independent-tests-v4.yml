@@ -32,28 +32,29 @@ jobs:
           export MUSHAF_SOURCE="/tmp/mushaf-source/quran-pages"
           export MUSHAF_OUTPUT="dist/safwa-mushaf/pages"
           seq 1 604 | xargs -P 4 -I '{}' bash -c '
-            set -euo pipefail
+            set -Eeuo pipefail
             page=$(printf "%03d" "$1")
+            trap '''status=$?; echo "PAGE_RENDER_FAILED=$page exit=$status"; exit "$status"''' ERR
             src="$MUSHAF_SOURCE/${page}___Hafs39__DM.ai"
-            prefix="/tmp/mushaf-page-${page}-$"
+            prefix="/tmp/mushaf-page-${page}-render"
             png="${prefix}.png"
             flat="${prefix}-white.png"
             out="$MUSHAF_OUTPUT/${page}.webp"
-            echo "Rendering PDF-backed Mushaf page $page"
+            echo "Rendering page $page"
             test -s "$src"
-            timeout 60s pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 -singlefile "$src" "$prefix"
+            timeout 120s pdftoppm -f 1 -l 1 -png -scale-to-x 1400 -scale-to-y -1 -singlefile "$src" "$prefix"
             test -s "$png"
-            # Flatten transparent page backgrounds onto white for consistent Android rendering.
             magick "$png" -background white -alpha remove -alpha off -depth 8 "$flat"
             test -s "$flat"
-            cwebp -quiet -q 95 -m 6 "$flat" -o "$out"
+            cwebp -q 95 -m 6 "$flat" -o "$out"
             test -s "$out"
-            channels=$(identify -format "%[channels]" "$out")
-            [[ "$channels" == "srgb" ]]
+            opaque=$(identify -format "%[opaque]" "$out")
+            [[ "$opaque" == "true" ]]
             rm -f "$png" "$flat"
-            echo "Finished Mushaf page $page"
+            echo "PAGE_RENDER_OK=$page"
           ' _ '{}'
           test "$(find dist/safwa-mushaf/pages -maxdepth 1 -type f -name '[0-9][0-9][0-9].webp' | wc -l)" -eq 604
+          for page in $(seq -w 1 604); do test -s "dist/safwa-mushaf/pages/${page}.webp"; done
           (cd dist/safwa-mushaf/pages && sha256sum *.webp > SHA256SUMS.txt)
           cat > dist/safwa-mushaf/NOTICE.txt <<'EOF'
           Copyright © King Fahd Glorious Quran Printing Complex (KFGQPC), Al-Madinah Al-Munawwarah.
