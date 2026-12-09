@@ -130,7 +130,7 @@
     const latest = await db.from(TABLE).select("*").eq("id", id).maybeSingle();
     if (latest.error) throw latest.error;
     if (latest.data?.status === "completed") return latest.data;
-    fail("لم تُحفظ النتيجة النهائية؛ السجل ما زال مسودة. أعد المحاولة من نفس الاختبار.");
+    fail("لم تُحفظ النتيجة النهائية؛ السجل ما زال مسودة. لم نحذف نسخة المسودة المحلية. أعد المحاولة من نفس الاختبار.");
   }
 
   async function cancelDraft(db, id) {
