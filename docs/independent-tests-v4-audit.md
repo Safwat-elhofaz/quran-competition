@@ -156,3 +156,6 @@ These are candidates, not approved production assets. Before packaging, compare 
 - GitHub Actions run 48343866377 completed successfully with all 28 Node tests passing, including syntax compilation of the host shell and injected script plus checks for local-only exam behavior. This is still static/contract testing, not a live browser or Supabase test.
 - The host and admin script cache versions were bumped after the local-library changes. Changes remain on the feature branch only; no merge, deploy, or live migration.
 
+
+- The V4 library screen now reports local image, verse-text, and ayah-line-map counts against 604 pages and warns the supervisor when image or text coverage is incomplete. It only shows the “library complete” message after all 604 images and all 604 page-text records are present on that device.
+- Text and line-map records are written to IndexedDB during pre-exam preparation, avoiding reliance on localStorage capacity for the complete text corpus. The existing image store remains the source for page scans.
