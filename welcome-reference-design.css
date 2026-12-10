@@ -1,0 +1,122 @@
+/* Welcome landing page — faithful adaptation of the supplied reference artwork */
+body.welcome-active{background:#d6aa54!important;color:#f8edca!important}
+body.welcome-active .welcome-screen{
+ position:relative;isolation:isolate;display:grid;place-items:center;
+ width:100%;min-height:100svh;overflow:hidden;padding:3.1vh 3vw;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(255,238,177,.72),transparent 38%),
+  repeating-linear-gradient(112deg,rgba(255,255,255,.08) 0 2px,rgba(105,67,22,.08) 3px 5px,transparent 7px 13px),
+  linear-gradient(115deg,#a96f2e 0%,#f5d17b 18%,#b77c35 35%,#f6d98f 55%,#9f692c 76%,#e7bd69 100%);
+}
+body.welcome-active .welcome-screen:before{
+ content:"";position:absolute;z-index:-2;inset:2.9%;border:0;
+ background:
+  radial-gradient(ellipse at 50% 42%,rgba(0,93,145,.45),transparent 53%),
+  linear-gradient(110deg,#06215e 0%,#06436d 48%,#06265f 100%);
+ box-shadow:0 0 0 1px rgba(255,231,164,.4),0 12px 38px rgba(24,15,4,.32);
+}
+body.welcome-active .welcome-screen:after{
+ content:"";position:absolute;z-index:-1;inset:2.9%;pointer-events:none;
+ border:2px solid #d7ad56;
+ box-shadow:inset 0 0 0 1px rgba(255,230,160,.18);
+}
+body.welcome-active .welcome-pattern{
+ inset:2.9%;opacity:.34;animation:none;mask-image:none;
+ background-image:
+  repeating-radial-gradient(ellipse at 83% 56%,transparent 0 22px,rgba(220,190,111,.52) 23px 24px,transparent 25px 34px),
+  repeating-radial-gradient(ellipse at 8% 100%,transparent 0 25px,rgba(220,190,111,.34) 26px 27px,transparent 28px 38px);
+}
+body.welcome-active .welcome-orbit{display:none}
+body.welcome-active .welcome-inner{
+ width:min(100%,900px);min-height:88vh;display:flex;flex-direction:column;align-items:center;
+ justify-content:flex-start;text-align:center;padding:5vh 18px 2vh;animation:none;
+}
+body.welcome-active .welcome-brand{
+ width:min(82%,830px);min-height:190px;display:flex;flex-direction:row;flex-wrap:nowrap;
+ justify-content:center;align-items:center;gap:18px;margin:0 auto;
+ padding:18px 24px;border:2px solid rgba(193,199,212,.48);border-radius:32px;
+ background:rgba(4,34,83,.22);box-shadow:inset 0 0 24px rgba(255,255,255,.025);
+}
+body.welcome-active .welcome-logo{width:clamp(130px,17vw,205px);height:clamp(130px,17vw,205px);object-fit:contain;margin:0;filter:drop-shadow(0 5px 10px rgba(0,0,0,.28))}
+body.welcome-active .welcome-brand-name{
+ display:block;font-family:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+ font-size:clamp(35px,5.3vw,62px);font-weight:700;letter-spacing:0;color:#f1dda0;line-height:1.5;white-space:nowrap;
+}
+body.welcome-active .welcome-brand-line{display:none}
+body.welcome-active .welcome-brand-sub{
+ display:block;max-width:100%;font-family:"Amiri","Noto Naskh Arabic",serif;
+ color:#fff7df;font-size:clamp(20px,3vw,34px);font-weight:500;letter-spacing:0;white-space:nowrap;
+}
+body.welcome-active .welcome-kicker,
+body.welcome-active .welcome-inner h1,
+body.welcome-active .welcome-lead{display:none!important}
+body.welcome-active .welcome-description{
+ max-width:900px;margin:5vh auto 0;color:#f2e4b9;
+ font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(25px,4.1vw,43px);
+ font-weight:500;line-height:2.05;text-align:center;text-wrap:balance;
+}
+body.welcome-active .welcome-actions{
+ width:min(100%,480px);display:flex;flex-direction:column;align-items:stretch;gap:38px;
+ margin:6vh auto 0;
+}
+body.welcome-active .welcome-primary,
+body.welcome-active .welcome-secondary{
+ width:100%;min-height:96px;padding:12px 24px;border-radius:30px;
+ font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(25px,3.4vw,37px);
+ font-weight:700;line-height:1.5;justify-content:center;
+}
+body.welcome-active .welcome-primary{
+ border:3px solid #092b68;color:#092b68;
+ background:linear-gradient(115deg,#f7e7b9 0%,#fff9e9 48%,#e8d39c 100%);
+ box-shadow:0 8px 0 #071c48,0 13px 18px rgba(0,0,0,.35);
+}
+body.welcome-active .welcome-primary span{display:none}
+body.welcome-active .welcome-secondary{
+ border:3px solid #f1d99a;color:#f5e4b4;
+ background:linear-gradient(110deg,#073c91,#0758a8 52%,#07377f);
+ box-shadow:0 4px 0 rgba(4,18,51,.5),0 10px 18px rgba(0,0,0,.22);
+}
+body.welcome-active .welcome-values{
+ display:flex;align-items:center;justify-content:center;gap:clamp(24px,7vw,80px);
+ width:100%;margin:auto auto 0;padding:0 0 1vh;color:#fff0c6;
+ font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(27px,4vw,43px);font-weight:500;
+}
+body.welcome-active .welcome-values i{
+ color:#ffdc82;font-size:clamp(34px,5vw,55px);font-style:normal;
+ text-shadow:0 0 12px #fff2b0,0 0 28px #f8d46b;
+}
+body.welcome-active .welcome-bottom-mark{display:none}
+body.welcome-active .welcome-info{
+ width:min(100%,900px);padding:5vh 22px;color:#fff0ca;
+}
+body.welcome-active .welcome-info-back{border-color:#d8b96f;color:#f5e6c4}
+body.welcome-active .welcome-info h2{color:#fff2cc}
+body.welcome-active .welcome-info-lead,
+body.welcome-active .welcome-programs small{color:#e6dfd0}
+body.welcome-active .welcome-programs article{background:rgba(3,30,75,.48);border-color:rgba(226,194,123,.4)}
+body.welcome-active .welcome-programs b{color:#fff0c9}
+body.welcome-active .welcome-info-footer{color:#f4dfaa}
+@media(max-width:650px){
+ body.welcome-active .welcome-screen{padding:18px 12px}
+ body.welcome-active .welcome-screen:before,body.welcome-active .welcome-screen:after{inset:12px}
+ body.welcome-active .welcome-inner{min-height:calc(100svh - 36px);padding:5vh 5px 2vh}
+ body.welcome-active .welcome-brand{width:94%;min-height:132px;gap:7px;padding:10px 8px;border-radius:20px}
+ body.welcome-active .welcome-logo{width:clamp(90px,25vw,125px);height:clamp(90px,25vw,125px)}
+ body.welcome-active .welcome-brand-name{font-size:clamp(23px,6vw,34px)}
+ body.welcome-active .welcome-brand-sub{font-size:clamp(14px,3.7vw,20px)}
+ body.welcome-active .welcome-description{margin-top:5vh;font-size:clamp(20px,5.4vw,27px);line-height:2}
+ body.welcome-active .welcome-actions{width:min(88%,390px);gap:24px;margin-top:6vh}
+ body.welcome-active .welcome-primary,body.welcome-active .welcome-secondary{min-height:72px;border-radius:23px;font-size:clamp(21px,5.5vw,28px);padding:9px 12px}
+ body.welcome-active .welcome-values{gap:clamp(12px,4vw,28px);font-size:clamp(20px,5.3vw,27px);padding-bottom:2vh}
+ body.welcome-active .welcome-values i{font-size:30px}
+ body.welcome-active .welcome-programs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:760px) and (min-width:651px){
+ body.welcome-active .welcome-inner{padding-top:2vh}
+ body.welcome-active .welcome-brand{min-height:145px}
+ body.welcome-active .welcome-logo{width:140px;height:140px}
+ body.welcome-active .welcome-description{margin-top:3vh;font-size:clamp(22px,3vw,34px)}
+ body.welcome-active .welcome-actions{margin-top:3vh;gap:20px}
+ body.welcome-active .welcome-primary,body.welcome-active .welcome-secondary{min-height:70px}
+}
+@media(prefers-reduced-motion:reduce){body.welcome-active .welcome-inner{animation:none}}
