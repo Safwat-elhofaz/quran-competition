@@ -21,3 +21,11 @@
 
 /* Inline SVG is used so html2canvas paints the mark reliably. */
 .honor-board-poster .honor-poster-logo-wrap svg{width:104px!important;height:104px!important;display:block!important;overflow:visible!important;}
+
+/* Slightly larger student names on downloadable honor boards */
+.honor-board-poster .honor-poster-podium b{
+ font-size:26px!important;line-height:1.45!important;
+}
+.honor-board-poster .honor-poster-row b{
+ font-size:23px!important;line-height:1.4!important;
+}
