@@ -120,3 +120,82 @@ body.welcome-active .welcome-info-footer{color:#f4dfaa}
  body.welcome-active .welcome-primary,body.welcome-active .welcome-secondary{min-height:70px}
 }
 @media(prefers-reduced-motion:reduce){body.welcome-active .welcome-inner{animation:none}}
+
+/* Mobile-first corrections: keep the complete composition visible and allow safe scrolling on short screens */
+@media(max-width:650px){
+ body.welcome-active .welcome-screen{
+  display:block;box-sizing:border-box;width:100%;min-height:100svh;height:auto;
+  padding:16px 10px 18px;overflow-x:hidden;overflow-y:auto;
+ }
+ body.welcome-active .welcome-screen:before,
+ body.welcome-active .welcome-screen:after{inset:10px}
+ body.welcome-active .welcome-inner{
+  box-sizing:border-box;width:100%;min-height:calc(100svh - 32px);height:auto;
+  padding:24px 12px 18px;display:flex;flex-direction:column;align-items:center;
+  justify-content:flex-start;gap:0;
+ }
+ body.welcome-active .welcome-brand{
+  box-sizing:border-box;width:100%;min-height:0;height:auto;
+  display:grid;grid-template-columns:clamp(82px,25vw,112px) minmax(0,1fr);
+  grid-template-rows:auto auto;align-items:center;justify-items:center;
+  column-gap:8px;row-gap:0;padding:10px 9px;
+  border-radius:19px;
+ }
+ body.welcome-active .welcome-logo{
+  grid-column:1;grid-row:1 / span 2;
+  width:clamp(78px,23vw,108px);height:clamp(78px,23vw,108px);
+  max-width:100%;object-fit:contain;
+ }
+ body.welcome-active .welcome-brand-name{
+  grid-column:2;grid-row:1;align-self:end;
+  width:100%;white-space:normal;text-align:center;
+  font-size:clamp(22px,6.2vw,29px);line-height:1.35;
+ }
+ body.welcome-active .welcome-brand-sub{
+  grid-column:2;grid-row:2;align-self:start;
+  width:100%;white-space:normal;text-align:center;
+  font-size:clamp(14px,3.8vw,18px);line-height:1.55;
+ }
+ body.welcome-active .welcome-description{
+  box-sizing:border-box;width:100%;max-width:520px;
+  margin:clamp(24px,5vh,42px) auto 0;padding:0 5px;
+  font-size:clamp(20px,5.3vw,25px);line-height:1.9;
+  text-align:center;text-wrap:pretty;
+ }
+ body.welcome-active .welcome-actions{
+  box-sizing:border-box;width:min(88%,360px);gap:18px;
+  margin:clamp(28px,5vh,42px) auto 0;
+ }
+ body.welcome-active .welcome-primary,
+ body.welcome-active .welcome-secondary{
+  box-sizing:border-box;width:100%;min-height:64px;height:auto;
+  padding:10px 12px;border-radius:21px;
+  font-size:clamp(20px,5.4vw,26px);line-height:1.4;
+  white-space:normal;
+ }
+ body.welcome-active .welcome-values{
+  box-sizing:border-box;width:100%;margin:clamp(34px,7vh,60px) auto 0;
+  padding:0 0 4px;gap:clamp(12px,4vw,26px);
+  flex-wrap:nowrap;justify-content:center;
+  font-size:clamp(20px,5.1vw,25px);line-height:1.4;
+ }
+ body.welcome-active .welcome-values span{white-space:nowrap}
+ body.welcome-active .welcome-values i{font-size:28px;flex:0 0 auto}
+}
+@media(max-width:370px){
+ body.welcome-active .welcome-inner{padding-inline:7px}
+ body.welcome-active .welcome-brand{grid-template-columns:76px minmax(0,1fr);column-gap:4px;padding:8px 5px}
+ body.welcome-active .welcome-logo{width:74px;height:74px}
+ body.welcome-active .welcome-brand-name{font-size:21px}
+ body.welcome-active .welcome-brand-sub{font-size:13px}
+ body.welcome-active .welcome-description{font-size:19px;line-height:1.85}
+ body.welcome-active .welcome-values{font-size:18px;gap:9px}
+ body.welcome-active .welcome-values i{font-size:24px}
+}
+@media(max-height:700px) and (max-width:650px){
+ body.welcome-active .welcome-inner{min-height:0;padding-top:16px}
+ body.welcome-active .welcome-description{margin-top:20px}
+ body.welcome-active .welcome-actions{margin-top:22px;gap:14px}
+ body.welcome-active .welcome-primary,body.welcome-active .welcome-secondary{min-height:58px}
+ body.welcome-active .welcome-values{margin-top:26px}
+}
