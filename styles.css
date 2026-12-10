@@ -4569,3 +4569,17 @@ body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-rank.rank-3{
 .honor-poster-footer span{font-family:"Tajawal","Noto Sans Arabic",sans-serif;font-size:27px;line-height:1.4}
 .honor-poster-footer small{font-family:"Tajawal","Noto Sans Arabic",sans-serif;font-size:19px;line-height:1.5}
 .honor-poster-ornament{letter-spacing:0}
+
+
+/* Honor board poster: final contrast and podium card layout */
+.honor-board-poster .honor-poster-frame > h1{color:#f2d99a!important;-webkit-text-fill-color:#f2d99a!important;text-shadow:0 2px 10px rgba(0,0,0,.22);letter-spacing:0!important}
+.honor-board-poster .honor-poster-logo-wrap{display:grid!important;place-items:center!important;width:124px!important;height:124px!important;min-width:124px!important;flex:0 0 124px!important;padding:10px!important;overflow:hidden!important;border:2px solid #d7b66f!important;border-radius:50%!important;background:#fff8e8!important}
+.honor-board-poster .honor-poster-logo-wrap img{display:block!important;width:100px!important;height:100px!important;max-width:100%!important;object-fit:contain!important;opacity:1!important;visibility:visible!important}
+.honor-board-poster .honor-poster-header > div > span{display:block;color:#f2d99a!important;font-size:42px!important;line-height:1.25!important}
+.honor-board-poster .honor-poster-podium{grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:16px!important}
+.honor-board-poster .honor-poster-podium article,.honor-board-poster .honor-poster-podium .rank-1{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:13px!important;width:100%!important;min-width:0!important;height:230px!important;min-height:230px!important;padding:18px 12px 16px!important;overflow:hidden!important;text-align:center!important}
+.honor-board-poster .honor-poster-card-rank{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-height:62px!important;flex:0 0 62px!important}
+.honor-board-poster .honor-poster-card-rank .honor-poster-medal{display:block!important;font-size:30px!important;line-height:1!important}
+.honor-board-poster .honor-poster-card-rank small{display:block!important;font-family:"Tajawal","Noto Sans Arabic",sans-serif!important;font-size:19px!important;line-height:1.35!important;font-weight:900!important;white-space:nowrap!important;letter-spacing:0!important}
+.honor-board-poster .honor-poster-podium article > b{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:40px!important;margin:0!important;padding:0 2px!important;color:#fffdf5!important;font-family:"Tajawal","Noto Sans Arabic",sans-serif!important;font-size:23px!important;font-weight:900!important;line-height:1.5!important;text-align:center!important;white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;letter-spacing:0!important}
+.honor-board-poster .honor-poster-podium article > strong{display:block!important;margin-top:auto!important;padding-top:8px!important;color:#f2d99a!important;font-family:"Tajawal","Noto Sans Arabic",sans-serif!important;font-size:21px!important;line-height:1.4!important;font-weight:900!important;white-space:nowrap!important}
