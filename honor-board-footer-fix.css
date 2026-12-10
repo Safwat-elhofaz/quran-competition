@@ -18,3 +18,6 @@
 }
 .honor-board-poster .honor-poster-logo-wrap{background:#fff9eb!important;border-color:#d7b66f!important}
 .honor-board-poster .honor-poster-logo-wrap img{width:104px!important;height:104px!important;object-fit:contain!important;display:block!important}
+
+/* Inline SVG is used so html2canvas paints the mark reliably. */
+.honor-board-poster .honor-poster-logo-wrap svg{width:104px!important;height:104px!important;display:block!important;overflow:visible!important;}
