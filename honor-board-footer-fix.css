@@ -2,8 +2,8 @@
 .honor-board-poster .honor-poster-footer{
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
  gap:8px!important;margin:34px auto 0!important;padding:22px 18px 18px!important;
- width:min(760px,100%)!important;min-height:116px!important;border:1px solid rgba(215,182,111,.8)!important;
- border-radius:18px!important;background:linear-gradient(135deg,#fff9eb 0%,#f2e8d2 100%)!important;
+ width:min(760px,100%)!important;min-height:116px!important;border:1px solid #f5d889!important;
+ border-radius:18px!important;background:linear-gradient(115deg,#9c7025 0%,#e2bd62 16%,#ffedaa 32%,#c99a3e 49%,#f8df8c 66%,#b9852f 84%,#f3d77f 100%)!important;
  box-shadow:0 8px 24px rgba(0,0,0,.18)!important;text-align:center!important;
 }
 .honor-board-poster .honor-poster-footer span{
@@ -12,7 +12,7 @@
  font-weight:900!important;line-height:1.4!important;letter-spacing:0!important;
 }
 .honor-board-poster .honor-poster-footer small{
- display:block!important;color:#8a6425!important;-webkit-text-fill-color:#8a6425!important;
+ display:block!important;color:#172b45!important;-webkit-text-fill-color:#172b45!important;
  font-family:"Tajawal","Noto Sans Arabic",sans-serif!important;font-size:27px!important;
  font-weight:900!important;line-height:1.5!important;letter-spacing:0!important;opacity:1!important;
 }
