@@ -990,18 +990,24 @@ $("studentsCountButton").onclick=()=>{const list=$("allStudentsAccordion"),butto
 $("allStudentsAccordion").addEventListener("toggle",()=> $("studentsCountButton").setAttribute("aria-expanded",String($("allStudentsAccordion").open)));
 async function loadDashboard(){
   try{
-    const [s,a,c,w,t,adminProfiles]=await Promise.all([
+    const [s,a,c,w,adminProfiles]=await Promise.all([
       db.from("students").select("id,student_code,full_name,is_active,group_level,created_at").order("full_name"),
       db.from("admin_profiles").select("user_id",{count:"exact",head:true}).eq("is_active",true),
       activeMonthly(),activeWeekly(),
-      db.from("student_lifetime_totals").select("student_id,full_name,student_code,is_active,total_points"),
       db.from("admin_profiles").select("user_id,display_name").eq("is_active",true)
     ]);
-    if(s.error)throw s.error;if(a.error)throw a.error;if(t.error)throw t.error;if(adminProfiles.error)throw adminProfiles.error;
-    const ranked=[...(t.data||[])].sort((x,y)=>y.total_points-x.total_points||x.full_name.localeCompare(y.full_name,"ar"));
-    dashboardStudents=s.data||[];renderIndependentStudentSearch();dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
+    if(s.error)throw s.error;if(a.error)throw a.error;if(adminProfiles.error)throw adminProfiles.error;
+    const challengeTotals=c?await db.from("student_monthly_totals").select("student_id,total_points,is_active").eq("competition_id",c.id).eq("is_active",true):{data:[],error:null};
+    if(challengeTotals.error)throw challengeTotals.error;
+    const pointsByStudent=new Map((challengeTotals.data||[]).map(x=>[x.student_id,Number(x.total_points)||0]));
+    const students=s.data||[];
+    const ranked=students.filter(x=>x.is_active!==false).map(x=>({
+      student_id:x.id,full_name:x.full_name,student_code:x.student_code,is_active:true,
+      total_points:pointsByStudent.get(x.id)||0
+    })).sort((x,y)=>y.total_points-x.total_points||x.full_name.localeCompare(y.full_name,"ar"));
+    dashboardStudents=students;renderIndependentStudentSearch();dashboardRanked=ranked;dashboardAdminProfiles=adminProfiles.data||[];
     const sum=ranked.reduce((n,x)=>n+x.total_points,0);
-    $("studentsCount").textContent=s.data.length;$("adminsCount").textContent=a.count??0;$("pointsCount").textContent=sum;
+    $("studentsCount").textContent=students.filter(x=>x.is_active!==false).length;$("adminsCount").textContent=a.count??0;$("pointsCount").textContent=sum;
     const rankById=new Map();let currentRank=0,previousPoints=null;
     ranked.forEach((x,i)=>{if(i===0||x.total_points!==previousPoints)currentRank=i+1;rankById.set(x.student_id,currentRank);previousPoints=x.total_points});
     dashboardRankById=rankById;
@@ -1009,8 +1015,8 @@ async function loadDashboard(){
     renderStudentManagement();
     renderAchievementAwardSearch();
     if(selectedAdminStudentId)loadAdminStudentProfile(selectedAdminStudentId);
-    await loadManualAdjustmentHistory(s.data,adminProfiles.data||[]);
-     await loadAchievementCardAdminHistory(adminProfiles.data||[]);
+    await loadManualAdjustmentHistory(students,adminProfiles.data||[]);
+    await loadAchievementCardAdminHistory(adminProfiles.data||[]);
     renderPeriodControls(c,w);await loadHistory(c);await loadAssistantManagement(c)
   }catch(e){msg("studentManagementMessage","تعذر تحميل البيانات: "+e.message,true)}
 }
@@ -1500,16 +1506,15 @@ async function previewMonthlyAwards(competitionId=null){
    if(selected.error)throw selected.error;competition=selected.data;
   }
   if(!competition)throw Error("لم يتم العثور على بيانات التحدي المحدد.");
-  const [monthlyResult,studentsResult,lifetimeResult,existingResult]=await Promise.all([
-   db.from("student_monthly_totals").select("student_id,full_name,student_code,is_active,total_points").eq("competition_id",competition.id),
-   db.from("students").select("id,group_level,full_name,student_code,is_active").eq("is_active",true),
-   db.from("student_lifetime_totals").select("student_id,total_points").eq("is_active",true),
-   db.from("achievement_awards").select("student_id,student_name,student_code,achievement_key,medal_tier,target_group_at_award,points_at_award,status,rank_at_award").eq("competition_id",competition.id)
-  ]);
-  if(monthlyResult.error)throw monthlyResult.error;if(studentsResult.error)throw studentsResult.error;if(lifetimeResult.error)throw lifetimeResult.error;if(existingResult.error)throw existingResult.error;
-  const students=new Map((studentsResult.data||[]).map(s=>[s.id,s]));
-  const life=new Map((lifetimeResult.data||[]).map(s=>[s.student_id,Number(s.total_points)||0]));
-  const existingAwards=existingResult.data||[];
+  const [monthlyResult,studentsResult,existingResult]=await Promise.all([
+    db.from("student_monthly_totals").select("student_id,full_name,student_code,is_active,total_points").eq("competition_id",competition.id),
+    db.from("students").select("id,group_level,full_name,student_code,is_active").eq("is_active",true),
+    db.from("achievement_awards").select("student_id,student_name,student_code,achievement_key,medal_tier,target_group_at_award,points_at_award,status,rank_at_award").eq("competition_id",competition.id)
+   ]);
+   if(monthlyResult.error)throw monthlyResult.error;if(studentsResult.error)throw studentsResult.error;if(existingResult.error)throw existingResult.error;
+   const students=new Map((studentsResult.data||[]).map(s=>[s.id,s]));
+   const challengePoints=new Map((monthlyResult.data||[]).filter(x=>x.is_active).map(x=>[x.student_id,Number(x.total_points)||0]));
+   const existingAwards=existingResult.data||[];
   const isGroupSpecificKey=key=>["target_reached","target_exceeded","target_group_leader","higher_group_leader"].includes(key);
   const keyOf=(studentId,key,target)=>studentId+"|"+key+"|"+(isGroupSpecificKey(key)?(target||""):"");
   const existingMap=new Map(existingAwards.map(a=>[keyOf(a.student_id,a.achievement_key,a.target_group_at_award),a]));
@@ -1536,26 +1541,26 @@ async function previewMonthlyAwards(competitionId=null){
    groupRows.filter(x=>(Number(x.total_points)||0)===top).forEach(x=>addPreview({student:x.student,rank:1,key:"target_group_leader",tier:"وسام التفوق",points:Number(x.total_points)||0,target_group_at_award:x.student.group_level}));
   });
   const levelGroups=new Map();
-  (studentsResult.data||[]).forEach(student=>{
-   const lp=life.get(student.id)||0,lr=currentLevelOrder(lp);
-   if(lr>0){if(!levelGroups.has(lr))levelGroups.set(lr,[]);levelGroups.get(lr).push({student,lifetimePoints:lp,levelRank:lr})}
-  });
-  levelGroups.forEach(groupRows=>{
-   const top=Math.max(...groupRows.map(x=>x.lifetimePoints));
-   groupRows.filter(x=>x.lifetimePoints===top&&x.levelRank>targetGroupOrder(x.student.group_level))
-    .forEach(x=>addPreview({student:x.student,rank:1,key:"higher_group_leader",tier:"وسام التميز",points:x.lifetimePoints,target_group_at_award:x.student.group_level}));
-  });
-  (studentsResult.data||[]).forEach(student=>{
-   const lp=life.get(student.id)||0,tr=targetGroupOrder(student.group_level),lr=currentLevelOrder(lp);
-   if(tr>6)return;
-   if(lr>=tr&&!previewKeys.has(keyOf(student.id,"target_reached",student.group_level))){
-    addPreview({student,rank:null,key:"target_reached",tier:"وسام الاستحقاق",points:lp,target_group_at_award:student.group_level});
-   }
-   if(lr>tr&&!previewKeys.has(keyOf(student.id,"target_exceeded",student.group_level))){
-    addPreview({student,rank:null,key:"target_exceeded",tier:"وسام التقدير",points:lp,target_group_at_award:student.group_level});
-   }
-  });
-  existingAwards.forEach(a=>{
+   (studentsResult.data||[]).forEach(student=>{
+    const points=challengePoints.get(student.id)||0,lr=currentLevelOrder(points);
+    if(lr>0){if(!levelGroups.has(lr))levelGroups.set(lr,[]);levelGroups.get(lr).push({student,challengePoints:points,levelRank:lr})}
+   });
+   levelGroups.forEach(groupRows=>{
+    const top=Math.max(...groupRows.map(x=>x.challengePoints));
+    groupRows.filter(x=>x.challengePoints===top&&x.levelRank>targetGroupOrder(x.student.group_level))
+     .forEach(x=>addPreview({student:x.student,rank:1,key:"higher_group_leader",tier:"وسام التميز",points:x.challengePoints,target_group_at_award:x.student.group_level}));
+   });
+   (studentsResult.data||[]).forEach(student=>{
+    const points=challengePoints.get(student.id)||0,tr=targetGroupOrder(student.group_level),lr=currentLevelOrder(points);
+    if(tr>6)return;
+    if(lr>=tr&&!previewKeys.has(keyOf(student.id,"target_reached",student.group_level))){
+     addPreview({student,rank:null,key:"target_reached",tier:"وسام الاستحقاق",points,target_group_at_award:student.group_level});
+    }
+    if(lr>tr&&!previewKeys.has(keyOf(student.id,"target_exceeded",student.group_level))){
+     addPreview({student,rank:null,key:"target_exceeded",tier:"وسام التقدير",points,target_group_at_award:student.group_level});
+    }
+   });
+   existingAwards.forEach(a=>{
    const key=keyOf(a.student_id,a.achievement_key,a.target_group_at_award);
    if(previewKeys.has(key))return;
    const student=students.get(a.student_id)||{id:a.student_id,full_name:a.student_name,student_code:a.student_code,group_level:a.target_group_at_award};
