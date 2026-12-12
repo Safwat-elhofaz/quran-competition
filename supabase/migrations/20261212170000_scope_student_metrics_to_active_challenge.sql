@@ -28,13 +28,13 @@ $new_totals$;
   monthly_active as (select id,title,month_start from public.competitions where status='active' order by month_start desc,created_at desc limit 1),
 $old_monthly$;
   v_old_weekly constant text := $old_weekly$
-  weekly_active as (
+  ), weekly_active as (
     select id,title,week_number,week_start,week_end,competition_id
     from public.weekly_challenges where status='active' order by created_at desc limit 1
   ),
 $old_weekly$;
   v_new_weekly constant text := $new_weekly$
-  weekly_active as (
+  ), weekly_active as (
     select w.id,w.title,w.week_number,w.week_start,w.week_end,w.competition_id
     from public.weekly_challenges w
     join monthly_active ma on ma.id=w.competition_id
