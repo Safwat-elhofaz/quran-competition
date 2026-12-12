@@ -595,3 +595,30 @@ body:not(.dark):has(#homeView:not(.hidden)) footer .social-link svg{width:100%;h
   body:not(.dark):has(#homeView:not(.hidden)) #homeView footer .social-links{gap:24px}
   body:not(.dark):has(#homeView:not(.hidden)) footer .social-link{width:48px;height:48px}
 }
+
+
+/* Keep both archive labels visible, side by side as in the reference. */
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading>div{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-around;
+  gap:18px;
+  width:100%;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading .eyebrow,
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading h2{
+  display:block;
+  margin:0;
+  color:#f1d99b;
+  font-size:clamp(12px,1.8vw,17px);
+  font-weight:800;
+  text-align:center;
+  white-space:nowrap;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading .muted-note{display:none}
+@media(max-width:760px){
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading>div{gap:10px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading .eyebrow,
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading h2{font-size:11px}
+}
