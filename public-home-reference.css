@@ -260,3 +260,338 @@ body:not(.dark):has(#homeView:not(.hidden)) footer small{color:#e6d9ad}
   body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table td{padding:6px 5px}
   body:not(.dark):has(#homeView:not(.hidden)) footer{margin:0 10px 12px;padding:15px 10px}
 }
+
+
+/* Detailed geometry pass: reproduce the supplied mobile reference composition.
+   Public home + normal theme only. Keep all interactive markup and data intact. */
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .content.leaderboard-section{
+  padding:0 16px 18px;
+  overflow:hidden;
+  border:2px solid #e5ce8c;
+  border-radius:22px;
+  background:linear-gradient(115deg,#082d70 0%,#06447d 52%,#08245f 100%);
+  box-shadow:7px 10px 0 #020b2c,0 16px 24px #0005,inset 0 1px #ffffff28;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading{
+  display:block;
+  margin:0 -16px 16px;
+  padding:0 0 12px;
+  text-align:right;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading>div{
+  display:block;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading .eyebrow{
+  display:block;
+  margin:0 0 12px;
+  padding:12px 10px;
+  border:2px solid #e6d18f;
+  border-radius:20px 20px 14px 14px;
+  background:linear-gradient(180deg,#fff4cb 0%,#e1cf91 48%,#947336 100%);
+  color:#07418b;
+  text-align:center;
+  font-size:clamp(19px,3.3vw,27px);
+  line-height:1.25;
+  font-weight:900;
+  letter-spacing:0;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading h2{
+  margin:0 14px 2px;
+  color:#f4e6bd;
+  text-align:right;
+  font-size:clamp(16px,2.5vw,22px);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading .muted-note,
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading .leaderboard-updated-at{
+  margin:2px 14px;
+  color:#e7eaf2;
+  text-align:right;
+  font-size:11px;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:18px;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card{
+  min-width:0;
+  padding:0 0 12px;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  min-height:66px;
+  margin:0 0 12px;
+  padding:8px 14px;
+  border:2px solid #e8d394;
+  border-radius:20px;
+  background:linear-gradient(110deg,#073b9a 0%,#0863ae 52%,#07358a 100%);
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head>div{
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head h3{
+  margin:0 0 3px;
+  color:#fff4d2;
+  font-size:clamp(16px,2.5vw,22px);
+  font-weight:900;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head p{
+  margin:0;
+  color:#fff0c7;
+  font-size:clamp(10px,1.6vw,14px);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-top10{
+  position:absolute;
+  left:12px;
+  bottom:8px;
+  border:0;
+  background:transparent;
+  color:#fff;
+  font-size:clamp(11px,1.8vw,16px);
+  letter-spacing:0;
+  padding:2px 4px;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-select-label{
+  margin:8px 10px 5px;
+  color:#fff0c7;
+  text-align:right;
+  font-size:14px;
+  font-weight:800;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-select{
+  width:100%;
+  min-height:54px;
+  margin:0 0 12px;
+  padding:0 16px;
+  border:2px solid #e6d18e;
+  border-radius:18px;
+  background:linear-gradient(110deg,#073b9a,#0863ae 52%,#07358a);
+  color:#fff0c7;
+  font-size:16px;
+  font-weight:800;
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:center;
+  gap:10px;
+  min-height:0;
+  margin:14px 0 16px;
+  padding:14px 12px;
+  border:3px solid #073b9a;
+  border-radius:20px;
+  background:linear-gradient(120deg,#fff4d2 0%,#e7e3d8 48%,#f1dfa9 100%);
+  box-shadow:0 5px 0 #020b2c,0 8px 0 #071b43,0 10px 12px #0005;
+  direction:rtl;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  min-width:0;
+  min-height:128px;
+  padding:12px 5px 10px;
+  border:0;
+  border-radius:28px;
+  background:linear-gradient(180deg,#b48a32 0%,#e7dba7 34%,#fff9dc 58%,#b69b58 100%);
+  color:#062e70;
+  box-shadow:inset 0 1px #fff8,0 2px 3px #5a431c30;
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item.rank-1{
+  grid-column:2;
+  grid-row:1;
+  min-height:148px;
+  padding-top:14px;
+  background:linear-gradient(180deg,#b68c35 0%,#e7dba7 34%,#fff9dc 58%,#aa8a43 100%);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item.rank-2{
+  grid-column:1;
+  grid-row:1;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item.rank-3{
+  grid-column:3;
+  grid-row:1;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-rank{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:clamp(35px,5vw,54px);
+  height:clamp(35px,5vw,54px);
+  margin:0 auto 7px;
+  border:2px solid #002f82;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#0878cf,#00428e 70%);
+  color:#fff4c9;
+  font-size:clamp(14px,2vw,20px);
+  box-shadow:inset 0 2px 5px #ffffff45,0 2px 3px #001b50;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item b{
+  margin:2px 0 3px;
+  color:#082f70;
+  font-size:clamp(11px,1.8vw,17px);
+  line-height:1.5;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item small{
+  color:#173d75;
+  font-size:10px;
+  font-weight:800;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .table-wrap{
+  overflow:hidden;
+  border:2px solid #e6d18e;
+  border-radius:24px;
+  background:linear-gradient(115deg,#082e70,#064477 55%,#08265f);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  color:#fff;
+  font-size:clamp(12px,1.8vw,17px);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table th{
+  padding:12px 9px;
+  border:0;
+  border-bottom:2px solid #f4e6c4;
+  background:transparent;
+  color:#fff4d5;
+  font-size:clamp(12px,1.9vw,18px);
+  font-weight:900;
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table td{
+  height:43px;
+  padding:7px 10px;
+  border:0;
+  border-bottom:1px solid #f5eddb;
+  background:transparent;
+  color:#fff;
+  text-align:center;
+  font-size:clamp(13px,2vw,19px);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table tbody tr:last-child td{border-bottom:0}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table td:first-child{
+  color:#fff;
+  font-size:clamp(18px,2.8vw,26px);
+  font-weight:900;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table .leaderboard-rank{
+  min-width:0;
+  height:auto;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  font-size:inherit;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table .leaderboard-student{color:#fff}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table .leaderboard-points{color:#fff4d5}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-message{color:#f3e6c1}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section{
+  margin-top:20px;
+  padding:12px 14px;
+  border:2px solid #e6d18e;
+  border-radius:20px;
+  background:linear-gradient(115deg,#082d70,#064477 55%,#08265f);
+  box-shadow:6px 8px 0 #020b2c,0 12px 18px #0005;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading{
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  gap:12px;
+  margin:0 0 10px;
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading .eyebrow{
+  color:#f1d99b;
+  font-size:clamp(12px,1.8vw,17px);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading h2,
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading .muted-note{
+  display:none;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-month{
+  overflow:hidden;
+  border:2px solid #e7d18d;
+  border-radius:18px;
+  background:linear-gradient(110deg,#073b9a,#0863ae 52%,#07358a);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-month>summary{
+  min-height:52px;
+  padding:10px 16px;
+  color:#fff0c7;
+  font-size:clamp(14px,2vw,18px);
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-month>summary:after{
+  color:#f3df9f;
+  font-size:27px;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-month>summary small{color:#e6eaf2}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-body{background:#082c68}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-week{
+  border-color:#d8c27f;
+  background:linear-gradient(145deg,#0b438d,#08285f);
+  color:#fff0c7;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-week b,
+body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-week small{color:#fff0c7}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView footer{
+  max-width:920px;
+  margin:12px auto 18px;
+  padding:12px 14px 18px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  color:#fff0c7;
+  text-align:center;
+}
+body:not(.dark):has(#homeView:not(.hidden)) #homeView footer .footer-help-link{display:none}
+body:not(.dark):has(#homeView:not(.hidden)) footer .social-links{justify-content:center;gap:34px;margin:10px auto}
+body:not(.dark):has(#homeView:not(.hidden)) footer .social-link{
+  width:58px;height:58px;padding:0;
+  border:0;background:transparent;box-shadow:none;
+}
+body:not(.dark):has(#homeView:not(.hidden)) footer .social-link svg{width:100%;height:100%}
+@media(max-width:760px){
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .content.leaderboard-section{padding:0 9px 14px;border-radius:17px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading{margin:0 -9px 12px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading .eyebrow{padding:9px 7px;border-radius:16px 16px 12px 12px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading h2{margin:0 9px;font-size:14px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading .muted-note,
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-section>.leaderboard-heading .leaderboard-updated-at{margin:2px 9px;font-size:9px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head{min-height:58px;padding:6px 8px;border-radius:17px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head h3{font-size:15px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-card-head p{font-size:10px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-top10{left:7px;bottom:6px;font-size:11px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium{gap:6px;margin:10px 0 13px;padding:9px 7px;border-radius:16px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item{min-height:94px;padding:8px 3px;border-radius:22px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item.rank-1{min-height:110px;padding-top:9px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-rank{margin-bottom:5px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item b{font-size:10px;line-height:1.45}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-podium-item small{font-size:8px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table th{padding:9px 5px;font-size:11px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table td{height:35px;padding:5px;font-size:13px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .leaderboard-table td:first-child{font-size:18px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section{padding:9px;border-radius:16px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading{margin-bottom:8px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-section>.leaderboard-heading .eyebrow{font-size:11px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView .public-archive-month>summary{min-height:44px;padding:8px 10px;font-size:12px}
+  body:not(.dark):has(#homeView:not(.hidden)) #homeView footer .social-links{gap:24px}
+  body:not(.dark):has(#homeView:not(.hidden)) footer .social-link{width:48px;height:48px}
+}
