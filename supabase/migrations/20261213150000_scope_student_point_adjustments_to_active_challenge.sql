@@ -104,7 +104,7 @@ with ordered as (
              rows between unbounded preceding and current row
            ) as set_group
   from public.point_entries pe
-  where pe.competition_id = '39006411-3ef8-4d96-8a25-447c5ab94422'::uuid
+  where pe.competition_id = (select c.id from public.competitions c where c.status = 'active' order by c.month_start desc, c.created_at desc limit 1)
 ),
 desired as (
   select o.*,
