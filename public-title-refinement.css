@@ -1,0 +1,77 @@
+/* Public portal title refinement — isolated visual-only overrides. */
+#homeView .hero > .eyebrow{
+  display:table;
+  width:max-content;
+  max-width:100%;
+  margin:0 auto 26px;
+  padding:12px clamp(22px,4vw,42px);
+  border:1px solid rgba(239,216,157,.9);
+  border-radius:18px;
+  background:linear-gradient(125deg,rgba(8,48,111,.94),rgba(13,83,151,.96) 52%,rgba(8,43,103,.96));
+  box-shadow:0 7px 0 rgba(2,12,39,.42),inset 0 1px 0 rgba(255,255,255,.2),0 10px 24px rgba(0,12,42,.18);
+  color:#fff1c9!important;
+  font-size:clamp(18px,2.5vw,25px);
+  font-weight:900;
+  line-height:1.5;
+  letter-spacing:0;
+  text-align:center;
+  text-wrap:balance;
+}
+#homeView .leaderboard-card-head{
+  min-height:64px;
+  padding:5px 2px 12px;
+  border-bottom:1px solid rgba(226,204,151,.42);
+}
+#homeView .leaderboard-card-head h3{
+  display:inline-block;
+  margin:0;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#fff0c7!important;
+  -webkit-text-fill-color:#fff0c7!important;
+  font-size:clamp(17px,2.2vw,21px);
+  font-weight:900;
+  line-height:1.5;
+  text-shadow:0 2px 8px rgba(0,12,42,.24);
+}
+#homeView .leaderboard-card-head p{
+  margin:4px 0 0;
+  color:rgba(255,244,218,.82)!important;
+  font-size:11px;
+  line-height:1.7;
+}
+#homeView .leaderboard-top10{
+  flex:0 0 auto;
+  border-color:rgba(230,209,142,.85);
+  background:linear-gradient(135deg,#fff3d0,#e9d39b);
+  color:#153b70;
+  box-shadow:0 3px 9px rgba(0,12,42,.15);
+}
+body.dark #homeView .hero > .eyebrow{
+  border-color:rgba(226,196,124,.8);
+  background:linear-gradient(125deg,#102d55,#174b78 52%,#102d55);
+  color:#fff0c7!important;
+}
+body.dark #homeView .leaderboard-card-head{border-bottom-color:rgba(226,196,124,.32)}
+body.dark #homeView .leaderboard-card-head h3{
+  color:#fff0c7!important;
+  -webkit-text-fill-color:#fff0c7!important;
+}
+@media(max-width:760px){
+  #homeView .hero > .eyebrow{
+    margin:0 auto 20px;
+    padding:10px 19px;
+    border-radius:15px;
+    font-size:19px;
+  }
+  #homeView .leaderboard-card-head{
+    min-height:60px;
+    padding:5px 3px 10px;
+    gap:8px;
+  }
+  #homeView .leaderboard-card-head h3{font-size:17px}
+  #homeView .leaderboard-card-head p{font-size:10px}
+}
