@@ -23,7 +23,7 @@ function ensureSaaiTargetGroup(){
 }
 ensureSaaiTargetGroup();
 const views=["homeView","studentView","adminLoginView","changePasswordView","adminView"];
-const levels=[{points:75,name:"الساعي"},{points:100,name:"البرونزي"},{points:150,name:"الفضي"},{points:200,name:"الذهبي"},{points:250,name:"الماسي"},{points:300,name:"الملكي"},{points:400,name:"السلطاني"}];
+const levels=[{points:100,name:"الساعي"},{points:150,name:"البرونزي"},{points:200,name:"الفضي"},{points:250,name:"الذهبي"},{points:300,name:"الماسي"},{points:400,name:"الملكي"},{points:500,name:"السلطاني"}];
 let pendingAdmin=null;
 let dashboardStudents=[];
 let dashboardRanked=[];
@@ -82,7 +82,7 @@ function dateText(value){if(!value)return "—";return new Date(value+"T00:00:00
 
 let publicLeaderboardData=null;
 function targetGroupThreshold(name){
- return {"الساعي":75,"البرونزي":100,"الفضي":150,"الذهبي":200,"الماسي":250,"الملكي":300,"السلطاني":400}[name]||null;
+ return {"الساعي":100,"البرونزي":150,"الفضي":200,"الذهبي":250,"الماسي":300,"الملكي":400,"السلطاني":500}[name]||null;
 }
 function awardTierClass(tier){
  return {"وسام التاج":"medal-crown","وسام النخبة":"medal-elite","وسام الريادة":"medal-leadership","وسام التميز":"medal-excellence","وسام التفوق":"medal-superiority","وسام التقدير":"medal-appreciation","وسام الاستحقاق":"medal-deserved"}[tier]||"medal-deserved";
