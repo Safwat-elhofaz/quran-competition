@@ -1,0 +1,20 @@
+name: Legacy V4 removal checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, remove-legacy-v4-independent-tests]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run repository tests
+        run: node --test tests/*.test.mjs
+      - name: Check browser JavaScript syntax
+        run: node --check app.js && node --check tests.js
